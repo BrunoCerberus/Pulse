@@ -22,6 +22,12 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    # init / analyze / upload-sarif must share one version or CodeQL ends in a
+    # configuration error, so they can never land as separate PRs.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
 
   # Keep Swift Package Manager dependencies current
   - package-ecosystem: "swift"
@@ -33,3 +39,11 @@ updates:
     labels:
       - "dependencies"
     open-pull-requests-limit: 5
+    # firebase-ios-sdk pins GoogleAppMeasurement (and friends) to exact versions,
+    # so bumping one without the others leaves Package.resolved unresolvable.
+    groups:
+      firebase:
+        patterns:
+          - "github.com/firebase/*"
+          - "github.com/google/*"
+          - "github.com/googleads/*"
