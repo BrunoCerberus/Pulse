@@ -62,7 +62,7 @@ jobs:
       - name: Run Claude security discovery
         id: discovery
         continue-on-error: true
-        uses: anthropics/claude-code-action@686da461dadac38c2bde9089909de4042a75ebf0 # v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         env:
           CLAUDE_CODE_EFFORT_LEVEL: low
         with:
@@ -161,7 +161,7 @@ jobs:
       - name: Run Claude adversarial verification
         id: verify
         continue-on-error: true
-        uses: anthropics/claude-code-action@686da461dadac38c2bde9089909de4042a75ebf0 # v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         env:
           CLAUDE_CODE_EFFORT_LEVEL: low
         with:
@@ -238,7 +238,7 @@ jobs:
       - name: Run Claude security sweep
         id: security-sweep
         continue-on-error: true
-        uses: anthropics/claude-code-action@686da461dadac38c2bde9089909de4042a75ebf0 # v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         env:
           CLAUDE_CODE_EFFORT_LEVEL: low
         with:
