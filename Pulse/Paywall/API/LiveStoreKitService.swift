@@ -168,6 +168,14 @@ final class LiveStoreKitService: StoreKitService, @unchecked Sendable {
         return isPremium
     }
 
+    /// Drops the cached entitlement so `isPremium` reads `false`, then re-derives it from
+    /// StoreKit. Called from `clearAllUserData()` on sign-out and account deletion.
+    ///
+    /// The brief `false` window is intentional: the pending-purchase grace entry is cleared
+    /// first, so a stale grace period can't re-grant premium to the next account on the device.
+    /// The re-derive `Task` is untracked on purpose — the coalescing lock in
+    /// `updateSubscriptionStatus()` guarantees the final published value always reflects the
+    /// latest entitlements, so a concurrent in-flight scan can't win with a pre-wipe value.
     func clearPremiumState() {
         pendingPurchase.clear()
         subscriptionStatusSubject.send(false)
