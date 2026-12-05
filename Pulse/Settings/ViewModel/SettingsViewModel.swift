@@ -387,6 +387,11 @@ final class SettingsViewModel: CombineViewModel, ObservableObject {
             appLockService.hasPromptedFaceID = false
         }
 
+        // 3a. Drop the cached Premium entitlement; StoreKit re-derives it for whoever signs in next.
+        if let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) {
+            storeKitService.clearPremiumState()
+        }
+
         // 4. Clear recent searches
         if let searchService = try? serviceLocator.retrieve(SearchService.self) {
             searchService.clearRecentSearches()

@@ -44,4 +44,8 @@ protocol StoreKitService {
     /// premium features by mutating the in-memory cache.
     /// - Returns: The freshly-computed subscription status.
     func refreshSubscriptionStatus() async -> Bool
+
+    /// Drops the cached entitlement so `isPremium` reads `false`, then re-derives it from StoreKit.
+    /// Called from `clearAllUserData()` on sign-out and account deletion.
+    func clearPremiumState()
 }

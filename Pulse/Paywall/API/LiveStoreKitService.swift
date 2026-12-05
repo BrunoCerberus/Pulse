@@ -168,6 +168,14 @@ final class LiveStoreKitService: StoreKitService, @unchecked Sendable {
         return isPremium
     }
 
+    func clearPremiumState() {
+        pendingPurchase.clear()
+        subscriptionStatusSubject.send(false)
+        Task { [weak self] in
+            await self?.updateSubscriptionStatus()
+        }
+    }
+
     // MARK: - Private Methods
 
     private func listenForTransactions() -> Task<Void, Never> {

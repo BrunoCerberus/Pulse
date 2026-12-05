@@ -367,6 +367,42 @@ struct SettingsViewModelSignOutTests {
         #expect(mockPlaybackQueueService.currentState.currentIndex == nil)
     }
 
+    // MARK: - Premium Cache Wipe Tests
+
+    /// Briefing gates read the cached `isPremium` without re-verifying against
+    /// StoreKit, so a cached `true` must not survive into the next account.
+    @Test("Sign-out clears the cached premium status")
+    func signOutClearsPremiumState() async throws {
+        let mockStoreKitService = MockStoreKitService(isPremium: true)
+        serviceLocator.register(StoreKitService.self, instance: mockStoreKitService)
+
+        let sut = createSUT()
+        sut.handle(event: .onAppear)
+        try await waitForStateUpdate(duration: TestWaitDuration.long)
+
+        sut.handle(event: .onConfirmSignOut)
+        try await waitForStateUpdate(duration: TestWaitDuration.long)
+        try await waitForStateUpdate(duration: TestWaitDuration.long)
+
+        #expect(!mockStoreKitService.isPremium)
+    }
+
+    @Test("Account deletion clears the cached premium status")
+    func deleteAccountClearsPremiumState() async throws {
+        let mockStoreKitService = MockStoreKitService(isPremium: true)
+        serviceLocator.register(StoreKitService.self, instance: mockStoreKitService)
+
+        let sut = createSUT()
+        sut.handle(event: .onAppear)
+        try await waitForStateUpdate(duration: TestWaitDuration.long)
+
+        sut.handle(event: .onConfirmDeleteAccount)
+        try await waitForStateUpdate(duration: TestWaitDuration.long)
+        try await waitForStateUpdate(duration: TestWaitDuration.long)
+
+        #expect(!mockStoreKitService.isPremium)
+    }
+
     private func makePlaybackItem() -> PlaybackItem {
         PlaybackItem(
             id: "item-0",
