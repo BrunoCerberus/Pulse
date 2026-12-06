@@ -110,4 +110,14 @@ struct PendingPurchaseStoreTests {
 
         #expect(store.resolve(scanFoundActiveSubscription: false, now: now) == false)
     }
+
+    @Test("clear() drops the recorded purchase so an empty scan decides alone")
+    func clearDropsRecordedPurchase() {
+        let store = PendingPurchaseStore()
+        store.record(productType: .autoRenewable, revocationDate: nil, expirationDate: future)
+
+        store.clear()
+
+        #expect(store.resolve(scanFoundActiveSubscription: false, now: now) == false)
+    }
 }

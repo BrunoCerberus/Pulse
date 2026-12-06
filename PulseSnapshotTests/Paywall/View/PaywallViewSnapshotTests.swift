@@ -154,4 +154,6 @@ private final class FailingStoreKitService: StoreKitService {
     func refreshSubscriptionStatus() async -> Bool {
         false
     }
+
+    func clearPremiumState() {}
 }

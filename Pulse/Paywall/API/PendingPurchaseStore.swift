@@ -65,4 +65,8 @@ final class PendingPurchaseStore: @unchecked Sendable {
             return true
         }
     }
+
+    func clear() {
+        pending.withLock { $0 = nil }
+    }
 }

@@ -135,7 +135,10 @@ defense or a known residual; look for **unfixed variants** of each.
 6. **Entitlement / paywall bypass.** Premium gates re-verify against StoreKit, and the
    LLM execution paths (`SummarizationDomainInteractor.startSummarization`,
    `FeedDomainInteractor.generateDigest`) now re-check `isPremium` at the service boundary,
-   not just in the view layer. (Bypass still requires device-level code injection; impact is
+   not just in the view layer. `clearAllUserData()` now calls
+   `StoreKitService.clearPremiumState()`, so the cached entitlement and any pending-purchase
+   grace entry don't outlive the signed-out account, and StoreKit re-derives the status right
+   away. (Bypass still requires device-level code injection; impact is
    bounded to free on-device compute — no server-side paid data exists in this repo.)
 
 ### Past-fix "bug-shape" bootstrap
