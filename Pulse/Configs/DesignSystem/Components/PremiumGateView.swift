@@ -15,10 +15,10 @@ import SwiftUI
 enum PremiumFeature {
     case dailyDigest
     case articleSummarization
-    /// Not yet presented by a `PremiumGateView` anywhere: the briefing button
-    /// lives inside the Feed's `.dailyDigest`-gated content, and the service
-    /// boundary re-checks entitlement in `FeedDomainInteractor`. The case
-    /// exists for a future standalone briefing surface (widget, App Intent).
+    /// Gates the Smart Briefing card (`SmartBriefingDomainInteractor`), which
+    /// hides itself entirely for non-premium users rather than going through a
+    /// `PremiumGateView` upsell; the service boundary re-checks entitlement at
+    /// `startBriefing` as defense-in-depth.
     case audioBriefing
 
     var icon: String {

@@ -33,9 +33,10 @@ Pulse/
 │   ├── Summarization/ ArticleDetail/ Playback/ Intents/ QuickActions/ SharedURL/
 │   ├── Bookmarks/ ReadingHistory/ CloudSync/ Search/ Settings/
 │   ├── Notifications/ AppLock/ Onboarding/ Paywall/ SplashScreen/
-│   ├── ForYou/ ForYouSettings/ Personalization/
+│   ├── ForYou/ ForYouSettings/ SmartBriefing/ Personalization/
 │   ├── Configs/                  # Navigation, DesignSystem, Models, Networking, AI,
 │   │                             # Storage, CloudSync, Analytics, Mocks, Widget
+│   ├── Resources/                # Models/ — local .gguf excluded from the app bundle
 │   └── Documentation.docc/       # DocC bundle (Architecture, GettingStarted, Pulse)
 ├── PulseWidgetExtension/         # WidgetKit + TTS Live Activity
 ├── PulseWidgetExtensionTests/
@@ -71,7 +72,7 @@ All system integrations (App Intents, Quick Actions, Share Extension, push handl
 
 - `{"deeplink": "pulse://..."}` *(recommended)*
 - `{"articleID": "world/2024/..."}` *(legacy shorthand)*
-- `{"deeplinkType": "search|article|home|feed|bookmarks|settings", "deeplinkQuery": "...", "deeplinkId": "..."}`
+- `{"deeplinkType": "search|article|home|feed|bookmarks|settings|briefing", "deeplinkQuery": "...", "deeplinkId": "..."}`
 
 ### App Lock interaction
 

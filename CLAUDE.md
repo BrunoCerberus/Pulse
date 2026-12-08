@@ -55,10 +55,12 @@ Pulse/
 │   ├── Personalization/          # On-device topic extraction + engagement signals
 │   ├── Notifications/  AppLock/  Onboarding/  Paywall/  SplashScreen/
 │   ├── CloudSync/                # CloudKit lifecycle (no UI)
+│   ├── Resources/                # Models/ — local .gguf excluded from the app bundle (rule 44)
+│   ├── Documentation.docc/       # DocC bundle
 │   └── Configs/
 │       ├── Navigation/           # Coordinator, Page, CoordinatorView, DeeplinkRouter
 │       ├── DesignSystem/         # Liquid Glass components, DynamicTypeHelpers
-│       ├── Models/               # Article, NewsCategory, AppLocalization
+│       ├── Models/               # Article, NewsCategory
 │       ├── AI/                   # PromptSanitizer (untrusted-text → LLM prompt gate)
 │       ├── Networking/           # APIKeys, Supabase, RemoteConfig, NetworkMonitor, SafeMediaURL
 │       ├── Storage/              # SwiftData + CloudKit private DB
@@ -70,10 +72,9 @@ Pulse/
 ├── PulseWidgetExtensionTests/
 ├── PulseShareExtension/          # public.url → SharedURLQueue
 ├── PulseTests/  PulseUITests/  PulseSnapshotTests/
-├── Documentation.docc/           # DocC bundle
 ```
 
-`ThemeManager` lives at `Pulse/Configs/ThemeManager.swift` (not in `DesignSystem/`).
+`ThemeManager`, `AppLocalization`, `DeeplinkManager`, `LegalURLs`, `Localizable`, `NotificationDeeplinkParser`, and `TestEnvironment` live at the top level of `Pulse/Configs/` (not in subfolders).
 
 ## Critical Conventions
 
@@ -113,12 +114,13 @@ Both are enforced in CI and will fail a PR: the sink rule by `scripts/check-main
 ## Commands
 
 ```bash
+make help | init                          # list targets; init bootstraps Homebrew/Mint/SwiftFormat/SwiftLint
 make setup                              # resolve Swift packages
 make build | build-release
 make test | test-unit | test-ui | test-snapshot | test-debug
 make lint | format
 make coverage | coverage-report | coverage-badge
-make deeplink-test | clean | clean-packages | docs
+make deeplink-test | clean | clean-packages | docs | xcode
 make bump-{patch,minor,major}
 ```
 
@@ -126,7 +128,7 @@ New source files land in the target automatically: each target's directory is a 
 
 The CI-only gates have no `make` target — run them directly: `python3 scripts/check-mainactor-sinks.py .` (add `--self-test` to check the checker), `python3 scripts/check-localization-parity.py .`, `python3 scripts/check-localization-completeness.py .`, `python3 scripts/check-localization-usage.py .` (add `--self-test`), `python3 scripts/check-orphan-snapshots.py .` (add `--self-test`), `python3 scripts/check-a11y-audit-coverage.py .`, `python3 scripts/check-doc-references.py .` (add `--self-test`), `python3 scripts/check-test-selectors.py .` (add `--self-test`), and `python3 scripts/check-build-warnings.py <build.log> .` against a log from `xcodebuild build-for-testing` (plain `build` skips the test targets, where warnings hide). Three CI helper scripts are self-testing only — `python3 scripts/{run-ios-test-suite,check-job-results,render-ci-timing}.py --self-test`. The coverage / app-size / test-count ratchets and the SPM dependency review run only in CI — they need the last successful master run's baseline artifacts.
 
-Slash commands: `/test*`, `/coverage`, `/build*`, `/run`, `/setup`, `/clean`, `/lint`, `/format`, `/fix-packages`, `/push`, `/reset`.
+Slash commands: `/test*`, `/coverage`, `/build*`, `/run`, `/setup`, `/clean`, `/lint`, `/format`, `/fix-packages`, `/push`, `/pr`, `/reset`, plus the `/pulse:*` scaffold/codegen group (`scaffold-feature`, `create-feature`, `gen-view`, `gen-viewmodel`, `gen-domain-interactor`, …).
 
 ## API Keys
 
@@ -150,7 +152,7 @@ Two independent providers:
 **Push payloads:**
 - `{"deeplink": "pulse://..."}` *(recommended)*
 - `{"articleID": "world/2024/..."}` *(legacy shorthand)*
-- `{"deeplinkType": "search|article|home|feed|bookmarks|settings", "deeplinkQuery": "...", "deeplinkId": "..."}`
+- `{"deeplinkType": "search|article|home|feed|bookmarks|settings|briefing", "deeplinkQuery": "...", "deeplinkId": "..."}`
 
 ## Troubleshooting
 
