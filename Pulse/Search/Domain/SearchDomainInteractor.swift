@@ -343,7 +343,7 @@ final class SearchDomainInteractor: CombineInteractor {
                 await MainActor.run { self.analyticsService?.logEvent(.articleBookmarked) }
             }
         }
-        backgroundTasks.insert(task)
+        trackBackgroundTask(task)
     }
 
     // MARK: - Reading History
@@ -359,7 +359,26 @@ final class SearchDomainInteractor: CombineInteractor {
                 }
             }
         }
-        backgroundTasks.insert(task)
+        trackBackgroundTask(task)
+    }
+
+    // MARK: - Background Task Management
+
+    /// Safely tracks and auto-removes background tasks with proper cleanup on deinit.
+    /// Uses a single MainActor Task to ensure atomic insertion and removal (no race condition).
+    private func trackBackgroundTask(_ taskToTrack: Task<Void, Never>) {
+        backgroundTasks.insert(taskToTrack)
+
+        Task { @MainActor [weak self] in
+            _ = await taskToTrack.result
+            self?.backgroundTasks.remove(taskToTrack)
+        }
+    }
+
+    deinit {
+        for task in backgroundTasks {
+            task.cancel()
+        }
     }
 
     private func updateState(_ transform: (inout DomainState) -> Void) {

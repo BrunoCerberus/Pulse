@@ -495,4 +495,35 @@ extension SearchDomainInteractorTests {
         #expect(openedEvents.count == 1)
         #expect(openedEvents.first?.parameters?["source"] as? String == "search")
     }
+
+    // MARK: - Background Task Management Tests
+
+    /// Reads the interactor's private `backgroundTasks` set via reflection so
+    /// the pruning behavior is asserted directly (the set has no test seam,
+    /// and a leaked completed task handle is otherwise invisible).
+    private func trackedBackgroundTaskCount(of interactor: SearchDomainInteractor) -> Int? {
+        for child in Mirror(reflecting: interactor).children where child.label == "backgroundTasks" {
+            return (child.value as? Set<Task<Void, Never>>)?.count
+        }
+        return nil
+    }
+
+    @Test("Completed background tasks are pruned from the tracking set")
+    func completedBackgroundTasksArePruned() async throws {
+        // init() tracks the loadReadArticleIDs task; once it completes the
+        // set must drain back to empty.
+        try await Task.sleep(nanoseconds: 300_000_000)
+        #expect(trackedBackgroundTaskCount(of: sut) == 0)
+
+        let article = Article.mockArticles[0]
+        mockSearchService.searchResult = .success([article])
+        sut.dispatch(action: .updateQuery("swift"))
+        sut.dispatch(action: .search)
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        sut.dispatch(action: .bookmarkArticle(articleId: article.id))
+        try await Task.sleep(nanoseconds: 300_000_000)
+
+        #expect(trackedBackgroundTaskCount(of: sut) == 0)
+    }
 }
