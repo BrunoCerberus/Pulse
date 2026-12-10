@@ -28,7 +28,7 @@ final class ReadingHistoryUITests: BaseUITestCase {
     // MARK: - Combined Flow Test
 
     // Tests reading history navigation via Settings, content states, and navigation
-    // swiftlint:disable:next function_body_length cyclomatic_complexity
+    // swiftlint:disable:next function_body_length
     func testReadingHistoryFlow() {
         // --- Navigate to Settings ---
         navigateToSettings()
