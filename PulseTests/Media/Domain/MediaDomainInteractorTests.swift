@@ -218,9 +218,12 @@ struct MediaDomainInteractorTests {
         #expect(state.selectedType == .video)
         #expect(!state.isLoading)
         #expect(state.hasLoadedInitialData)
-        #expect(!state.mediaItems.isEmpty, "Selecting a media type should return results")
+        // mediaItems excludes featured items, so assert on the combined set: it is non-empty
+        // and fully filtered, without coupling to the deduplication split.
+        let allMedia = state.featuredMedia + state.mediaItems
+        #expect(!allMedia.isEmpty, "Selecting a media type should return results")
         #expect(
-            state.mediaItems.allSatisfy { $0.mediaType == .video },
+            allMedia.allSatisfy { $0.mediaType == .video },
             "Selecting video should only return video items",
         )
     }
