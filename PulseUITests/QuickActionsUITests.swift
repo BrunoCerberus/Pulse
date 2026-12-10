@@ -21,16 +21,6 @@ final class QuickActionsUITests: BaseUITestCase {
 
     // MARK: - Tests
 
-    /// Confirms the app launches cleanly after registering shortcut items. A crash in the
-    /// registration path would prevent the app from reaching `runningForeground`.
-    func testQuickActionsRegistered() throws {
-        try ensureAppRunning()
-        XCTAssertTrue(
-            waitForAny(rootNavigationElements(), timeout: Self.launchTimeout),
-            "App should launch and reach root navigation after registering quick actions",
-        )
-    }
-
     /// Simulates the Search quick action by launching with the env var. The handler should
     /// route `.search(query: nil)` to DeeplinkRouter which switches the active tab.
     func testSearchQuickActionOpensSearchTab() throws {

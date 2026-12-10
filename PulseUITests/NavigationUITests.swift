@@ -25,6 +25,13 @@ final class NavigationUITests: BaseUITestCase {
             "Home tab should display News navigation bar",
         )
 
+        // Media
+        navigateToMediaTab()
+        XCTAssertTrue(
+            safeWaitForExistence(app.navigationBars["Media"], timeout: Self.defaultTimeout),
+            "Media tab should display Media navigation bar",
+        )
+
         // Feed (Daily Digest)
         navigateToFeedTab()
         XCTAssertTrue(

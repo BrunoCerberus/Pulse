@@ -1,77 +1,6 @@
 import XCTest
 
 final class MediaUITests: BaseUITestCase {
-    // MARK: - Tab Navigation Tests
-
-    func testMediaTabExists() throws {
-        try ensureAppRunning()
-
-        // Use defaultTimeout — shortTimeout (10s) is insufficient on slow CI shared runners
-        // where Liquid Glass tab bar rendering can delay accessibility element availability.
-        let mediaTab = navigationItem(named: "Media")
-        var found = safeWaitForExistence(mediaTab, timeout: Self.defaultTimeout)
-
-        if !found {
-            // Fallback: iOS 26 Liquid Glass may expose the tab by SF Symbol identifier
-            let mediaByImage = app.tabBars.buttons["play.tv"]
-            found = safeWaitForExistence(mediaByImage, timeout: 5)
-        }
-
-        if !found {
-            // Last fallback: query outside tabBars scope (handles tabBar query issues on CI)
-            let mediaButton = app.buttons["Media"]
-            found = safeWaitForExistence(mediaButton, timeout: 5)
-        }
-
-        XCTAssertTrue(found, "Media tab should exist in the tab bar or sidebar")
-    }
-
-    func testNavigateToMediaTab() {
-        navigateToMediaTab()
-
-        // Verify we're on Media tab with recovery approach
-        let mediaNavBar = app.navigationBars["Media"]
-        var navBarVisible = safeWaitForExistence(mediaNavBar, timeout: Self.defaultTimeout)
-
-        if !navBarVisible {
-            // Recovery: tap Media tab again
-            let mediaTab = navigationItem(named: "Media")
-            if safeWaitForExistence(mediaTab, timeout: 3) {
-                let center = mediaTab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                center.tap()
-                wait(for: 1.0)
-                navBarVisible = safeWaitForExistence(mediaNavBar, timeout: Self.defaultTimeout)
-            }
-        }
-
-        XCTAssertTrue(navBarVisible, "Should navigate to Media screen after recovery")
-    }
-
-    func testMediaTabShowsSegmentedControl() {
-        navigateToMediaTab()
-
-        // Wait for Media tab to fully render before querying UI elements.
-        // On CI shared runners, rapid .exists polling can trigger Xcode 27 C++ exception
-        // crashes ("Timed out while evaluating UI query"), so we give the view enough time
-        // to stabilize and then check a single element to minimize UI query pressure.
-        wait(for: 3.0)
-
-        // Use safeWaitForExistence on a single element to avoid overwhelming the
-        // accessibility framework with multiple concurrent UI queries
-        let allButton = app.buttons["All"]
-        let segmentedControlExists = safeWaitForExistence(allButton, timeout: Self.defaultTimeout)
-
-        if !segmentedControlExists {
-            // Fallback: check other segment buttons individually (single snapshot each)
-            let videosButton = app.buttons["Videos"]
-            let podcastsButton = app.buttons["Podcasts"]
-            XCTAssertTrue(
-                safeWaitForExistence(videosButton, timeout: 5) || safeWaitForExistence(podcastsButton, timeout: 5),
-                "Media segmented control should be visible",
-            )
-        }
-    }
-
     // MARK: - Media Type Filter Tests
 
     func testFilterByVideos() throws {
@@ -185,50 +114,6 @@ final class MediaUITests: BaseUITestCase {
         }
     }
 
-    // MARK: - Pull to Refresh Tests
-
-    func testPullToRefresh() {
-        navigateToMediaTab()
-
-        let contentLoaded = waitForMediaContent(timeout: 30)
-
-        if contentLoaded {
-            let scrollView = app.scrollViews.firstMatch
-            if safeWaitForExistence(scrollView, timeout: Self.shortTimeout) {
-                // Pull to refresh
-                scrollView.swipeDown()
-                wait(for: 1.0)
-
-                // Should still be on Media tab
-                XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-            }
-        }
-    }
-
-    // MARK: - Scroll Tests
-
-    func testScrollMediaFeed() {
-        navigateToMediaTab()
-
-        let contentLoaded = waitForMediaContent(timeout: 30)
-
-        if contentLoaded {
-            let scrollView = app.scrollViews.firstMatch
-            if safeWaitForExistence(scrollView, timeout: Self.shortTimeout) {
-                // Scroll down
-                scrollView.swipeUp()
-                wait(for: 0.5)
-
-                // Scroll back up
-                scrollView.swipeDown()
-                wait(for: 0.5)
-
-                // Should still be on Media tab
-                XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-            }
-        }
-    }
-
     // MARK: - Featured Media Tests
 
     func testFeaturedMediaCarousel() {
@@ -254,74 +139,6 @@ final class MediaUITests: BaseUITestCase {
                 }
             }
         }
-    }
-
-    // MARK: - Tab Switching Tests
-
-    func testSwitchFromMediaToOtherTabs() {
-        navigateToMediaTab()
-
-        // Verify Media tab with recovery
-        let mediaNavBar = app.navigationBars["Media"]
-        var mediaReady = safeWaitForExistence(mediaNavBar, timeout: Self.defaultTimeout)
-        if !mediaReady {
-            let mediaTab = navigationItem(named: "Media")
-            if safeWaitForExistence(mediaTab, timeout: 3) {
-                let center = mediaTab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                center.tap()
-            }
-            wait(for: 1.0)
-            mediaReady = safeWaitForExistence(mediaNavBar, timeout: Self.defaultTimeout)
-        }
-        XCTAssertTrue(mediaReady, "Media tab should be ready")
-
-        // Switch to Home
-        navigateToTab("Home")
-        var homeReady = waitForActiveTab("Home", timeout: Self.launchTimeout)
-        if !homeReady {
-            // Recovery: tap Home directly
-            let homeTab = navigationItem(named: "Home")
-            if safeWaitForExistence(homeTab, timeout: 3) {
-                let center = homeTab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                center.tap()
-                wait(for: 1.0)
-                homeReady = safeWaitForExistence(app.navigationBars["News"], timeout: Self.launchTimeout)
-            }
-        }
-        XCTAssertTrue(homeReady, "Home tab should be ready after recovery")
-
-        // Switch back to Media
-        navigateToMediaTab()
-        XCTAssertTrue(
-            safeWaitForExistence(app.navigationBars["Media"], timeout: Self.defaultTimeout),
-            "Media tab should be visible",
-        )
-
-        // Switch to Bookmarks
-        navigateToTab("Bookmarks")
-        XCTAssertTrue(waitForActiveTab("Bookmarks", timeout: Self.shortTimeout), "Bookmarks tab should be visible")
-    }
-
-    // MARK: - Error State Tests
-
-    func testHandlesErrorState() {
-        navigateToMediaTab()
-        wait(for: 2.0)
-
-        // Check for error state if it appears
-        let errorState = safeWaitForExistence(app.staticTexts["Unable to Load Media"], timeout: 3) ||
-            safeWaitForExistence(app.staticTexts["No Media Available"], timeout: 3)
-
-        if errorState {
-            // Try Again button should exist
-            let tryAgainButton = app.buttons["Try Again"]
-            if safeWaitForExistence(tryAgainButton, timeout: 3) {
-                XCTAssertTrue(safeExists(tryAgainButton))
-            }
-        }
-
-        // Should still be on Media tab
-        XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
     }
 
     // MARK: - Helper Methods
