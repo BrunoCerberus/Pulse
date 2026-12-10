@@ -31,7 +31,6 @@ final class FeedUITests: BaseUITestCase {
     // MARK: - Combined Flow Test
 
     // Tests Feed tab navigation, content states, and interactions
-    // swiftlint:disable:next function_body_length
     func testFeedFlow() {
         // --- Tab Navigation ---
         let feedTab = navigationItem(named: "Feed")
@@ -76,13 +75,6 @@ final class FeedUITests: BaseUITestCase {
             // Verify digest card is visible
             let scrollView = app.scrollViews.firstMatch
             XCTAssertTrue(safeExists(scrollView), "Scroll view should exist when digest is shown")
-
-            // Look for source articles section
-            let sourceArticlesText = app.staticTexts["Source Articles"]
-            if safeExists(sourceArticlesText) {
-                // Tap to expand source articles
-                safeTap(sourceArticlesText)
-            }
         }
 
         // --- Tab Switching ---

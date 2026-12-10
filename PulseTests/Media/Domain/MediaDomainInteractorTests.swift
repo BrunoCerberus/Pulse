@@ -218,6 +218,11 @@ struct MediaDomainInteractorTests {
         #expect(state.selectedType == .video)
         #expect(!state.isLoading)
         #expect(state.hasLoadedInitialData)
+        #expect(!state.mediaItems.isEmpty, "Selecting a media type should return results")
+        #expect(
+            state.mediaItems.allSatisfy { $0.mediaType == .video },
+            "Selecting video should only return video items",
+        )
     }
 
     @Test("Select same media type does nothing")

@@ -24,11 +24,9 @@ final class MediaUITests: BaseUITestCase {
         safeTap(firstCard)
 
         // Should navigate to media detail
-        let detailViewExists = waitForMediaDetail(timeout: Self.defaultTimeout)
-        if detailViewExists {
-            navigateBack()
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: Self.shortTimeout))
-        }
+        XCTAssertTrue(waitForMediaDetail(timeout: Self.defaultTimeout), "Tapping a media card should open media detail")
+        navigateBack()
+        XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: Self.shortTimeout))
     }
 
     func testMediaCardContextMenu() {
@@ -51,37 +49,13 @@ final class MediaUITests: BaseUITestCase {
 
         // Check for context menu items
         let shareButton = app.buttons["Share"]
-        if safeWaitForExistence(shareButton, timeout: Self.shortTimeout) {
-            // Dismiss context menu by tapping empty area
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
-        }
-    }
+        XCTAssertTrue(
+            safeWaitForExistence(shareButton, timeout: Self.shortTimeout),
+            "Long press should present a Share action",
+        )
 
-    // MARK: - Featured Media Tests
-
-    func testFeaturedMediaCarousel() {
-        navigateToMediaTab()
-
-        let contentLoaded = waitForMediaContent(timeout: 30)
-
-        if contentLoaded {
-            // Look for featured media cards
-            let featuredCards = app.buttons.matching(identifier: "featuredMediaCard")
-
-            if featuredCards.count > 0 {
-                let firstFeatured = featuredCards.firstMatch
-                if safeWaitForExistence(firstFeatured, timeout: 3) {
-                    let center = firstFeatured.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                    center.tap()
-
-                    // Should navigate to detail
-                    let detailExists = waitForMediaDetail(timeout: Self.defaultTimeout)
-                    if detailExists {
-                        navigateBack()
-                    }
-                }
-            }
-        }
+        // Dismiss context menu by tapping empty area
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
     }
 
     // MARK: - Helper Methods
@@ -96,7 +70,6 @@ final class MediaUITests: BaseUITestCase {
     private func waitForMediaContent(timeout: TimeInterval = 30) -> Bool {
         let contentIndicators = [
             app.buttons.matching(identifier: "mediaCard").firstMatch,
-            app.buttons.matching(identifier: "featuredMediaCard").firstMatch,
             app.staticTexts["Unable to Load Media"],
             app.staticTexts["No Media Available"],
         ]
