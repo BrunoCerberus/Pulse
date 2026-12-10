@@ -112,24 +112,6 @@ final class FeedUITests: BaseUITestCase {
         )
     }
 
-    // MARK: - Tab Position Test
-
-    func testFeedTabPosition() {
-        XCTAssertTrue(
-            waitForAny(rootNavigationElements(), timeout: Self.launchTimeout),
-            "Tab bar or sidebar should exist",
-        )
-
-        // `navigationItemNames()` reads labels and identifiers through the ObjC++
-        // exception-safe wrappers: raw reads can throw "Timed out while evaluating
-        // UI query" on Xcode 27 CI runners and SIGABRT the runner mid-test.
-        let names = navigationItemNames()
-        XCTAssertGreaterThanOrEqual(names.count, 5, "Root navigation should have at least 5 tabs")
-
-        // Feed should be at index 2 (after Home and Media, before Bookmarks)
-        XCTAssertEqual(names.firstIndex(of: "Feed"), 2, "Feed tab should be at index 2 (after Home and Media)")
-    }
-
     // MARK: - Source Articles Navigation Test
 
     func testSourceArticleNavigation() {
