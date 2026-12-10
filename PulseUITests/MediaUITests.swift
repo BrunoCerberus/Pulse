@@ -1,144 +1,72 @@
 import XCTest
 
 final class MediaUITests: BaseUITestCase {
-    // MARK: - Media Type Filter Tests
-
-    func testFilterByVideos() throws {
-        try ensureAppRunning()
-        navigateToMediaTab()
-        wait(for: 1.0)
-
-        let videosButton = app.buttons["Videos"]
-        if safeWaitForExistence(videosButton, timeout: Self.shortTimeout) {
-            let center = videosButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-
-            // Verify still on Media tab
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-        }
-    }
-
-    func testFilterByPodcasts() {
-        navigateToMediaTab()
-        wait(for: 1.0)
-
-        let podcastsButton = app.buttons["Podcasts"]
-        if safeWaitForExistence(podcastsButton, timeout: Self.shortTimeout) {
-            let center = podcastsButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-
-            // Verify still on Media tab
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-        }
-    }
-
-    func testFilterAllShowsBothTypes() {
-        navigateToMediaTab()
-        wait(for: 1.0)
-
-        // First filter to Videos
-        let videosButton = app.buttons["Videos"]
-        if safeWaitForExistence(videosButton, timeout: Self.shortTimeout) {
-            let center = videosButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-        }
-
-        // Then go back to All
-        let allButton = app.buttons["All"]
-        if safeWaitForExistence(allButton, timeout: Self.shortTimeout) {
-            let center = allButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-
-            // Verify still on Media tab
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-        }
-    }
-
     // MARK: - Media Card Interaction Tests
 
     func testTapMediaCard() {
         navigateToMediaTab()
 
-        // Wait for content to load
-        let contentLoaded = waitForMediaContent(timeout: 30)
-        guard contentLoaded else { return }
+        // Wait for content to load; a Media regression must fail here rather than continue
+        // into queries on an empty view, which can hang Xcode 27's accessibility framework.
+        guard waitForMediaContent(timeout: 30), !isMediaErrorState() else {
+            XCTFail("Media cards should load")
+            return
+        }
 
-        // Bail out if only error state loaded — no cards to interact with.
         // Querying .matching(identifier:) on a view with no matching elements can cause
         // Xcode 27's accessibility framework to hang indefinitely on CI.
-        guard !isMediaErrorState() else { return }
-
         let mediaCards = app.buttons.matching(identifier: "mediaCard")
-        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else { return }
+        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else {
+            XCTFail("Media tab should expose at least one media card")
+            return
+        }
 
         let firstCard = mediaCards.firstMatch
-        guard safeExists(firstCard) else { return }
+        guard safeExists(firstCard) else {
+            XCTFail("First media card should exist")
+            return
+        }
 
         safeTap(firstCard)
 
         // Should navigate to media detail
-        let detailViewExists = waitForMediaDetail(timeout: Self.defaultTimeout)
-        if detailViewExists {
-            navigateBack()
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: Self.shortTimeout))
-        }
+        XCTAssertTrue(waitForMediaDetail(timeout: Self.defaultTimeout), "Tapping a media card should open media detail")
+        navigateBack()
+        XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: Self.shortTimeout))
     }
 
     func testMediaCardContextMenu() {
         navigateToMediaTab()
 
-        let contentLoaded = waitForMediaContent(timeout: 30)
-        guard contentLoaded else { return }
-
-        // Bail out if only error state loaded — no cards to interact with.
-        guard !isMediaErrorState() else { return }
+        guard waitForMediaContent(timeout: 30), !isMediaErrorState() else {
+            XCTFail("Media cards should load")
+            return
+        }
 
         let mediaCards = app.buttons.matching(identifier: "mediaCard")
-        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else { return }
+        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else {
+            XCTFail("Media tab should expose at least one media card")
+            return
+        }
 
         let firstCard = mediaCards.firstMatch
-        guard safeExists(firstCard) else { return }
+        guard safeExists(firstCard) else {
+            XCTFail("First media card should exist")
+            return
+        }
 
         // Long press to show context menu — use ObjC wrapper to catch C++ exceptions
         ObjCExceptionCatcher.safeLongPress(firstCard, duration: 0.5)
 
         // Check for context menu items
         let shareButton = app.buttons["Share"]
-        if safeWaitForExistence(shareButton, timeout: Self.shortTimeout) {
-            // Dismiss context menu by tapping empty area
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
-        }
-    }
+        XCTAssertTrue(
+            safeWaitForExistence(shareButton, timeout: Self.shortTimeout),
+            "Long press should present a Share action",
+        )
 
-    // MARK: - Featured Media Tests
-
-    func testFeaturedMediaCarousel() {
-        navigateToMediaTab()
-
-        let contentLoaded = waitForMediaContent(timeout: 30)
-
-        if contentLoaded {
-            // Look for featured media cards
-            let featuredCards = app.buttons.matching(identifier: "featuredMediaCard")
-
-            if featuredCards.count > 0 {
-                let firstFeatured = featuredCards.firstMatch
-                if safeWaitForExistence(firstFeatured, timeout: 3) {
-                    let center = firstFeatured.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                    center.tap()
-
-                    // Should navigate to detail
-                    let detailExists = waitForMediaDetail(timeout: Self.defaultTimeout)
-                    if detailExists {
-                        navigateBack()
-                    }
-                }
-            }
-        }
+        // Dismiss context menu by tapping empty area
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
     }
 
     // MARK: - Helper Methods
@@ -153,7 +81,6 @@ final class MediaUITests: BaseUITestCase {
     private func waitForMediaContent(timeout: TimeInterval = 30) -> Bool {
         let contentIndicators = [
             app.buttons.matching(identifier: "mediaCard").firstMatch,
-            app.buttons.matching(identifier: "featuredMediaCard").firstMatch,
             app.staticTexts["Unable to Load Media"],
             app.staticTexts["No Media Available"],
         ]

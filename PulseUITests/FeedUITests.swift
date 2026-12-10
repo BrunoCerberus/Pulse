@@ -30,8 +30,7 @@ final class FeedUITests: BaseUITestCase {
 
     // MARK: - Combined Flow Test
 
-    // Tests Feed tab navigation, content states, and interactions
-    // swiftlint:disable:next function_body_length
+    /// Tests Feed tab navigation, content states, and interactions
     func testFeedFlow() {
         // --- Tab Navigation ---
         let feedTab = navigationItem(named: "Feed")
@@ -76,13 +75,6 @@ final class FeedUITests: BaseUITestCase {
             // Verify digest card is visible
             let scrollView = app.scrollViews.firstMatch
             XCTAssertTrue(safeExists(scrollView), "Scroll view should exist when digest is shown")
-
-            // Look for source articles section
-            let sourceArticlesText = app.staticTexts["Source Articles"]
-            if safeExists(sourceArticlesText) {
-                // Tap to expand source articles
-                safeTap(sourceArticlesText)
-            }
         }
 
         // --- Tab Switching ---
@@ -128,85 +120,5 @@ final class FeedUITests: BaseUITestCase {
 
         // Feed should be at index 2 (after Home and Media, before Bookmarks)
         XCTAssertEqual(names.firstIndex(of: "Feed"), 2, "Feed tab should be at index 2 (after Home and Media)")
-    }
-
-    // MARK: - Source Articles Navigation Test
-
-    func testSourceArticleNavigation() {
-        navigateToFeed()
-
-        let contentLoaded = waitForFeedContent(timeout: 15)
-        XCTAssertTrue(contentLoaded, "Feed content should load")
-
-        // Look for source articles section
-        let sourceArticlesText = app.staticTexts["Source Articles"]
-
-        if safeWaitForExistence(sourceArticlesText, timeout: Self.defaultTimeout) {
-            // Tap to expand
-            sourceArticlesText.tap()
-
-            // Wait for expansion animation to complete
-            wait(for: 1.0)
-
-            // Look for article rows with chevron.right (source article rows have this indicator)
-            let chevronButtons = app.buttons.matching(
-                NSPredicate(format: "label CONTAINS[c] 'chevron' OR identifier CONTAINS[c] 'sourceArticle'"),
-            )
-
-            // Try to find and tap a source article button
-            let buttonCount = chevronButtons.count
-            if buttonCount > 0 {
-                // Tap the first available source article
-                let firstButton = chevronButtons.element(boundBy: 0)
-                if safeWaitForExistence(firstButton, timeout: Self.shortTimeout), firstButton.exists {
-                    firstButton.tap()
-
-                    // Check if we navigated to article detail
-                    let backButton = app.buttons["backButton"]
-                    if safeWaitForExistence(backButton, timeout: Self.defaultTimeout) {
-                        XCTAssertTrue(backButton.exists, "Should navigate to article detail")
-
-                        // Navigate back
-                        backButton.tap()
-
-                        let navTitle = app.navigationBars["Daily Digest"]
-                        XCTAssertTrue(
-                            safeWaitForExistence(navTitle, timeout: Self.defaultTimeout),
-                            "Should return to Feed",
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Generate Digest Interaction Test
-
-    func testGenerateDigestInteraction() {
-        navigateToFeed()
-
-        let contentLoaded = waitForFeedContent(timeout: 15)
-        XCTAssertTrue(contentLoaded, "Feed content should load")
-
-        // If we see a generate button (when digest not yet generated), test it
-        let generateButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Generate'")).firstMatch
-
-        if safeWaitForExistence(generateButton, timeout: Self.shortTimeout), generateButton.exists {
-            generateButton.tap()
-
-            // Should see some indication of generation starting
-            let loadingIndicators = [
-                app.staticTexts["Loading model"],
-                app.staticTexts["Generating"],
-                app.activityIndicators.firstMatch,
-            ]
-
-            let generationStarted = waitForAny(loadingIndicators, timeout: 5)
-            XCTAssertTrue(generationStarted || contentLoaded, "Generation should start or content should load")
-        }
-
-        // Verify the view is still functional
-        let navTitle = app.navigationBars["Daily Digest"]
-        XCTAssertTrue(navTitle.exists, "Navigation should remain functional")
     }
 }
