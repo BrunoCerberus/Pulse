@@ -303,7 +303,7 @@ final class AccessibilityAuditTests: BaseUITestCase {
     }
 
     private func firstExistingMediaCard() -> XCUIElement? {
-        for identifier in ["mediaCard", "featuredMediaCard"] {
+        for identifier in ["mediaCard"] {
             let cards = app.buttons.matching(identifier: identifier)
             let card = cards.firstMatch
             if ObjCExceptionCatcher.safeCount(for: cards) > 0, safeExists(card) {

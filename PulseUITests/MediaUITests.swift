@@ -8,13 +8,11 @@ final class MediaUITests: BaseUITestCase {
 
         // Wait for content to load
         let contentLoaded = waitForMediaContent(timeout: 30)
-        guard contentLoaded else { return }
+        XCTAssertTrue(contentLoaded, "Media content should load")
+        XCTAssertFalse(isMediaErrorState(), "Media tab should not show an error or empty state")
 
-        // Bail out if only error state loaded — no cards to interact with.
         // Querying .matching(identifier:) on a view with no matching elements can cause
         // Xcode 27's accessibility framework to hang indefinitely on CI.
-        guard !isMediaErrorState() else { return }
-
         let mediaCards = app.buttons.matching(identifier: "mediaCard")
         guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else { return }
 
@@ -33,10 +31,8 @@ final class MediaUITests: BaseUITestCase {
         navigateToMediaTab()
 
         let contentLoaded = waitForMediaContent(timeout: 30)
-        guard contentLoaded else { return }
-
-        // Bail out if only error state loaded — no cards to interact with.
-        guard !isMediaErrorState() else { return }
+        XCTAssertTrue(contentLoaded, "Media content should load")
+        XCTAssertFalse(isMediaErrorState(), "Media tab should not show an error or empty state")
 
         let mediaCards = app.buttons.matching(identifier: "mediaCard")
         guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else { return }

@@ -30,7 +30,7 @@ final class FeedUITests: BaseUITestCase {
 
     // MARK: - Combined Flow Test
 
-    // Tests Feed tab navigation, content states, and interactions
+    /// Tests Feed tab navigation, content states, and interactions
     func testFeedFlow() {
         // --- Tab Navigation ---
         let feedTab = navigationItem(named: "Feed")
