@@ -181,15 +181,6 @@ final class PulseSearchUITests: BaseUITestCase {
         // Wait for results to load
         _ = waitForAnyMatch(articleCards(), timeout: 5)
 
-        let segmentedControl = app.segmentedControls.firstMatch
-
-        if segmentedControl.exists {
-            let segments = segmentedControl.buttons
-            if segments.count > 1 {
-                segments.element(boundBy: 1).tap()
-            }
-        }
-
         XCTAssertTrue(searchField.exists, "Search view should remain functional")
 
         let articleCardsForNavigation = articleCards()
@@ -218,11 +209,6 @@ final class PulseSearchUITests: BaseUITestCase {
         }
 
         XCTAssertTrue(safeWaitForExistence(searchField, timeout: 5), "Search should remain functional after scrolling")
-
-        let clearButtonForNoResults = app.searchFields.buttons["Clear text"]
-        if clearButtonForNoResults.exists {
-            clearButtonForNoResults.tap()
-        }
 
         searchField.tap()
         searchField.typeText("xyzqwerty123456789unlikely")

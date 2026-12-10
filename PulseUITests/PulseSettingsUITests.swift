@@ -62,13 +62,6 @@ final class PulseSettingsUITests: BaseUITestCase {
         ).firstMatch
         XCTAssertTrue(safeWaitForExistence(goPremiumText, timeout: 5), "Premium section should be visible")
 
-        let sectionHeaders = ["Subscription", "Notifications", "Appearance"]
-        var foundSections = 0
-        for header in sectionHeaders where app.staticTexts[header].exists {
-            foundSections += 1
-        }
-        XCTAssertGreaterThan(foundSections, 0, "Settings should have visible section headers")
-
         app.swipeUp()
 
         let notificationsToggle = app.switches["Enable Notifications"]

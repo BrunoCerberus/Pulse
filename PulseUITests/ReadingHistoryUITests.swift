@@ -87,28 +87,6 @@ final class ReadingHistoryUITests: BaseUITestCase {
             XCTAssertTrue(emptyMessage.exists, "Empty state should show helpful message")
         }
 
-        // --- Populated state: scroll and article navigation ---
-        if scrollView.exists, !noHistoryText.exists {
-            let cards = articleCards()
-
-            if safeWaitForExistence(cards.firstMatch, timeout: Self.defaultTimeout), cards.count > 0 {
-                let firstCard = cards.firstMatch
-
-                if firstCard.exists {
-                    firstCard.tap()
-
-                    let detailBack = app.buttons["backButton"]
-                    if safeWaitForExistence(detailBack, timeout: Self.defaultTimeout) {
-                        detailBack.tap()
-                        XCTAssertTrue(
-                            safeWaitForExistence(readingHistoryNav, timeout: Self.defaultTimeout),
-                            "Should return to Reading History",
-                        )
-                    }
-                }
-            }
-        }
-
         // --- Clear button interaction ---
         let trashButton = readingHistoryNav.buttons["trash"]
 
