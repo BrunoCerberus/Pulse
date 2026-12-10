@@ -219,6 +219,36 @@ class BaseUITestCase: XCTestCase {
         ]
     }
 
+    /// Root navigation item names in display order: tab bar left to right, or
+    /// sidebar top to bottom on regular width.
+    func navigationItemNames() -> [String] {
+        let tabBar = app.tabBars.firstMatch
+        if safeExists(tabBar) {
+            let buttons = tabBar.buttons
+            return (0 ..< ObjCExceptionCatcher.safeCount(for: buttons)).map { index in
+                let button = buttons.element(boundBy: index)
+                let label = safeLabel(button)
+                return label.isEmpty ? safeIdentifier(button) : label
+            }
+        }
+
+        // Resolving any item reveals a collapsed sidebar before its rows are read.
+        _ = safeWaitForExistence(navigationItem(named: "Home"), timeout: Self.shortTimeout)
+        let rows = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "sidebar.tab."))
+        var names: [String] = []
+        for index in 0 ..< ObjCExceptionCatcher.safeCount(for: rows) {
+            let name = safeIdentifier(rows.element(boundBy: index))
+                .replacingOccurrences(of: "sidebar.tab.", with: "")
+                .capitalized
+            // A row and its label can both carry the identifier.
+            if !name.isEmpty, !names.contains(name) {
+                names.append(name)
+            }
+        }
+        return names
+    }
+
     /// Navigation bar title each root tab shows in its stack.
     func rootNavigationTitle(forTab tabName: String) -> String {
         switch tabName {
@@ -349,6 +379,11 @@ class BaseUITestCase: XCTestCase {
     func safeLabel(_ element: XCUIElement?) -> String {
         guard let element else { return "" }
         return ObjCExceptionCatcher.safeLabel(for: element)
+    }
+
+    /// Reads `element.identifier` via ObjC++ @try/@catch. Returns "" on snapshot timeout.
+    func safeIdentifier(_ element: XCUIElement) -> String {
+        ObjCExceptionCatcher.safeIdentifier(for: element)
     }
 
     // MARK: - Wait Helpers
