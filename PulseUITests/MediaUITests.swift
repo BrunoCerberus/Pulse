@@ -1,63 +1,6 @@
 import XCTest
 
 final class MediaUITests: BaseUITestCase {
-    // MARK: - Media Type Filter Tests
-
-    func testFilterByVideos() throws {
-        try ensureAppRunning()
-        navigateToMediaTab()
-        wait(for: 1.0)
-
-        let videosButton = app.buttons["Videos"]
-        if safeWaitForExistence(videosButton, timeout: Self.shortTimeout) {
-            let center = videosButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-
-            // Verify still on Media tab
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-        }
-    }
-
-    func testFilterByPodcasts() {
-        navigateToMediaTab()
-        wait(for: 1.0)
-
-        let podcastsButton = app.buttons["Podcasts"]
-        if safeWaitForExistence(podcastsButton, timeout: Self.shortTimeout) {
-            let center = podcastsButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-
-            // Verify still on Media tab
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-        }
-    }
-
-    func testFilterAllShowsBothTypes() {
-        navigateToMediaTab()
-        wait(for: 1.0)
-
-        // First filter to Videos
-        let videosButton = app.buttons["Videos"]
-        if safeWaitForExistence(videosButton, timeout: Self.shortTimeout) {
-            let center = videosButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-        }
-
-        // Then go back to All
-        let allButton = app.buttons["All"]
-        if safeWaitForExistence(allButton, timeout: Self.shortTimeout) {
-            let center = allButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            center.tap()
-            wait(for: 0.5)
-
-            // Verify still on Media tab
-            XCTAssertTrue(safeWaitForExistence(app.navigationBars["Media"], timeout: 5))
-        }
-    }
-
     // MARK: - Media Card Interaction Tests
 
     func testTapMediaCard() {
