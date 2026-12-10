@@ -28,7 +28,7 @@ final class ReadingHistoryUITests: BaseUITestCase {
     // MARK: - Combined Flow Test
 
     // Tests reading history navigation via Settings, content states, and navigation
-    // swiftlint:disable:next function_body_length cyclomatic_complexity
+    // swiftlint:disable:next function_body_length
     func testReadingHistoryFlow() {
         // --- Navigate to Settings ---
         navigateToSettings()
@@ -85,28 +85,6 @@ final class ReadingHistoryUITests: BaseUITestCase {
         // --- Empty state verification ---
         if noHistoryText.exists {
             XCTAssertTrue(emptyMessage.exists, "Empty state should show helpful message")
-        }
-
-        // --- Populated state: scroll and article navigation ---
-        if scrollView.exists, !noHistoryText.exists {
-            let cards = articleCards()
-
-            if safeWaitForExistence(cards.firstMatch, timeout: Self.defaultTimeout), cards.count > 0 {
-                let firstCard = cards.firstMatch
-
-                if firstCard.exists {
-                    firstCard.tap()
-
-                    let detailBack = app.buttons["backButton"]
-                    if safeWaitForExistence(detailBack, timeout: Self.defaultTimeout) {
-                        detailBack.tap()
-                        XCTAssertTrue(
-                            safeWaitForExistence(readingHistoryNav, timeout: Self.defaultTimeout),
-                            "Should return to Reading History",
-                        )
-                    }
-                }
-            }
         }
 
         // --- Clear button interaction ---

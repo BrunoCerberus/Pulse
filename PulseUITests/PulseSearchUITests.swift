@@ -66,7 +66,7 @@ final class PulseSearchUITests: BaseUITestCase {
 
     // MARK: - Combined Flow Test
 
-    // Tests search UI, input, sorting, keyboard behavior, and tab switching
+    // Tests search UI, input, keyboard behavior, and tab switching
     // swiftlint:disable:next function_body_length cyclomatic_complexity
     func testSearchFlow() {
         // --- Search UI, Initial State, and Suggestions ---
@@ -172,7 +172,7 @@ final class PulseSearchUITests: BaseUITestCase {
             XCTAssertTrue(!safeWaitForExistence(app.keyboards.element, timeout: 1), "Keyboard should dismiss after cancel")
         }
 
-        // --- Sort, Navigation, and Content States ---
+        // --- Navigation and Content States ---
         clearSearchFieldIfNeeded(searchField)
         searchField.tap()
         searchField.typeText("technology")
@@ -180,15 +180,6 @@ final class PulseSearchUITests: BaseUITestCase {
 
         // Wait for results to load
         _ = waitForAnyMatch(articleCards(), timeout: 5)
-
-        let segmentedControl = app.segmentedControls.firstMatch
-
-        if segmentedControl.exists {
-            let segments = segmentedControl.buttons
-            if segments.count > 1 {
-                segments.element(boundBy: 1).tap()
-            }
-        }
 
         XCTAssertTrue(searchField.exists, "Search view should remain functional")
 
@@ -219,11 +210,7 @@ final class PulseSearchUITests: BaseUITestCase {
 
         XCTAssertTrue(safeWaitForExistence(searchField, timeout: 5), "Search should remain functional after scrolling")
 
-        let clearButtonForNoResults = app.searchFields.buttons["Clear text"]
-        if clearButtonForNoResults.exists {
-            clearButtonForNoResults.tap()
-        }
-
+        clearSearchFieldIfNeeded(searchField)
         searchField.tap()
         searchField.typeText("xyzqwerty123456789unlikely")
         submitSearch()
