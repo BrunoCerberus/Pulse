@@ -6,18 +6,26 @@ final class MediaUITests: BaseUITestCase {
     func testTapMediaCard() {
         navigateToMediaTab()
 
-        // Wait for content to load
-        let contentLoaded = waitForMediaContent(timeout: 30)
-        XCTAssertTrue(contentLoaded, "Media content should load")
-        XCTAssertFalse(isMediaErrorState(), "Media tab should not show an error or empty state")
+        // Wait for content to load; a Media regression must fail here rather than continue
+        // into queries on an empty view, which can hang Xcode 27's accessibility framework.
+        guard waitForMediaContent(timeout: 30), !isMediaErrorState() else {
+            XCTFail("Media cards should load")
+            return
+        }
 
         // Querying .matching(identifier:) on a view with no matching elements can cause
         // Xcode 27's accessibility framework to hang indefinitely on CI.
         let mediaCards = app.buttons.matching(identifier: "mediaCard")
-        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else { return }
+        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else {
+            XCTFail("Media tab should expose at least one media card")
+            return
+        }
 
         let firstCard = mediaCards.firstMatch
-        guard safeExists(firstCard) else { return }
+        guard safeExists(firstCard) else {
+            XCTFail("First media card should exist")
+            return
+        }
 
         safeTap(firstCard)
 
@@ -30,15 +38,22 @@ final class MediaUITests: BaseUITestCase {
     func testMediaCardContextMenu() {
         navigateToMediaTab()
 
-        let contentLoaded = waitForMediaContent(timeout: 30)
-        XCTAssertTrue(contentLoaded, "Media content should load")
-        XCTAssertFalse(isMediaErrorState(), "Media tab should not show an error or empty state")
+        guard waitForMediaContent(timeout: 30), !isMediaErrorState() else {
+            XCTFail("Media cards should load")
+            return
+        }
 
         let mediaCards = app.buttons.matching(identifier: "mediaCard")
-        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else { return }
+        guard ObjCExceptionCatcher.safeCount(for: mediaCards) > 0 else {
+            XCTFail("Media tab should expose at least one media card")
+            return
+        }
 
         let firstCard = mediaCards.firstMatch
-        guard safeExists(firstCard) else { return }
+        guard safeExists(firstCard) else {
+            XCTFail("First media card should exist")
+            return
+        }
 
         // Long press to show context menu — use ObjC wrapper to catch C++ exceptions
         ObjCExceptionCatcher.safeLongPress(firstCard, duration: 0.5)
