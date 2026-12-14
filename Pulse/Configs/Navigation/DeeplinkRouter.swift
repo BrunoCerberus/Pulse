@@ -32,8 +32,8 @@ final class DeeplinkRouter {
 
     /// Sets the coordinator directly (test-only seam). Production registration
     /// goes through `CoordinatorView.onAppear` posting
-    /// `.coordinatorDidBecomeAvailable`; that path is async, and these tests
-    /// route synchronously.
+    /// `.coordinatorDidBecomeAvailable`; that path is async, and tests need
+    /// synchronous routing.
     func setCoordinator(_ coordinator: Coordinator) {
         self.coordinator = coordinator
         processQueuedDeeplink()

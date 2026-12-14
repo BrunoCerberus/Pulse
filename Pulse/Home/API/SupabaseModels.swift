@@ -34,7 +34,7 @@ struct SupabaseArticle: Codable {
     let sourceName: String?
     let sourceSlug: String?
 
-    /// Flattened category fields (from Edge Functions)
+    /// Flattened category field (from Edge Functions)
     let categorySlug: String?
 
     // Media fields (for podcasts and videos)

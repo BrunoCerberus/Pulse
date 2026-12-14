@@ -51,15 +51,19 @@ struct AppLocalizationTests {
     @Test("updateLanguage with the current code is a no-op")
     func updateLanguageSameCodeIsNoOp() {
         let original = AppLocalization.shared.language
-        defer { AppLocalization.shared.updateLanguage(original) }
+        let stored = UserDefaults.standard.string(forKey: "pulse.preferredLanguage")
+        defer {
+            AppLocalization.shared.updateLanguage(original)
+            UserDefaults.standard.set(stored, forKey: "pulse.preferredLanguage")
+        }
 
         AppLocalization.shared.updateLanguage("en")
-        let before = UserDefaults.standard.string(forKey: "pulse.preferredLanguage")
+        UserDefaults.standard.set("sentinel", forKey: "pulse.preferredLanguage")
 
         AppLocalization.shared.updateLanguage("en")
 
         #expect(AppLocalization.shared.language == "en")
-        #expect(UserDefaults.standard.string(forKey: "pulse.preferredLanguage") == before)
+        #expect(UserDefaults.standard.string(forKey: "pulse.preferredLanguage") == "sentinel")
     }
 
     @Test("updateLanguage persists the new language to UserDefaults")

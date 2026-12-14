@@ -42,7 +42,6 @@ final class QuickActionHandler {
     @discardableResult
     func handle(shortcutItem: UIApplicationShortcutItem) -> Bool {
         guard let type = QuickActionType(shortcutItem: shortcutItem) else {
-            // An unrecognized shortcut leaves nothing pending.
             pendingType = nil
             return false
         }

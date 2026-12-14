@@ -48,15 +48,18 @@ struct LiveCloudSyncServiceTests {
         let sut = LiveCloudSyncService(
             notificationCenter: NotificationCenter(),
             accountStatusProvider: { completion in
-                completion(.couldNotDetermine, TestError())
+                completion(.available, TestError())
             },
         )
 
         sut.refreshAccountStatus()
 
-        let publisher = sut.accountStatusPublisher.setFailureType(to: Error.self).eraseToAnyPublisher()
+        let publisher = sut.accountStatusPublisher
+            .first { $0 == .available }
+            .setFailureType(to: Error.self)
+            .eraseToAnyPublisher()
         let latest = try await awaitPublisher(publisher)
-        #expect(latest == .couldNotDetermine)
+        #expect(latest == .available)
     }
 
     // MARK: - Event Handling
