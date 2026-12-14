@@ -106,7 +106,7 @@ Both are enforced in CI and will fail a PR: the sink rule by `scripts/check-main
 | **Share Ext** | `PulseShareExtension/{ShareViewController,ShareRootView,SharedURLQueue}.swift`, `SharedURLImportService.swift`, `LiveSharedURLImportService.swift` | `public.url` → App Group queue → `pulse://shared` |
 | **Intents / QA** | `Pulse/Intents/*.swift`, `PulseAppShortcuts.swift`, `QuickActionType.swift`, `QuickActionHandler.swift` | Route via `DeeplinkManager`; titles registered at scene-connect |
 | **Analytics** | `AnalyticsService.swift`, `LiveAnalyticsService.swift`, `MockAnalyticsService.swift` | Firebase events + Crashlytics breadcrumbs |
-| **Security** | `LiveAppLockService.swift`, `APIKeysProvider.swift`, `PromptSanitizer.swift` (`Configs/AI/`), `SafeMediaURL.swift` (`Configs/Networking/`), `PrivacyInfo.xcprivacy` | App lock; Keychain key storage; RSS→LLM prompt-injection gate; HTTPS-only media/article URL gate |
+| **Security** | `LiveAppLockService.swift`, `PromptSanitizer.swift` (`Configs/AI/`), `SafeMediaURL.swift` (`Configs/Networking/`), `PrivacyInfo.xcprivacy` | App lock; Keychain key storage; RSS→LLM prompt-injection gate; HTTPS-only media/article URL gate |
 | **For You** | `ForYouDomainInteractor.swift`, `ForYouViewModel.swift`, `ForYouCarouselView.swift`, `ArticleScorer.swift`, `LiveForYouService.swift` | Personalized carousel in `HomeView`; on-device scoring |
 | **Personalization** | `LiveTopicExtractionService.swift`, `LiveInterestProfileService.swift`, `LiveEngagementEventsService.swift`, `InterestTopicModel.swift`, `PendingEngagementEvent.swift`, `TopicExtractionDrainer.swift` | On-device topic extraction, interest profile, engagement signals (non-CloudKit container) |
 | **For You Settings** | `ForYouSettingsDomainInteractor.swift`, `ForYouSettingsViewModel.swift`, `ForYouSettingsView.swift` | User controls for personalization |
@@ -132,9 +132,8 @@ Slash commands: `/test*`, `/coverage`, `/build*`, `/run`, `/setup`, `/clean`, `/
 
 ## API Keys
 
-Two independent providers:
+Only one provider:
 
-- **NewsAPI / GNews keys** (`APIKeysProvider.swift`) — **Remote Config** (primary, min 10 chars) → **env vars** (`NEWS_API_KEY` / `GNEWS_API_KEY`, `#if DEBUG` only) → **Keychain** (user-provided). Release builds use Remote Config + Keychain only.
 - **Supabase** (`SupabaseConfig.swift`) — only `SUPABASE_URL`, resolved **Remote Config** (non-empty check) → `SUPABASE_URL` **env var** (`#if DEBUG` only). No Keychain fallback and **no anon key** — the Edge Functions API is public/unauthenticated, so Release builds use Remote Config only.
 
 ## Deeplinks

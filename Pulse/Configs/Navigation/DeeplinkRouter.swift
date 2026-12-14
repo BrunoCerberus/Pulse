@@ -30,8 +30,10 @@ final class DeeplinkRouter {
 
     // AnyCancellable auto-cancels on deallocation; no explicit deinit needed.
 
-    /// Sets the coordinator directly (used for testing).
-    /// - Parameter coordinator: The coordinator to use for navigation
+    /// Sets the coordinator directly (test-only seam). Production registration
+    /// goes through `CoordinatorView.onAppear` posting
+    /// `.coordinatorDidBecomeAvailable`; that path is async, and these tests
+    /// route synchronously.
     func setCoordinator(_ coordinator: Coordinator) {
         self.coordinator = coordinator
         processQueuedDeeplink()

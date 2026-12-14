@@ -247,7 +247,8 @@ private extension HomeDomainInteractor {
             state.isLoadingMore = true
         }
 
-        // NewsAPI free tier has best coverage for US
+        // The Supabase backend ignores `country` (kept in the service protocol
+        // for NewsService compatibility); "us" is a neutral default.
         let country = "us"
         let language = preferredLanguage
         let nextPage = currentState.currentPage + 1

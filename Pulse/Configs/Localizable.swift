@@ -121,11 +121,6 @@ struct Localizable {
     struct Legal {
         private init() {}
 
-        /// "Legal" section header
-        static var section: String {
-            AppLocalization.localized("legal.section")
-        }
-
         /// "Privacy Policy" link label
         static var privacyPolicy: String {
             AppLocalization.localized("legal.privacy_policy")
@@ -134,11 +129,6 @@ struct Localizable {
         /// "Terms of Service" link label
         static var termsOfService: String {
             AppLocalization.localized("legal.terms_of_service")
-        }
-
-        /// Attribution note shown near third-party article content
-        static var contentAttribution: String {
-            AppLocalization.localized("legal.content_attribution")
         }
 
         /// AI accuracy disclaimer shown near AI-generated content

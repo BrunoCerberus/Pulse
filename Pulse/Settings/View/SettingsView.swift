@@ -343,10 +343,3 @@ struct SettingsView: View {
     }
     .preferredColorScheme(.dark)
 }
-
-@MainActor
-enum SettingsCoordinator {
-    @MainActor static func start(serviceLocator: ServiceLocator) -> some View {
-        SettingsView(serviceLocator: serviceLocator)
-    }
-}

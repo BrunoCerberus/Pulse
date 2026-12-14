@@ -18,7 +18,6 @@
 /* ==================== */
 
 "tab.home" = "Home";
-"tab.for_you" = "For You";
 "tab.search" = "Search";
 "tab.bookmarks" = "Bookmarks";
 "tab.feed" = "Feed";
@@ -59,12 +58,6 @@
 /* ==================== */
 
 "for_you.title" = "For You";
-"for_you.error.title" = "Unable to Load Feed";
-"for_you.empty.title" = "Personalize Your Feed";
-"for_you.empty.message" = "Follow topics and sources to see articles tailored to your interests.";
-"for_you.set_preferences" = "Set Preferences";
-"for_you.no_articles.title" = "No Articles";
-"for_you.no_articles.message" = "No articles found based on your preferences.";
 
 /* ==================== */
 /* MARK: - Summarization */
@@ -126,13 +119,8 @@
 /* ==================== */
 
 "settings.title" = "Settings";
-"settings.followed_topics" = "Followed Topics";
-"settings.followed_topics.description" = "Articles from followed topics will appear in your Home feed.";
 "settings.content_filters" = "Content Filters";
 "settings.content_filters.description" = "Muted sources and keywords will be hidden from all feeds.";
-"settings.clear_history" = "Clear Reading History";
-"settings.clear_history.confirm" = "This will remove all articles from your reading history. This action cannot be undone.";
-"settings.clear_history.action" = "Clear";
 "settings.view_github" = "View on GitHub";
 "settings.subscription" = "Subscription";
 "settings.notifications" = "Notifications";
@@ -152,7 +140,6 @@
 "settings.muted_keywords.remove_action" = "Remove keyword";
 "settings.content_language" = "Content Language";
 "settings.content_language.label" = "Language";
-"settings.content_language.description" = "Choose the language for news articles";
 "settings.notifications_denied.title" = "Notifications Disabled";
 "settings.notifications_denied.message" = "Notifications are disabled in System Settings. Tap Open Settings to enable them.";
 "settings.notifications_denied.open_settings" = "Open Settings";
@@ -220,7 +207,6 @@
 "legal.section" = "Legal";
 "legal.privacy_policy" = "Privacy Policy";
 "legal.terms_of_service" = "Terms of Service";
-"legal.content_attribution" = "Content provided by third-party publishers. Tap \"Read Full Article\" to view the original on the publisher's site.";
 
 /* ==================== */
 /* MARK: - AI Disclaimer*/
@@ -241,8 +227,6 @@
 "premium_gate.summarization.title" = "AI Article Summaries";
 "premium_gate.summarization.description" = "Instantly summarize any article with our powerful on-device AI.";
 
-"premium_gate.for_you.title" = "Personalized For You";
-"premium_gate.for_you.description" = "Get a curated feed of articles tailored to your interests and reading habits.";
 
 /* ==================== */
 /* MARK: - Media        */
@@ -409,12 +393,10 @@
 "accessibility.search_no_results" = "No results found";
 "accessibility.digest_ready" = "Your daily digest is ready";
 "accessibility.summarization_complete" = "Summary generated";
-"accessibility.error_occurred" = "An error occurred";
 "accessibility.offline" = "You are now offline";
 "accessibility.online" = "Back online";
 "accessibility.bookmark_added" = "Bookmark added";
 "accessibility.bookmark_removed" = "Bookmark removed";
-"accessibility.summarization_loading" = "Loading AI model";
 
 "home.edit_topics.label" = "Edit Topics";
 "home.edit_topics.hint" = "Opens topic editor to customize your feed";

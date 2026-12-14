@@ -108,17 +108,6 @@ struct SharedURLQueue: @unchecked Sendable {
         readQueue()
     }
 
-    /// Removes and returns the oldest item in the queue, if any.
-    /// Not `mutating`: the only state lives in `UserDefaults`, not in `self`.
-    func dequeue() -> SharedURLItem? {
-        guard defaults != nil else { return nil }
-        var current = readQueue()
-        guard !current.isEmpty else { return nil }
-        let head = current.removeFirst()
-        _ = writeQueue(current)
-        return head
-    }
-
     /// Removes all items and returns them in FIFO order.
     /// Not `mutating`: the only state lives in `UserDefaults`, not in `self`.
     func drain() -> [SharedURLItem] {

@@ -373,8 +373,7 @@ jobs:
         run: |
           set -euo pipefail
           # The env-var key/URL fallbacks across the Networking layer
-          # (SupabaseConfig.swift reads SUPABASE_URL; APIKeysProvider.swift
-          # reads NEWS_API_KEY / GNEWS_API_KEY) must each sit inside a
+          # (SupabaseConfig.swift reads SUPABASE_URL) must each sit inside a
           # `#if DEBUG` block. A release build that reads secrets from the env
           # would defeat the Remote-Config + Keychain resolution chain
           # documented in CLAUDE.md. We scan the whole Networking dir and
@@ -394,7 +393,7 @@ jobs:
           while IFS= read -r f; do
             # `|| true`: rg exits 1 on no-match, which under `set -o pipefail`
             # would abort the step on every Networking file that has no env
-            # read (BaseURLs.swift, NetworkResilience.swift, …). Empty capture
+            # read (SupabaseConfig.swift, NetworkResilience.swift, …). Empty capture
             # is the intended signal, not a failure.
             reads=$(rg -t swift -n --pcre2 -o 'ProcessInfo\.processInfo\.environment\b' "$f" | cut -d: -f1 || true)
             [ -z "$reads" ] && continue

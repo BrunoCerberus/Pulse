@@ -72,13 +72,6 @@ final class PaywallViewModel: ObservableObject, CombineViewModel {
         return dataViewState.selectedProduct
     }
 
-    var isPremium: Bool {
-        guard case let .success(dataViewState) = viewState else {
-            return false
-        }
-        return dataViewState.isPremium
-    }
-
     var isPurchasing: Bool {
         guard case let .success(dataViewState) = viewState else {
             return false
@@ -98,20 +91,6 @@ final class PaywallViewModel: ObservableObject, CombineViewModel {
             return false
         }
         return dataViewState.shouldDismiss
-    }
-
-    var isLoading: Bool {
-        if case .loading = viewState {
-            return true
-        }
-        return false
-    }
-
-    var error: String? {
-        if case let .error(message) = viewState {
-            return message
-        }
-        return nil
     }
 
     // MARK: - Private Methods

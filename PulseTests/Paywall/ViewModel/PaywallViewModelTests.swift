@@ -20,15 +20,28 @@ struct PaywallViewModelTests {
         sut = PaywallViewModel(serviceLocator: serviceLocator)
     }
 
+    /// viewState accessors mirroring the removed production conveniences.
+    private var isPremium: Bool {
+        guard case let .success(dataViewState) = sut.viewState else { return false }
+        return dataViewState.isPremium
+    }
+
+    private var error: String? {
+        if case let .error(message) = sut.viewState {
+            return message
+        }
+        return nil
+    }
+
     @Test("Initial state has correct defaults")
     func initialViewState() {
         // Initial state may be loading or success (depending on state propagation timing)
         #expect(sut.products.isEmpty)
-        #expect(!sut.isPremium)
+        #expect(!isPremium)
         #expect(!sut.isPurchasing)
         #expect(!sut.isRestoring)
         #expect(!sut.shouldDismiss)
-        #expect(sut.error == nil)
+        #expect(error == nil)
     }
 
     @Test("Handle viewDidAppear triggers product loading")
@@ -60,7 +73,7 @@ struct PaywallViewModelTests {
         try await Task.sleep(nanoseconds: 200_000_000)
 
         // After restore, premium status should be based on mock service state
-        #expect(!sut.isPremium) // Mock starts with isPremium = false
+        #expect(!isPremium) // Mock starts with isPremium = false
     }
 
     @Test("Handle restorePurchasesTapped with premium user")
@@ -75,7 +88,7 @@ struct PaywallViewModelTests {
 
         try await Task.sleep(nanoseconds: 200_000_000)
 
-        #expect(sut.isPremium)
+        #expect(isPremium)
     }
 
     @Test("Handle dismissTapped sets shouldDismiss")
@@ -99,7 +112,7 @@ struct PaywallViewModelTests {
 
         try await Task.sleep(nanoseconds: 200_000_000)
 
-        #expect(sut.isPremium)
+        #expect(isPremium)
     }
 
     @Test("View state reducer transforms domain state correctly")

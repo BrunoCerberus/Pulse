@@ -109,10 +109,6 @@ struct FeedDomainState: Equatable {
         )
     }
 
-    var hasArticles: Bool {
-        !latestArticles.isEmpty
-    }
-
     var digestDate: String {
         currentDigest?.formattedDate ?? Self.todayFormatter.string(from: .now)
     }

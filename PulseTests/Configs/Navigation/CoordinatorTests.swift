@@ -70,92 +70,6 @@ struct CoordinatorTests {
         #expect(sut.homePath.count == 2)
     }
 
-    // MARK: - Pop Tests
-
-    @Test("Pop removes last page from current tab")
-    func popRemovesLastPageFromCurrentTab() {
-        sut.selectedTab = .home
-        let article = Article.mockArticles[0]
-        sut.push(page: .articleDetail(article))
-        #expect(sut.homePath.count == 1)
-
-        sut.pop()
-
-        #expect(sut.homePath.isEmpty)
-    }
-
-    @Test("Pop on empty path does nothing")
-    func popOnEmptyPathDoesNothing() {
-        sut.selectedTab = .home
-        #expect(sut.homePath.isEmpty)
-
-        sut.pop()
-
-        #expect(sut.homePath.isEmpty)
-    }
-
-    @Test("Pop removes only last page")
-    func popRemovesOnlyLastPage() {
-        sut.selectedTab = .home
-        let article1 = Article.mockArticles[0]
-        let article2 = Article.mockArticles[1]
-        sut.push(page: .articleDetail(article1))
-        sut.push(page: .articleDetail(article2))
-        #expect(sut.homePath.count == 2)
-
-        sut.pop()
-
-        #expect(sut.homePath.count == 1)
-    }
-
-    @Test("Pop removes last page from media tab")
-    func popRemovesLastPageFromMediaTab() {
-        let article = Article.mockArticles[0]
-        sut.push(page: .articleDetail(article), in: .media)
-        sut.switchTab(to: .media)
-        #expect(sut.mediaPath.count == 1)
-
-        sut.pop()
-
-        #expect(sut.mediaPath.isEmpty)
-    }
-
-    @Test("Pop removes last page from feed tab")
-    func popRemovesLastPageFromFeedTab() {
-        let article = Article.mockArticles[0]
-        sut.push(page: .articleDetail(article), in: .feed)
-        sut.switchTab(to: .feed)
-        #expect(sut.feedPath.count == 1)
-
-        sut.pop()
-
-        #expect(sut.feedPath.isEmpty)
-    }
-
-    @Test("Pop removes last page from bookmarks tab")
-    func popRemovesLastPageFromBookmarksTab() {
-        let article = Article.mockArticles[0]
-        sut.push(page: .articleDetail(article), in: .bookmarks)
-        sut.switchTab(to: .bookmarks)
-        #expect(sut.bookmarksPath.count == 1)
-
-        sut.pop()
-
-        #expect(sut.bookmarksPath.isEmpty)
-    }
-
-    @Test("Pop removes last page from search tab")
-    func popRemovesLastPageFromSearchTab() {
-        let article = Article.mockArticles[0]
-        sut.push(page: .articleDetail(article), in: .search)
-        sut.switchTab(to: .search)
-        #expect(sut.searchPath.count == 1)
-
-        sut.pop()
-
-        #expect(sut.searchPath.isEmpty)
-    }
-
     // MARK: - Pop To Root Tests
 
     @Test("Pop to root clears current tab path")
@@ -270,9 +184,8 @@ struct CoordinatorTests {
             ObjectIdentifier(sut.feedViewModel),
             ObjectIdentifier(sut.bookmarksViewModel),
             ObjectIdentifier(sut.searchViewModel),
-            ObjectIdentifier(sut.settingsViewModel),
         ]
-        #expect(identifiers.count == 6)
+        #expect(identifiers.count == 5)
     }
 
     // MARK: - AppTab Tests

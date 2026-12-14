@@ -22,7 +22,7 @@ import Foundation
 enum SupabaseConfig {
     // MARK: - Dependencies
 
-    /// The configured remote config service (shared with APIKeysProvider)
+    /// The configured remote config service
     private nonisolated(unsafe) static var remoteConfigService: RemoteConfigService?
 
     // MARK: - Configuration

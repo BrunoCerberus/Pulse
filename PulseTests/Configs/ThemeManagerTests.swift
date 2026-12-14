@@ -63,59 +63,6 @@ struct ThemeManagerTests {
         #expect(manager.colorScheme == .light)
     }
 
-    // MARK: - Toggle Tests
-
-    @Test("toggleDarkMode toggles isDarkMode state")
-    func toggleDarkModeTogglesState() {
-        let manager = ThemeManager.shared
-        let originalIsDarkMode = manager.isDarkMode
-        defer { manager.isDarkMode = originalIsDarkMode }
-
-        let beforeToggle = manager.isDarkMode
-
-        manager.toggleDarkMode()
-
-        #expect(manager.isDarkMode == !beforeToggle)
-    }
-
-    @Test("toggleDarkMode twice returns to original state")
-    func toggleDarkModeTwiceReturnsToOriginal() {
-        let manager = ThemeManager.shared
-        let originalIsDarkMode = manager.isDarkMode
-        defer { manager.isDarkMode = originalIsDarkMode }
-
-        let beforeToggle = manager.isDarkMode
-
-        manager.toggleDarkMode()
-        manager.toggleDarkMode()
-
-        #expect(manager.isDarkMode == beforeToggle)
-    }
-
-    // MARK: - setUseSystemTheme Tests
-
-    @Test("setUseSystemTheme sets useSystemTheme to true")
-    func setUseSystemThemeSetsTrue() {
-        let manager = ThemeManager.shared
-        let originalUseSystemTheme = manager.useSystemTheme
-        defer { manager.useSystemTheme = originalUseSystemTheme }
-
-        manager.setUseSystemTheme(true)
-
-        #expect(manager.useSystemTheme == true)
-    }
-
-    @Test("setUseSystemTheme sets useSystemTheme to false")
-    func setUseSystemThemeSetsFalse() {
-        let manager = ThemeManager.shared
-        let originalUseSystemTheme = manager.useSystemTheme
-        defer { manager.useSystemTheme = originalUseSystemTheme }
-
-        manager.setUseSystemTheme(false)
-
-        #expect(manager.useSystemTheme == false)
-    }
-
     // MARK: - Published Properties Tests
 
     @Test("isDarkMode is observable")

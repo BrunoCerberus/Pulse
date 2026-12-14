@@ -95,24 +95,6 @@ struct SupabaseAPITests {
         #expect(path.contains("offset=20"))
     }
 
-    @Test("SupabaseAPI categories uses dedicated endpoint")
-    func categoriesEndpoint() {
-        let api = SupabaseAPI.categories
-
-        let path = api.path
-
-        #expect(path.contains("/functions/v1/api-categories"))
-    }
-
-    @Test("SupabaseAPI sources uses dedicated endpoint")
-    func sourcesEndpoint() {
-        let api = SupabaseAPI.sources
-
-        let path = api.path
-
-        #expect(path.contains("/functions/v1/api-sources"))
-    }
-
     @Test("SupabaseAPI uses GET method")
     func usesGetMethod() {
         let articlesAPI = SupabaseAPI.articles(language: "en", page: 1, pageSize: 20)
@@ -120,16 +102,12 @@ struct SupabaseAPITests {
         let breakingAPI = SupabaseAPI.breakingNews(language: "en", limit: 10)
         let articleAPI = SupabaseAPI.article(id: "test")
         let searchAPI = SupabaseAPI.search(query: "test", language: "en", page: 1, pageSize: 20)
-        let categoriesAPI = SupabaseAPI.categories
-        let sourcesAPI = SupabaseAPI.sources
 
         #expect(articlesAPI.method == .GET)
         #expect(categoryAPI.method == .GET)
         #expect(breakingAPI.method == .GET)
         #expect(articleAPI.method == .GET)
         #expect(searchAPI.method == .GET)
-        #expect(categoriesAPI.method == .GET)
-        #expect(sourcesAPI.method == .GET)
     }
 
     @Test("SupabaseAPI task is nil")

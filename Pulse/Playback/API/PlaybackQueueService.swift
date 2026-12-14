@@ -104,12 +104,6 @@ struct PlaybackQueueState: Equatable {
         return "\(currentIndex + 1)/\(items.count)"
     }
 
-    /// Progress (0...1) across the whole queue, weighting every item equally.
-    var overallProgress: Double {
-        guard let currentIndex, !items.isEmpty else { return 0 }
-        return (Double(currentIndex) + itemProgress) / Double(items.count)
-    }
-
     static let idle = PlaybackQueueState(
         items: [],
         currentIndex: nil,

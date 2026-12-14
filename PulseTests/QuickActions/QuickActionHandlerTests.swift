@@ -10,13 +10,10 @@ struct QuickActionHandlerTests {
 
     init() {
         sut = QuickActionHandler.shared
-        sut.clearPending()
     }
 
-    /// Restores the real deeplink handler and clears pending state so other tests don't
-    /// inherit a mocked singleton.
+    /// Restores the real deeplink handler so other tests don't inherit a mocked singleton.
     private func resetSingleton() {
-        sut.clearPending()
         sut.deeplinkHandler = { DeeplinkManager.shared.handle(deeplink: $0) }
     }
 
@@ -57,18 +54,6 @@ struct QuickActionHandlerTests {
 
         _ = sut.handle(shortcutItem: QuickActionType.bookmarks.shortcutItem())
         #expect(sut.pendingType == .bookmarks)
-    }
-
-    @Test("clearPending resets pendingType to nil")
-    func clearPendingResetsState() {
-        defer { resetSingleton() }
-
-        sut.deeplinkHandler = { _ in }
-        _ = sut.handle(shortcutItem: QuickActionType.search.shortcutItem())
-        #expect(sut.pendingType == .search)
-
-        sut.clearPending()
-        #expect(sut.pendingType == nil)
     }
 
     // MARK: - Unknown shortcut

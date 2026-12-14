@@ -18,7 +18,6 @@
 /* ==================== */
 
 "tab.home" = "Início";
-"tab.for_you" = "Para Você";
 "tab.search" = "Buscar";
 "tab.bookmarks" = "Salvos";
 "tab.feed" = "Feed";
@@ -59,12 +58,6 @@
 /* ==================== */
 
 "for_you.title" = "Para Você";
-"for_you.error.title" = "Não Foi Possível Carregar o Feed";
-"for_you.empty.title" = "Personalize Seu Feed";
-"for_you.empty.message" = "Siga tópicos e fontes para ver artigos adaptados aos seus interesses.";
-"for_you.set_preferences" = "Definir Preferências";
-"for_you.no_articles.title" = "Nenhum Artigo";
-"for_you.no_articles.message" = "Nenhum artigo encontrado com base nas suas preferências.";
 
 /* ==================== */
 /* MARK: - Summarization */
@@ -126,13 +119,8 @@
 /* ==================== */
 
 "settings.title" = "Configurações";
-"settings.followed_topics" = "Tópicos Seguidos";
-"settings.followed_topics.description" = "Artigos dos tópicos seguidos aparecerão no seu feed Início.";
 "settings.content_filters" = "Filtros de Conteúdo";
 "settings.content_filters.description" = "Fontes e palavras-chave silenciadas serão ocultadas de todos os feeds.";
-"settings.clear_history" = "Limpar Histórico de Leitura";
-"settings.clear_history.confirm" = "Isso removerá todos os artigos do seu histórico de leitura. Esta ação não pode ser desfeita.";
-"settings.clear_history.action" = "Limpar";
 "settings.view_github" = "Ver no GitHub";
 "settings.subscription" = "Assinatura";
 "settings.notifications" = "Notificações";
@@ -152,7 +140,6 @@
 "settings.muted_keywords.remove_action" = "Remover palavra-chave";
 "settings.content_language" = "Idioma do Conteúdo";
 "settings.content_language.label" = "Idioma";
-"settings.content_language.description" = "Escolha o idioma dos artigos de notícias";
 "settings.notifications_denied.title" = "Notificações Desativadas";
 "settings.notifications_denied.message" = "As notificações estão desativadas nas Configurações do Sistema. Toque em Abrir Configurações para ativá-las.";
 "settings.notifications_denied.open_settings" = "Abrir Configurações";
@@ -220,7 +207,6 @@
 "legal.section" = "Legal";
 "legal.privacy_policy" = "Política de Privacidade";
 "legal.terms_of_service" = "Termos de Serviço";
-"legal.content_attribution" = "Conteúdo fornecido por editores terceiros. Toque em \"Ler Artigo Completo\" para ver o original no site do editor.";
 
 /* ==================== */
 /* MARK: - AI Disclaimer*/
@@ -241,8 +227,6 @@
 "premium_gate.summarization.title" = "Resumos de Artigos por IA";
 "premium_gate.summarization.description" = "Resuma instantaneamente qualquer artigo com nossa poderosa IA no dispositivo.";
 
-"premium_gate.for_you.title" = "Personalizado Para Você";
-"premium_gate.for_you.description" = "Receba um feed curado de artigos adaptados aos seus interesses e hábitos de leitura.";
 
 /* ==================== */
 /* MARK: - Media        */
@@ -409,12 +393,10 @@
 "accessibility.search_no_results" = "Nenhum resultado encontrado";
 "accessibility.digest_ready" = "Seu resumo diário está pronto";
 "accessibility.summarization_complete" = "Resumo gerado";
-"accessibility.error_occurred" = "Ocorreu um erro";
 "accessibility.offline" = "Você está offline";
 "accessibility.online" = "De volta online";
 "accessibility.bookmark_added" = "Salvo adicionado";
 "accessibility.bookmark_removed" = "Salvo removido";
-"accessibility.summarization_loading" = "Carregando modelo de IA";
 
 "home.edit_topics.label" = "Editar Tópicos";
 "home.edit_topics.hint" = "Abre o editor de tópicos para personalizar seu feed";

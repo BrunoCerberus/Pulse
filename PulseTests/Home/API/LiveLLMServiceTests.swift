@@ -6,6 +6,12 @@ import Testing
 
 @Suite("LiveLLMService Tests")
 struct LiveLLMServiceTests {
+    private static let testConfig = LLMInferenceConfig(
+        maxTokens: 1024,
+        temperature: 0.7,
+        topP: 0.9,
+        stopSequences: ["</digest>", "\n\n\n"],
+    )
     @Test("LiveLLMService can be instantiated")
     func canBeInstantiated() {
         let service = LiveLLMService()
@@ -30,7 +36,7 @@ struct LiveLLMServiceTests {
     @Test("generate returns correct publisher type")
     func generateReturnsCorrectType() {
         let service = LiveLLMService()
-        let publisher = service.generate(prompt: "test", systemPrompt: nil, config: .default)
+        let publisher = service.generate(prompt: "test", systemPrompt: nil, config: Self.testConfig)
         // Type annotation verifies publisher type at compile time
         let _: AnyPublisher<String, Error> = publisher
     }
@@ -38,7 +44,7 @@ struct LiveLLMServiceTests {
     @Test("generateStream returns correct type")
     func generateStreamReturnsCorrectType() {
         let service = LiveLLMService()
-        let stream = service.generateStream(prompt: "test", systemPrompt: nil, config: .default)
+        let stream = service.generateStream(prompt: "test", systemPrompt: nil, config: Self.testConfig)
         // Type annotation verifies stream type at compile time
         let _: AsyncThrowingStream<String, Error> = stream
     }

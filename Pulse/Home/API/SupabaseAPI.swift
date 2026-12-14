@@ -13,8 +13,6 @@ enum SupabaseAPI: APIFetcher {
     case breakingNews(language: String, limit: Int)
     case article(id: String)
     case search(query: String, language: String, page: Int, pageSize: Int)
-    case categories
-    case sources
     case media(language: String, type: String?, page: Int, pageSize: Int)
     case featuredMedia(language: String, type: String?, limit: Int)
 
@@ -98,12 +96,6 @@ enum SupabaseAPI: APIFetcher {
             if offset > 0 {
                 queryItems.append(URLQueryItem(name: "offset", value: String(offset)))
             }
-
-        case .categories:
-            endpoint = "/api-categories"
-
-        case .sources:
-            endpoint = "/api-sources"
 
         case let .media(language, type, page, pageSize):
             endpoint = "/api-articles"

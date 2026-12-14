@@ -149,7 +149,7 @@ jobs:
   #
   # ADVISORY, NEVER BLOCKING — the same posture rule 38 takes for flaky tests.
   # `unused_declaration` cannot see references originating outside the linted
-  # sources, so it reports genuine dead code (an unreferenced `SettingsCoordinator`)
+  # sources, so it reports genuine dead code (an unreferenced coordinator)
   # alongside unavoidable false positives (`var window: UIWindow?`, which UIKit
   # assigns via UIWindowSceneDelegate). A gate on that mix would train people to
   # ignore it. `notify-failure` keys off `test-results` only, so nothing here

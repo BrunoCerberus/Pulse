@@ -55,26 +55,6 @@ struct FeedDigestPromptBuilderTests {
         #expect(capped.count == LLMConfiguration.maxArticlesForDigest)
     }
 
-    // MARK: - Token Estimation Tests
-
-    @Test("Token estimation increases with article count")
-    func tokenEstimationScales() {
-        let fiveArticles = generateMockArticles(count: 5)
-        let tenArticles = generateMockArticles(count: 10)
-
-        let fiveTokens = FeedDigestPromptBuilder.estimatedTokenCount(for: fiveArticles)
-        let tenTokens = FeedDigestPromptBuilder.estimatedTokenCount(for: tenArticles)
-
-        #expect(tenTokens > fiveTokens)
-    }
-
-    @Test("Token estimation for empty array returns base overhead")
-    func tokenEstimationEmpty() {
-        let tokens = FeedDigestPromptBuilder.estimatedTokenCount(for: [])
-        #expect(tokens > 0) // Should have system prompt + overhead tokens
-        #expect(tokens < 200) // But not too many
-    }
-
     // MARK: - Prompt Building Tests
 
     @Test("Build prompt includes all article titles")

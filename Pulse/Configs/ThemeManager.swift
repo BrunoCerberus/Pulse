@@ -53,12 +53,4 @@ final class ThemeManager: ObservableObject {
             useSystemTheme = true
         }
     }
-
-    func toggleDarkMode() {
-        isDarkMode.toggle()
-    }
-
-    func setUseSystemTheme(_ value: Bool) {
-        useSystemTheme = value
-    }
 }

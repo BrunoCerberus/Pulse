@@ -47,10 +47,6 @@ final class LiveCloudSyncService: CloudSyncService, @unchecked Sendable {
             .eraseToAnyPublisher()
     }
 
-    var isAvailable: Bool {
-        accountStatusSubject.value == .available
-    }
-
     /// - Parameters:
     ///   - containerIdentifier: iCloud container ID matching the entitlement.
     ///   - notificationCenter: Injected for testability.

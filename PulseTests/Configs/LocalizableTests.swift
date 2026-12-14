@@ -342,39 +342,6 @@ struct SettingsLocalizableTests {
         #expect(value == "Settings")
     }
 
-    @Test("Followed topics title is not empty")
-    func followedTopicsTitleIsNotEmpty() {
-        let value = String(localized: "settings.followed_topics")
-        #expect(!value.isEmpty)
-        #expect(value == "Followed Topics")
-    }
-
-    @Test("Followed topics description is not empty")
-    func followedTopicsDescriptionIsNotEmpty() {
-        let value = String(localized: "settings.followed_topics.description")
-        #expect(!value.isEmpty)
-    }
-
-    @Test("Clear history button is not empty")
-    func clearHistoryButtonIsNotEmpty() {
-        let value = String(localized: "settings.clear_history")
-        #expect(!value.isEmpty)
-        #expect(value == "Clear Reading History")
-    }
-
-    @Test("Clear history confirm is not empty")
-    func clearHistoryConfirmIsNotEmpty() {
-        let value = String(localized: "settings.clear_history.confirm")
-        #expect(!value.isEmpty)
-    }
-
-    @Test("Clear history action is not empty")
-    func clearHistoryActionIsNotEmpty() {
-        let value = String(localized: "settings.clear_history.action")
-        #expect(!value.isEmpty)
-        #expect(value == "Clear")
-    }
-
     @Test("View on GitHub is not empty")
     func viewOnGitHubIsNotEmpty() {
         let value = String(localized: "settings.view_github")
@@ -572,7 +539,6 @@ struct LocalizationKeysExistenceTests {
         "common.share",
         // Tab Bar
         "tab.home",
-        "tab.for_you",
         "tab.search",
         "tab.bookmarks",
         // Categories
@@ -596,12 +562,6 @@ struct LocalizationKeysExistenceTests {
         "home.offline.message",
         // For You
         "for_you.title",
-        "for_you.error.title",
-        "for_you.empty.title",
-        "for_you.empty.message",
-        "for_you.set_preferences",
-        "for_you.no_articles.title",
-        "for_you.no_articles.message",
         // Search
         "search.title",
         "search.searching",
@@ -622,11 +582,6 @@ struct LocalizationKeysExistenceTests {
         "article.by_author",
         // Settings
         "settings.title",
-        "settings.followed_topics",
-        "settings.followed_topics.description",
-        "settings.clear_history",
-        "settings.clear_history.confirm",
-        "settings.clear_history.action",
         "settings.view_github",
         // Account
         "account.title",
@@ -694,7 +649,6 @@ struct LocalizationKeysExistenceTests {
         // Settings - Content Language
         "settings.content_language",
         "settings.content_language.label",
-        "settings.content_language.description",
         // Language
         "language.english",
         "language.portuguese",
@@ -754,12 +708,10 @@ struct LocalizationKeysExistenceTests {
         "accessibility.search_no_results",
         "accessibility.digest_ready",
         "accessibility.summarization_complete",
-        "accessibility.error_occurred",
         "accessibility.offline",
         "accessibility.online",
         "accessibility.bookmark_added",
         "accessibility.bookmark_removed",
-        "accessibility.summarization_loading",
         // Home (accessibility)
         "home.edit_topics.label",
         "home.edit_topics.hint",
@@ -834,11 +786,6 @@ struct LegalLocalizableTests {
         await MainActor.run { forceEnglishLocale() }
     }
 
-    @Test("Legal section header is not empty")
-    func legalSectionIsNotEmpty() {
-        #expect(!Localizable.legal.section.isEmpty)
-    }
-
     @Test("Privacy Policy label is not empty")
     func privacyPolicyIsNotEmpty() {
         #expect(!Localizable.legal.privacyPolicy.isEmpty)
@@ -847,11 +794,6 @@ struct LegalLocalizableTests {
     @Test("Terms of Service label is not empty")
     func termsOfServiceIsNotEmpty() {
         #expect(!Localizable.legal.termsOfService.isEmpty)
-    }
-
-    @Test("Content attribution string is not empty")
-    func contentAttributionIsNotEmpty() {
-        #expect(!Localizable.legal.contentAttribution.isEmpty)
     }
 
     @Test("AI disclaimer string is not empty")
@@ -868,12 +810,10 @@ struct AccessibilityLocalizationTests {
         "accessibility.search_no_results",
         "accessibility.digest_ready",
         "accessibility.summarization_complete",
-        "accessibility.error_occurred",
         "accessibility.offline",
         "accessibility.online",
         "accessibility.bookmark_added",
         "accessibility.bookmark_removed",
-        "accessibility.summarization_loading",
     ]
     private let supportedLanguageCodes = ["en", "pt", "es"]
 

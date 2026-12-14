@@ -56,26 +56,6 @@ struct SharedURLQueueTests {
         #expect(sut.peekAll().isEmpty)
     }
 
-    // MARK: - Dequeue
-
-    @Test("Dequeue on empty queue returns nil")
-    func dequeueEmptyReturnsNil() {
-        #expect(sut.dequeue() == nil)
-    }
-
-    @Test("Dequeue removes the head item")
-    func dequeueRemovesHead() {
-        let head = SharedURLItem(url: "https://example.com/head", sharedAt: Date())
-        let tail = SharedURLItem(url: "https://example.com/tail", sharedAt: Date().addingTimeInterval(1))
-        sut.enqueue(head)
-        sut.enqueue(tail)
-
-        let popped = sut.dequeue()
-
-        #expect(popped == head)
-        #expect(sut.peekAll() == [tail])
-    }
-
     // MARK: - Clear
 
     @Test("Clear empties the queue")
@@ -113,7 +93,6 @@ struct SharedURLQueueTests {
 
         #expect(nilQueue.enqueue(SharedURLItem(url: "https://example.com", sharedAt: Date())) == false)
         #expect(nilQueue.peekAll().isEmpty)
-        #expect(nilQueue.dequeue() == nil)
         #expect(nilQueue.drain().isEmpty)
         nilQueue.clear()
     }

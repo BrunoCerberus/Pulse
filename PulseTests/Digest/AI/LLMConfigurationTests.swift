@@ -92,27 +92,6 @@ struct LLMConfigurationTests {
         }
     }
 
-    // MARK: - Thread Count Tests
-
-    @Test("LLMConfiguration threadCount returns positive value")
-    func threadCountReturnsPositiveValue() {
-        let threadCount = LLMConfiguration.threadCount
-        #expect(threadCount > 0, "Thread count should be positive")
-    }
-
-    @Test("LLMConfiguration threadCount does not exceed 6")
-    func threadCountDoesNotExceedSix() {
-        let threadCount = LLMConfiguration.threadCount
-        #expect(threadCount <= 6, "Thread count should not exceed 6")
-    }
-
-    @Test("LLMConfiguration threadCount is based on processor count")
-    func threadCountBasedOnProcessorCount() {
-        let cores = ProcessInfo.processInfo.activeProcessorCount
-        let expected = min(cores - 1, 6)
-        #expect(LLMConfiguration.threadCount == expected)
-    }
-
     // MARK: - Minimum Available Memory Tests
 
     @Test("LLMConfiguration minimumAvailableMemory returns valid value")
@@ -160,13 +139,6 @@ struct LLMConfigurationTests {
     @Test("LLMConfiguration minimumInferenceMemory is less than minimumAvailableMemory")
     func minimumInferenceMemoryLessThanAvailableMemory() {
         #expect(LLMConfiguration.minimumInferenceMemory < LLMConfiguration.minimumAvailableMemory)
-    }
-
-    // MARK: - Generation Timeout Tests
-
-    @Test("LLMConfiguration generationTimeout returns correct value")
-    func generationTimeoutReturnsCorrectValue() {
-        #expect(LLMConfiguration.generationTimeout == 120.0)
     }
 
     // MARK: - Max Articles For Digest Tests

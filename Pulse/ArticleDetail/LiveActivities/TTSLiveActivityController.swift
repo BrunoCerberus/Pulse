@@ -19,11 +19,6 @@ final class TTSLiveActivityController {
     /// Currently-running activity, if any.
     private var currentActivity: Activity<TTSActivityAttributes>?
 
-    /// `true` while a Live Activity is currently being displayed.
-    var isActive: Bool {
-        currentActivity != nil
-    }
-
     /// Display fields for a TTS Live Activity.
     struct PlaybackDisplayInfo {
         let title: String

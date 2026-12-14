@@ -11,10 +11,6 @@ struct CloudSyncDomainState: Equatable {
     var syncState: CloudSyncState
     var lastSyncedAt: Date?
 
-    var isAvailable: Bool {
-        accountStatus == .available
-    }
-
     static let initial = CloudSyncDomainState(
         accountStatus: .couldNotDetermine,
         syncState: .idle,

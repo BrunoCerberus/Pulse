@@ -37,7 +37,6 @@ struct CloudSyncDomainInteractorTests {
         #expect(state.accountStatus == .couldNotDetermine)
         #expect(state.syncState == .idle)
         #expect(state.lastSyncedAt == nil)
-        #expect(state.isAvailable == false)
     }
 
     // MARK: - Dispatch -> Service delegation
@@ -130,7 +129,6 @@ struct CloudSyncDomainInteractorTests {
         try await waitForStateUpdate(duration: TestWaitDuration.short)
 
         #expect(sut.currentState.accountStatus == .available)
-        #expect(sut.currentState.isAvailable == true)
     }
 
     @Test("Account status downgrade to noAccount logs analytics")
@@ -147,7 +145,6 @@ struct CloudSyncDomainInteractorTests {
             $0.name == "cloud_sync_account_unavailable"
         }
         #expect(unavailableEvents.count == 1)
-        #expect(sut.currentState.isAvailable == false)
     }
 
     @Test("Account status unchanged emissions are deduplicated")

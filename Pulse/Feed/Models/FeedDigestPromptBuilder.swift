@@ -107,15 +107,6 @@ enum FeedDigestPromptBuilder {
         """
     }
 
-    /// Estimates the token count for a given set of articles
-    /// Used to verify prompt will fit within context window
-    static func estimatedTokenCount(for articles: [Article]) -> Int {
-        let systemTokens = 60 // Compact system prompt tokens
-        let articleTokens = articles.count * LLMConfiguration.estimatedTokensPerArticle
-        let overheadTokens = 30 // Prompt structure overhead
-        return systemTokens + articleTokens + overheadTokens
-    }
-
     private static func stripHTML(from html: String) -> String {
         html.replacingOccurrences(of: #"<[^>]+>"#, with: " ", options: .regularExpression)
             .replacing("&nbsp;", with: " ")

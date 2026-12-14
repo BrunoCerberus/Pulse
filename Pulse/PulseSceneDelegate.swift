@@ -385,9 +385,6 @@ private extension PulseSceneDelegate {
             serviceLocator.register(SmartBriefingCacheService.self, instance: MockSmartBriefingCacheService())
             let mockOnboarding = MockOnboardingService(hasCompletedOnboarding: true)
             serviceLocator.register(OnboardingService.self, instance: mockOnboarding)
-
-            // Configure APIKeysProvider with mock service
-            APIKeysProvider.configure(with: MockRemoteConfigService())
         }
     #endif
 
@@ -396,7 +393,6 @@ private extension PulseSceneDelegate {
         // Register and configure Remote Config service first
         let remoteConfigService = LiveRemoteConfigService()
         serviceLocator.register(RemoteConfigService.self, instance: remoteConfigService)
-        APIKeysProvider.configure(with: remoteConfigService)
         SupabaseConfig.configure(with: remoteConfigService)
 
         // Fetch Remote Config values (fire-and-forget, fallbacks work until ready)

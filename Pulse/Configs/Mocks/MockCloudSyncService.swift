@@ -28,10 +28,6 @@ final class MockCloudSyncService: CloudSyncService {
             .eraseToAnyPublisher()
     }
 
-    var isAvailable: Bool {
-        accountStatusSubject.value == .available
-    }
-
     init(
         accountStatus: CloudSyncAccountStatus = .available,
         syncState: CloudSyncState = .idle,

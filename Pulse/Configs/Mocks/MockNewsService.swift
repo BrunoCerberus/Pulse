@@ -332,7 +332,6 @@ final class MockSummarizationService: SummarizationService, @unchecked Sendable 
 }
 
 final class MockLLMService: LLMService, @unchecked Sendable {
-    var modelStatus: LLMModelStatus = .notLoaded
     var generateResult: Result<String, Error> = .success(
         "Mock AI digest content with enough words to trigger progress updates during generation.",
     )
@@ -468,8 +467,6 @@ final class MockNewsCacheStore: NewsCacheStore {
 }
 
 final class MockRemoteConfigService: RemoteConfigService, @unchecked Sendable {
-    var newsAPIKeyValue: String?
-    var gnewsAPIKeyValue: String?
     var supabaseURLValue: String?
     var shouldThrowOnFetch = false
 
@@ -477,22 +474,6 @@ final class MockRemoteConfigService: RemoteConfigService, @unchecked Sendable {
         if shouldThrowOnFetch {
             throw RemoteConfigError.fetchFailed
         }
-    }
-
-    func getStringOrNil(forKey key: RemoteConfigKey) -> String? {
-        switch key {
-        case .newsAPIKey: newsAPIKeyValue
-        case .gnewsAPIKey: gnewsAPIKeyValue
-        case .supabaseURL: supabaseURLValue
-        }
-    }
-
-    var newsAPIKey: String? {
-        newsAPIKeyValue
-    }
-
-    var gnewsAPIKey: String? {
-        gnewsAPIKeyValue
     }
 
     var supabaseURL: String? {

@@ -52,7 +52,6 @@ struct SupabaseAPIContractTests {
         #expect(article.publishedAt == "2026-01-22T05:01:00+00:00")
         #expect(article.sourceName == "The Verge")
         #expect(article.sourceSlug == "the-verge")
-        #expect(article.categoryName == "Technology")
         #expect(article.categorySlug == "technology")
     }
 

@@ -7,15 +7,6 @@ struct LLMInferenceConfig: Equatable {
     let temperature: Float
     let topP: Float
     let stopSequences: [String]
-
-    static var `default`: LLMInferenceConfig {
-        LLMInferenceConfig(
-            maxTokens: 1024,
-            temperature: 0.7,
-            topP: 0.9,
-            stopSequences: ["</digest>", "\n\n\n"],
-        )
-    }
 }
 
 /// Status of the LLM model

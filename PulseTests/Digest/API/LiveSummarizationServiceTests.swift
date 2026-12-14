@@ -272,13 +272,18 @@ struct LLMInferenceConfigSummarizationTests {
         #expect(config.stopSequences == ["</summary>", "\n\n\n"])
     }
 
-    @Test("Summarization config differs from default config")
+    @Test("Summarization config differs from the default config")
     func summarizationConfigDiffersFromDefault() {
         let summarization = LLMInferenceConfig.summarization
-        let `default` = LLMInferenceConfig.default
+        let base = LLMInferenceConfig(
+            maxTokens: 1024,
+            temperature: 0.7,
+            topP: 0.9,
+            stopSequences: ["</digest>", "\n\n\n"],
+        )
 
-        #expect(summarization.temperature != `default`.temperature)
-        #expect(summarization.stopSequences != `default`.stopSequences)
+        #expect(summarization.temperature != base.temperature)
+        #expect(summarization.stopSequences != base.stopSequences)
     }
 }
 

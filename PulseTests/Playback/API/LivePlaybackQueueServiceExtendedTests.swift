@@ -110,18 +110,4 @@ struct LivePlaybackQueueServiceExtendedTests {
 
         #expect(sut.currentState.queuePositionLabel == nil)
     }
-
-    @Test("overallProgress weights items equally")
-    func overallProgress() async throws {
-        sut.play(items: makeItems(2), mode: .briefing)
-
-        mockTTSService.simulateProgress(0.5)
-        try await waitForStateUpdate(duration: TestWaitDuration.short)
-        #expect(abs(sut.currentState.overallProgress - 0.25) < 0.001)
-
-        mockTTSService.simulateFinished()
-        try await waitForStateUpdate(duration: TestWaitDuration.short)
-        #expect(sut.currentState.currentIndex == 1)
-        #expect(abs(sut.currentState.overallProgress - 0.5) < 0.001)
-    }
 }

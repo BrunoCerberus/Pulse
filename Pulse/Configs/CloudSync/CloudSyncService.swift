@@ -41,9 +41,6 @@ protocol CloudSyncService: AnyObject {
     /// Most recent sync state from `NSPersistentCloudKitContainer` events.
     var syncStatePublisher: AnyPublisher<CloudSyncState, Never> { get }
 
-    /// Synchronous convenience — returns `true` only when the account is `.available`.
-    var isAvailable: Bool { get }
-
     /// Starts observing CloudKit + account notifications and seeds the
     /// account status. Idempotent.
     func startObserving()

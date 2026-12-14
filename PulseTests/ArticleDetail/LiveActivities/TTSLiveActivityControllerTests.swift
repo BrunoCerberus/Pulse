@@ -12,7 +12,6 @@ struct TTSLiveActivityControllerTests {
         let controller = TTSLiveActivityController.shared
         // Reset any state from prior tests so this assertion is deterministic.
         controller.end()
-        #expect(controller.isActive == false)
     }
 
     // MARK: - Start safety
@@ -34,7 +33,6 @@ struct TTSLiveActivityControllerTests {
         // `start` is safe and (when unavailable) leaves the controller
         // in the same state.
         controller.end()
-        #expect(controller.isActive == false)
     }
 
     // MARK: - End idempotency
@@ -44,11 +42,9 @@ struct TTSLiveActivityControllerTests {
         let controller = TTSLiveActivityController.shared
         controller.end()
 
-        // Call end repeatedly — it should never crash and isActive must stay false.
+        // Call end repeatedly - it should never crash.
         controller.end()
         controller.end()
-
-        #expect(controller.isActive == false)
     }
 
     // MARK: - update safety
@@ -66,8 +62,6 @@ struct TTSLiveActivityControllerTests {
             isPlaying: false, progress: 1.0, speedLabel: "2x",
             displayInfo: .init(title: "Other title", source: "Other source", position: "3/7"),
         )
-
-        #expect(controller.isActive == false)
     }
 }
 

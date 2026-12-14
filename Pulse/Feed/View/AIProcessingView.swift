@@ -73,7 +73,6 @@ struct AIProcessingView: View {
 
             // Central orb
             CentralOrb(
-                progress: phase.progress,
                 isGenerating: phase.isGenerating,
                 reduceMotion: reduceMotion,
             )
@@ -124,7 +123,6 @@ struct AIProcessingView: View {
 // MARK: - Central Orb
 
 private struct CentralOrb: View {
-    let progress: Double
     let isGenerating: Bool
     let reduceMotion: Bool
 
@@ -138,7 +136,6 @@ private struct CentralOrb: View {
         static let pulseDurationGenerating: Double = 0.8
         static let pulseScaleNormal: CGFloat = 1.08
         static let pulseScaleGenerating: CGFloat = 1.15
-        static let glowIntensityNormal: Double = 0.6
         static let glowIntensityGenerating: Double = 0.9
         static let glowTransitionDuration: Double = 0.5
     }

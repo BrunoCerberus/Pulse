@@ -21,24 +21,6 @@ struct LLMInferenceConfigTests {
         #expect(config.stopSequences == ["STOP", "END"])
     }
 
-    @Test("LLMInferenceConfig default returns correct values")
-    func defaultConfigReturnsCorrectValues() {
-        let defaultConfig = LLMInferenceConfig.default
-
-        #expect(defaultConfig.maxTokens == 1024)
-        #expect(defaultConfig.temperature == 0.7)
-        #expect(defaultConfig.topP == 0.9)
-        #expect(defaultConfig.stopSequences == ["</digest>", "\n\n\n"])
-    }
-
-    @Test("LLMInferenceConfig default is same across multiple calls")
-    func defaultConfigIsConsistent() {
-        let config1 = LLMInferenceConfig.default
-        let config2 = LLMInferenceConfig.default
-
-        #expect(config1 == config2)
-    }
-
     @Test("LLMInferenceConfig Equatable conformance works correctly")
     func equatableConformance() {
         let config1 = LLMInferenceConfig(
@@ -69,7 +51,12 @@ struct LLMInferenceConfigTests {
 
     @Test("LLMInferenceConfig equality checks all properties")
     func equalityChecksAllProperties() {
-        let baseConfig = LLMInferenceConfig.default
+        let baseConfig = LLMInferenceConfig(
+            maxTokens: 1024,
+            temperature: 0.7,
+            topP: 0.9,
+            stopSequences: ["</digest>", "\n\n\n"],
+        )
 
         let differentMaxTokens = LLMInferenceConfig(
             maxTokens: 2048,

@@ -106,38 +106,6 @@ final class HeroNewsCardSnapshotTests: XCTestCase {
         )
     }
 
-    // MARK: - FeaturedArticleCard Tests
-
-    func testFeaturedArticleCardWithImage() {
-        let view = FeaturedArticleCard(item: articleWithImage, onTap: {})
-            .frame(width: 350)
-            .padding()
-            .background(LinearGradient.meshFallback)
-
-        let controller = UIHostingController(rootView: view)
-
-        assertSnapshot(
-            of: controller,
-            as: SnapshotConfig.snapshotting(on: iPhoneAirConfig),
-            record: false,
-        )
-    }
-
-    func testFeaturedArticleCardWithoutImage() {
-        let view = FeaturedArticleCard(item: articleWithoutImage, onTap: {})
-            .frame(width: 350)
-            .padding()
-            .background(LinearGradient.meshFallback)
-
-        let controller = UIHostingController(rootView: view)
-
-        assertSnapshot(
-            of: controller,
-            as: SnapshotConfig.snapshotting(on: iPhoneAirConfig),
-            record: false,
-        )
-    }
-
     // MARK: - Carousel Test
 
     func testHeroCarouselLayout() {

@@ -70,8 +70,8 @@ final class TopicExtractionDrainer {
         }
     }
 
-    /// Triggers a drain right now. Mostly useful in tests; production code
-    /// goes through `startObservingBackground()`.
+    /// Triggers a drain right now. Test-only seam: production goes through
+    /// `startObservingBackground()`, and there is no other awaitable trigger.
     func drainNow(batchSize: Int = 20) async {
         await performDrainCoalesced(batchSize: batchSize)
     }

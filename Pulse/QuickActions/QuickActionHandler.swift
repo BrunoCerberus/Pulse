@@ -42,17 +42,14 @@ final class QuickActionHandler {
     @discardableResult
     func handle(shortcutItem: UIApplicationShortcutItem) -> Bool {
         guard let type = QuickActionType(shortcutItem: shortcutItem) else {
+            // An unrecognized shortcut leaves nothing pending.
+            pendingType = nil
             return false
         }
         let deeplink = deeplink(for: type)
         deeplinkHandler(deeplink)
         pendingType = type // kept for observability/tests
         return true
-    }
-
-    /// Clears the pending action (useful for tests).
-    func clearPending() {
-        pendingType = nil
     }
 
     private func deeplink(for type: QuickActionType) -> Deeplink {

@@ -5,7 +5,6 @@ import SwiftUI
 /// same `selectedTab` that drives the compact `TabView`.
 struct SidebarContentView: View {
     @Binding var selectedTab: AppTab
-    @ObservedObject private var appLocalization = AppLocalization.shared
 
     private var optionalSelection: Binding<AppTab?> {
         Binding<AppTab?>(

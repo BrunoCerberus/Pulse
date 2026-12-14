@@ -91,14 +91,6 @@ enum LLMConfiguration {
         }
     }
 
-    /// Number of threads to use (based on device capabilities)
-    /// Modern iPhones have 6 cores - use most of them for inference
-    static var threadCount: Int {
-        let cores = ProcessInfo.processInfo.activeProcessorCount
-        // Use up to 6 threads on capable devices, leaving some headroom
-        return min(cores - 1, 6)
-    }
-
     /// Minimum available memory required to load model - memory-adaptive
     /// - Constrained: 1.5GB (stricter threshold to prevent crashes)
     /// - Standard: 1.2GB
@@ -126,11 +118,6 @@ enum LLMConfiguration {
     /// Higher values (0.7-0.9) produce more creative/varied output
     static var temperature: Float {
         0.5
-    }
-
-    /// Generation timeout in seconds
-    static var generationTimeout: TimeInterval {
-        120.0
     }
 
     /// Maximum articles to include in digest prompt - memory-adaptive

@@ -117,9 +117,6 @@ final class Coordinator: ObservableObject {
     /// Shared SearchViewModel instance
     lazy var searchViewModel: SearchViewModel = .init(serviceLocator: serviceLocator)
 
-    /// Shared SettingsViewModel instance
-    lazy var settingsViewModel: SettingsViewModel = .init(serviceLocator: serviceLocator)
-
     /// Shared PlaybackViewModel instance backing the global mini player.
     /// App-lifetime so playback UI survives every navigation change.
     lazy var playbackViewModel: PlaybackViewModel = .init(serviceLocator: serviceLocator)
@@ -151,32 +148,6 @@ final class Coordinator: ObservableObject {
             bookmarksPath.append(page)
         case .search:
             searchPath.append(page)
-        }
-    }
-
-    /// Pops the top page from the current tab's navigation stack.
-    func pop() {
-        switch selectedTab {
-        case .home:
-            if !homePath.isEmpty {
-                homePath.removeLast()
-            }
-        case .media:
-            if !mediaPath.isEmpty {
-                mediaPath.removeLast()
-            }
-        case .feed:
-            if !feedPath.isEmpty {
-                feedPath.removeLast()
-            }
-        case .bookmarks:
-            if !bookmarksPath.isEmpty {
-                bookmarksPath.removeLast()
-            }
-        case .search:
-            if !searchPath.isEmpty {
-                searchPath.removeLast()
-            }
         }
     }
 

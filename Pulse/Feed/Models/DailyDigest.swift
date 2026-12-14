@@ -15,11 +15,6 @@ struct DailyDigest: Equatable, Identifiable, Codable {
         sourceArticles.count
     }
 
-    var categoryBreakdown: [NewsCategory: Int] {
-        Dictionary(grouping: sourceArticles.compactMap(\.category)) { $0 }
-            .mapValues(\.count)
-    }
-
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .long

@@ -20,7 +20,6 @@ struct LiveCloudSyncServiceTests {
     @Test("Initial state defaults to not available")
     func initialState() {
         let sut = createSUT()
-        #expect(sut.isAvailable == false)
     }
 
     @Test("refreshAccountStatus surfaces provider status")
@@ -38,7 +37,6 @@ struct LiveCloudSyncServiceTests {
         try await waitForStateUpdate(duration: TestWaitDuration.short)
 
         #expect(providerCallCount == 1)
-        #expect(sut.isAvailable)
     }
 
     @Test("refreshAccountStatus handles provider error")
@@ -53,8 +51,6 @@ struct LiveCloudSyncServiceTests {
 
         sut.refreshAccountStatus()
         try await waitForStateUpdate(duration: TestWaitDuration.short)
-
-        #expect(sut.isAvailable == false)
     }
 
     // MARK: - Event Handling

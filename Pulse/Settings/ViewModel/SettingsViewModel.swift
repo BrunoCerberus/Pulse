@@ -443,7 +443,6 @@ final class SettingsViewModel: CombineViewModel, ObservableObject {
         //    per-key API knowing which keys exist.
         SignOutCleanup.wipeKeychain(services: [
             LiveAppLockService.keychainService,
-            APIKeysProvider.keychainService,
             LiveNotificationService.keychainService,
         ])
 

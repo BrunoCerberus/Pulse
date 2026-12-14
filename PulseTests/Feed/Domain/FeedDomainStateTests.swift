@@ -132,19 +132,6 @@ struct FeedDomainStateTests {
 
     // MARK: - Computed Properties Tests
 
-    @Test("hasArticles returns false when empty")
-    func hasArticlesFalseWhenEmpty() {
-        let state = FeedDomainState.initial
-        #expect(state.hasArticles == false)
-    }
-
-    @Test("hasArticles returns true when not empty")
-    func hasArticlesTrueWhenNotEmpty() {
-        var state = FeedDomainState.initial
-        state.latestArticles = testArticles
-        #expect(state.hasArticles == true)
-    }
-
     @Test("digestDate returns formatted date from digest")
     func digestDateFromDigest() {
         var state = FeedDomainState.initial
