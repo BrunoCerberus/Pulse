@@ -93,6 +93,33 @@ struct SupabaseArticleBasicTests {
         #expect(components.day == 15)
     }
 
+    @Test("toArticle falls back to now for an unparseable publishedAt")
+    func unparseableDateFallsBackToNow() {
+        let supabaseArticle = SupabaseArticle(
+            id: "test-id",
+            title: "Test",
+            summary: nil,
+            content: nil,
+            url: "https://example.com",
+            imageUrl: nil,
+            publishedAt: "not-a-date",
+            sourceName: nil,
+            sourceSlug: nil,
+            categorySlug: nil,
+            mediaType: nil,
+            mediaUrl: nil,
+            mediaDuration: nil,
+            mediaMimeType: nil,
+        )
+
+        let before = Date()
+        let article = supabaseArticle.toArticle()
+        let after = Date()
+
+        #expect(article.publishedAt >= before)
+        #expect(article.publishedAt <= after)
+    }
+
     @Test("toArticle parses ISO8601 date without fractional seconds")
     func parsesDateWithoutFractionalSeconds() throws {
         let supabaseArticle = SupabaseArticle(

@@ -32,7 +32,7 @@ enum SupabaseAPI: APIFetcher {
     /// back rather than control it.
     private static let listFields = [
         "id", "title", "url", "image_url", "published_at",
-        "source_name", "source_slug", "category_name", "category_slug",
+        "source_name", "source_slug", "category_slug",
         "summary",
         "media_type", "media_url", "media_duration", "media_mime_type",
     ].joined(separator: ",")
@@ -40,7 +40,7 @@ enum SupabaseAPI: APIFetcher {
     /// Fields to select for article detail views (includes full content)
     private static let detailFields = [
         "id", "title", "url", "image_url", "published_at",
-        "source_name", "source_slug", "category_name", "category_slug",
+        "source_name", "source_slug", "category_slug",
         "summary", "content",
     ].joined(separator: ",")
 

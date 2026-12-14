@@ -56,6 +56,20 @@ struct SharedURLQueueTests {
         #expect(sut.peekAll().isEmpty)
     }
 
+    @Test("Drain empties the queue and preserves FIFO order")
+    func drainEmptiesQueueInOrder() {
+        let first = SharedURLItem(url: "https://example.com/first", sharedAt: Date())
+        let second = SharedURLItem(url: "https://example.com/second", sharedAt: Date().addingTimeInterval(1))
+        sut.enqueue(first)
+        sut.enqueue(second)
+
+        let drained = sut.drain()
+
+        #expect(drained == [first, second])
+        #expect(sut.peekAll().isEmpty)
+        #expect(sut.drain().isEmpty)
+    }
+
     // MARK: - Clear
 
     @Test("Clear empties the queue")

@@ -62,7 +62,7 @@ Pulse/
 │       ├── DesignSystem/         # Liquid Glass components, DynamicTypeHelpers
 │       ├── Models/               # Article, NewsCategory
 │       ├── AI/                   # PromptSanitizer (untrusted-text → LLM prompt gate)
-│       ├── Networking/           # APIKeys, Supabase, RemoteConfig, NetworkMonitor, SafeMediaURL
+│       ├── Networking/           # Supabase, RemoteConfig, NetworkMonitor, SafeMediaURL
 │       ├── Storage/              # SwiftData + CloudKit private DB
 │       ├── CloudSync/            # CloudSyncService
 │       ├── Analytics/            # Firebase Analytics + Crashlytics
@@ -106,7 +106,7 @@ Both are enforced in CI and will fail a PR: the sink rule by `scripts/check-main
 | **Share Ext** | `PulseShareExtension/{ShareViewController,ShareRootView,SharedURLQueue}.swift`, `SharedURLImportService.swift`, `LiveSharedURLImportService.swift` | `public.url` → App Group queue → `pulse://shared` |
 | **Intents / QA** | `Pulse/Intents/*.swift`, `PulseAppShortcuts.swift`, `QuickActionType.swift`, `QuickActionHandler.swift` | Route via `DeeplinkManager`; titles registered at scene-connect |
 | **Analytics** | `AnalyticsService.swift`, `LiveAnalyticsService.swift`, `MockAnalyticsService.swift` | Firebase events + Crashlytics breadcrumbs |
-| **Security** | `LiveAppLockService.swift`, `PromptSanitizer.swift` (`Configs/AI/`), `SafeMediaURL.swift` (`Configs/Networking/`), `PrivacyInfo.xcprivacy` | App lock; Keychain key storage; RSS→LLM prompt-injection gate; HTTPS-only media/article URL gate |
+| **Security** | `LiveAppLockService.swift`, `PromptSanitizer.swift` (`Configs/AI/`), `SafeMediaURL.swift` (`Configs/Networking/`), `PrivacyInfo.xcprivacy` | App lock; RSS→LLM prompt-injection gate; HTTPS-only media/article URL gate |
 | **For You** | `ForYouDomainInteractor.swift`, `ForYouViewModel.swift`, `ForYouCarouselView.swift`, `ArticleScorer.swift`, `LiveForYouService.swift` | Personalized carousel in `HomeView`; on-device scoring |
 | **Personalization** | `LiveTopicExtractionService.swift`, `LiveInterestProfileService.swift`, `LiveEngagementEventsService.swift`, `InterestTopicModel.swift`, `PendingEngagementEvent.swift`, `TopicExtractionDrainer.swift` | On-device topic extraction, interest profile, engagement signals (non-CloudKit container) |
 | **For You Settings** | `ForYouSettingsDomainInteractor.swift`, `ForYouSettingsViewModel.swift`, `ForYouSettingsView.swift` | User controls for personalization |

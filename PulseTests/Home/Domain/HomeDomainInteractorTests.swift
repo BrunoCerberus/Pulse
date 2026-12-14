@@ -123,6 +123,28 @@ struct HomeDomainInteractorTests {
         #expect(finalState.error != nil)
     }
 
+    @Test("Headlines requests pass the neutral default country to the service")
+    func headlinesPassDefaultCountry() async throws {
+        mockNewsService.topHeadlinesResult = .success(Article.mockArticles)
+        mockNewsService.breakingNewsResult = .success(Array(Article.mockArticles.prefix(2)))
+        mockNewsService.fetchedTopHeadlinesCountries = []
+        mockNewsService.categoryHeadlinesResult = .success(Article.mockArticles)
+
+        sut.dispatch(action: .loadInitialData)
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        // Initial "All" headlines.
+        #expect(!mockNewsService.fetchedTopHeadlinesCountries.isEmpty)
+        #expect(mockNewsService.fetchedTopHeadlinesCountries.allSatisfy { $0 == "us" })
+
+        // Category headlines.
+        mockNewsService.fetchedTopHeadlinesCountries = []
+        sut.dispatch(action: .selectCategory(.technology))
+        try await Task.sleep(nanoseconds: 500_000_000)
+        #expect(!mockNewsService.fetchedTopHeadlinesCountries.isEmpty)
+        #expect(mockNewsService.fetchedTopHeadlinesCountries.allSatisfy { $0 == "us" })
+    }
+
     @Test("Refresh resets page and reloads data")
     func testRefresh() async throws {
         mockNewsService.topHeadlinesResult = .success(Article.mockArticles)

@@ -53,7 +53,10 @@ struct LiveCloudSyncServiceTests {
         )
 
         sut.refreshAccountStatus()
-        try await waitForStateUpdate(duration: TestWaitDuration.short)
+
+        let publisher = sut.accountStatusPublisher.setFailureType(to: Error.self).eraseToAnyPublisher()
+        let latest = try await awaitPublisher(publisher)
+        #expect(latest == .couldNotDetermine)
     }
 
     // MARK: - Event Handling

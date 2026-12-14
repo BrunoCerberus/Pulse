@@ -182,4 +182,36 @@ struct ThemeManagerTests {
 
         #expect(manager.colorScheme == nil)
     }
+
+    @Test("isDarkMode change does not override useSystemTheme")
+    func isDarkModeChangeKeepsSystemTheme() {
+        let manager = ThemeManager.shared
+        let originalUseSystemTheme = manager.useSystemTheme
+        let originalIsDarkMode = manager.isDarkMode
+        defer {
+            manager.useSystemTheme = originalUseSystemTheme
+            manager.isDarkMode = originalIsDarkMode
+        }
+
+        manager.useSystemTheme = true
+        manager.isDarkMode = true
+
+        #expect(manager.colorScheme == nil)
+    }
+
+    @Test("useSystemTheme false with isDarkMode false yields light scheme")
+    func systemThemeFalseWithLightIsDarkModeYieldsLight() {
+        let manager = ThemeManager.shared
+        let originalUseSystemTheme = manager.useSystemTheme
+        let originalIsDarkMode = manager.isDarkMode
+        defer {
+            manager.useSystemTheme = originalUseSystemTheme
+            manager.isDarkMode = originalIsDarkMode
+        }
+
+        manager.useSystemTheme = false
+        manager.isDarkMode = false
+
+        #expect(manager.colorScheme == .light)
+    }
 }

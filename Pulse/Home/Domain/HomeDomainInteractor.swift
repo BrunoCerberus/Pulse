@@ -247,8 +247,8 @@ private extension HomeDomainInteractor {
             state.isLoadingMore = true
         }
 
-        // The Supabase backend ignores `country` (kept in the service protocol
-        // for NewsService compatibility); "us" is a neutral default.
+        // LiveNewsService drops `country` (kept in the NewsService protocol
+        // for compatibility); "us" is a neutral default.
         let country = "us"
         let language = preferredLanguage
         let nextPage = currentState.currentPage + 1

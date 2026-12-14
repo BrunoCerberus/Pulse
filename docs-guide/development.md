@@ -25,7 +25,7 @@ See [`Pulse/Resources/Models/README.md`](../Pulse/Resources/Models/README.md) fo
 
 ### API keys
 
-Keys are resolved in order: **Firebase Remote Config** (primary) → **environment variables** (`#if DEBUG` builds only) → **Keychain** (user-provided). For DEBUG builds you can override the Supabase URL via env:
+Keys are resolved in order: **Firebase Remote Config** (primary) → **environment variables** (`#if DEBUG` builds only). For DEBUG builds you can override the Supabase URL via env:
 
 ```bash
 export SUPABASE_URL="https://your-project.supabase.co"

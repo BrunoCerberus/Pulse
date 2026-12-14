@@ -10,6 +10,7 @@ final class MockNewsService: NewsService {
     /// Set to hold a fetch open, so tests can observe the in-flight state.
     var fetchArticlePublisher: PassthroughSubject<Article, Error>?
     var fetchedTopHeadlinesLanguages: [String] = []
+    var fetchedTopHeadlinesCountries: [String] = []
     var fetchedCategoryHeadlinesLanguages: [String] = []
     var fetchedBreakingNewsLanguages: [String] = []
     var fetchedArticleIDs: [String] = []
@@ -21,9 +22,10 @@ final class MockNewsService: NewsService {
         return operation()
     }
 
-    func fetchTopHeadlines(language: String, country _: String, page _: Int) -> AnyPublisher<[Article], Error> {
+    func fetchTopHeadlines(language: String, country: String, page _: Int) -> AnyPublisher<[Article], Error> {
         let result = withLock {
             fetchedTopHeadlinesLanguages.append(language)
+            fetchedTopHeadlinesCountries.append(country)
             return topHeadlinesResult
         }
         return result.publisher.eraseToAnyPublisher()
@@ -32,12 +34,13 @@ final class MockNewsService: NewsService {
     func fetchTopHeadlines(
         category: NewsCategory,
         language: String,
-        country _: String,
+        country: String,
         page _: Int,
     ) -> AnyPublisher<[Article], Error> {
         // Use categoryHeadlinesResult if set, otherwise fall back to topHeadlinesResult
         let result = withLock {
             fetchedCategoryHeadlinesLanguages.append(language)
+            fetchedTopHeadlinesCountries.append(country)
             return categoryHeadlinesResult ?? topHeadlinesResult
         }
         return result.publisher

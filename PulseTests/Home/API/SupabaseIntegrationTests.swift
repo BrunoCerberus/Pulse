@@ -110,6 +110,54 @@ struct SupabaseAPITests {
         #expect(searchAPI.method == .GET)
     }
 
+    @Test("SupabaseAPI article detail path targets the single-article endpoint")
+    func articleDetailPath() {
+        let api = SupabaseAPI.article(id: "abc-123")
+
+        let path = api.path
+
+        #expect(path.contains("/functions/v1/api-articles"))
+        #expect(path.contains("id=eq.abc-123"))
+        #expect(path.contains("limit=1"))
+    }
+
+    @Test("SupabaseAPI media with type filters and paginates")
+    func mediaWithTypeAndPage() {
+        let api = SupabaseAPI.media(language: "pt", type: "podcasts", page: 2, pageSize: 10)
+
+        let path = api.path
+
+        #expect(path.contains("/functions/v1/api-articles"))
+        #expect(path.contains("language=eq.pt"))
+        #expect(path.contains("category_slug=eq.podcasts"))
+        #expect(path.contains("offset=10"))
+        #expect(path.contains("limit=10"))
+    }
+
+    @Test("SupabaseAPI featuredMedia with type filters by that type only")
+    func featuredMediaWithTypeFilters() {
+        let api = SupabaseAPI.featuredMedia(language: "en", type: "podcasts", limit: 5)
+
+        let path = api.path
+
+        #expect(path.contains("/functions/v1/api-articles"))
+        #expect(path.contains("category_slug=eq.podcasts"))
+        #expect(path.contains("limit=5"))
+        #expect(!path.contains("in.(podcasts,videos)"))
+    }
+
+    @Test("SupabaseAPI requests select fields without category_name")
+    func selectFieldsExcludeCategoryName() throws {
+        let api = SupabaseAPI.articles(language: "en", page: 1, pageSize: 20)
+        let url = try #require(URL(string: api.path))
+        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+
+        let select = try #require(components.queryItems?.first(where: { $0.name == "select" })?.value)
+
+        #expect(select.contains("category_slug"))
+        #expect(!select.contains("category_name"))
+    }
+
     @Test("SupabaseAPI task is nil")
     func taskIsNil() {
         let api = SupabaseAPI.articles(language: "en", page: 1, pageSize: 20)

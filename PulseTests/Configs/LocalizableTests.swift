@@ -348,6 +348,26 @@ struct SettingsLocalizableTests {
         #expect(!value.isEmpty)
         #expect(value == "View on GitHub")
     }
+
+    @Test("Content filters section is not empty")
+    func contentFiltersIsNotEmpty() {
+        let value = String(localized: "settings.content_filters")
+        #expect(!value.isEmpty)
+        #expect(value == "Content Filters")
+    }
+
+    @Test("Content filters description is not empty")
+    func contentFiltersDescriptionIsNotEmpty() {
+        let value = String(localized: "settings.content_filters.description")
+        #expect(!value.isEmpty)
+    }
+
+    @Test("Morning briefing enable toggle is not empty")
+    func morningBriefingEnableIsNotEmpty() {
+        let value = String(localized: "settings.morning_briefing.enable")
+        #expect(!value.isEmpty)
+        #expect(value == "Daily Audio Briefing")
+    }
 }
 
 // MARK: - Account Tests

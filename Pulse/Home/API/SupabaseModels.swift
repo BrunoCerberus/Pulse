@@ -18,7 +18,6 @@ import Foundation
 ///   "published_at": "2026-01-22T05:01:00+00:00",
 ///   "source_name": "The Verge",
 ///   "source_slug": "the-verge",
-///   "category_name": "Technology",
 ///   "category_slug": "technology"
 /// }
 /// ```

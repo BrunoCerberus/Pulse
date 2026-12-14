@@ -31,7 +31,7 @@ final class LiveRemoteConfigService: RemoteConfigService, @unchecked Sendable {
     }
 
     private func setDefaults() {
-        // Set empty default - actual key comes from Firebase Console
+        // Set empty defaults - actual keys come from Firebase Console
         remoteConfig.setDefaults([
             RemoteConfigKey.supabaseURL.rawValue: "" as NSString,
         ])
@@ -55,8 +55,12 @@ final class LiveRemoteConfigService: RemoteConfigService, @unchecked Sendable {
         }
     }
 
-    var supabaseURL: String? {
-        let value = remoteConfig.configValue(forKey: RemoteConfigKey.supabaseURL.rawValue).stringValue
+    func getStringOrNil(forKey key: RemoteConfigKey) -> String? {
+        let value = remoteConfig.configValue(forKey: key.rawValue).stringValue
         return value.isEmpty ? nil : value
+    }
+
+    var supabaseURL: String? {
+        getStringOrNil(forKey: .supabaseURL)
     }
 }

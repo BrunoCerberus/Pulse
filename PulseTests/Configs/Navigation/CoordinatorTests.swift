@@ -108,6 +108,17 @@ struct CoordinatorTests {
         #expect(sut.feedPath.count == 1)
     }
 
+    @Test("Pop to root on empty path does nothing")
+    func popToRootOnEmptyPathDoesNothing() {
+        let article = Article.mockArticles[0]
+        sut.push(page: .articleDetail(article), in: .feed)
+
+        sut.popToRoot(in: .media)
+
+        #expect(sut.feedPath.count == 1)
+        #expect(sut.mediaPath.isEmpty)
+    }
+
     // MARK: - Switch Tab Tests
 
     @Test("Switch tab changes selected tab")

@@ -375,7 +375,7 @@ jobs:
           # The env-var key/URL fallbacks across the Networking layer
           # (SupabaseConfig.swift reads SUPABASE_URL) must each sit inside a
           # `#if DEBUG` block. A release build that reads secrets from the env
-          # would defeat the Remote-Config + Keychain resolution chain
+          # would defeat the Remote-Config resolution
           # documented in CLAUDE.md. We scan the whole Networking dir and
           # verify EVERY ProcessInfo.processInfo.environment read has a
           # `#if DEBUG` within the ~5 lines above it — a single gated read must

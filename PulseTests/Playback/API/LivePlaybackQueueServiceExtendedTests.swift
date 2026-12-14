@@ -110,4 +110,18 @@ struct LivePlaybackQueueServiceExtendedTests {
 
         #expect(sut.currentState.queuePositionLabel == nil)
     }
+
+    @Test("item progress advances within the current queue item")
+    func itemProgressTracksCurrentItem() async throws {
+        sut.play(items: makeItems(2), mode: .briefing)
+
+        mockTTSService.simulateProgress(0.5)
+        try await waitForStateUpdate(duration: TestWaitDuration.short)
+        #expect(sut.currentState.itemProgress == 0.5)
+
+        mockTTSService.simulateFinished()
+        try await waitForStateUpdate(duration: TestWaitDuration.short)
+        #expect(sut.currentState.currentIndex == 1)
+        #expect(sut.currentState.itemProgress == 0.0)
+    }
 }

@@ -43,6 +43,24 @@ struct QuickActionHandlerTests {
 
     // MARK: - Pending state
 
+    @Test("handle with an unknown shortcut leaves pendingType nil")
+    func unknownShortcutLeavesPendingNil() {
+        defer { resetSingleton() }
+
+        sut.deeplinkHandler = { _ in }
+        _ = sut.handle(shortcutItem: QuickActionType.search.shortcutItem())
+        #expect(sut.pendingType == .search)
+
+        let unknown = UIApplicationShortcutItem(
+            type: "not.a.real.quick.action",
+            localizedTitle: "Nope",
+        )
+        let handled = sut.handle(shortcutItem: unknown)
+
+        #expect(handled == false)
+        #expect(sut.pendingType == nil)
+    }
+
     @Test("pendingType tracks the last handled type")
     func pendingTypeTracksLastHandled() {
         defer { resetSingleton() }

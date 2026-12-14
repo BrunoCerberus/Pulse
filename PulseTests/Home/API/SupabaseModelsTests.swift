@@ -83,6 +83,33 @@ struct SupabaseSearchResultTests {
         #expect(article.mediaType == .podcast)
     }
 
+    @Test("toArticle falls back to now for an unparseable publishedAt in search result")
+    func unparseableDateFallsBackToNow() {
+        let searchResult = SupabaseSearchResult(
+            id: "search-id",
+            title: "Test",
+            summary: nil,
+            content: nil,
+            url: "https://example.com",
+            imageUrl: nil,
+            publishedAt: "not-a-date",
+            sourceName: nil,
+            sourceSlug: nil,
+            categorySlug: nil,
+            mediaType: nil,
+            mediaUrl: nil,
+            mediaDuration: nil,
+            mediaMimeType: nil,
+        )
+
+        let before = Date()
+        let article = searchResult.toArticle()
+        let after = Date()
+
+        #expect(article.publishedAt >= before)
+        #expect(article.publishedAt <= after)
+    }
+
     @Test("toArticle parses date correctly in search result")
     func parsesDate() throws {
         let searchResult = SupabaseSearchResult(
