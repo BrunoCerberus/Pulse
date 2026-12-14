@@ -393,7 +393,7 @@ jobs:
           while IFS= read -r f; do
             # `|| true`: rg exits 1 on no-match, which under `set -o pipefail`
             # would abort the step on every Networking file that has no env
-            # read (SupabaseConfig.swift, NetworkResilience.swift, …). Empty capture
+            # read (NetworkResilience.swift, SafeMediaURL.swift, …). Empty capture
             # is the intended signal, not a failure.
             reads=$(rg -t swift -n --pcre2 -o 'ProcessInfo\.processInfo\.environment\b' "$f" | cut -d: -f1 || true)
             [ -z "$reads" ] && continue

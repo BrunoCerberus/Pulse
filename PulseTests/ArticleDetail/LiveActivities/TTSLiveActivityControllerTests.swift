@@ -5,15 +5,6 @@ import Testing
 @Suite("TTSLiveActivityController Tests")
 @MainActor
 struct TTSLiveActivityControllerTests {
-    // MARK: - Initial state
-
-    @Test("Controller is not active by default")
-    func notActiveInitially() {
-        let controller = TTSLiveActivityController.shared
-        // Reset any state from prior tests so this assertion is deterministic.
-        controller.end()
-    }
-
     // MARK: - Start safety
 
     @Test("start does not crash when ActivityKit is unavailable")

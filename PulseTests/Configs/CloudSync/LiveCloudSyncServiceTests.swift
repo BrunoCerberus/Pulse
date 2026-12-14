@@ -18,8 +18,11 @@ struct LiveCloudSyncServiceTests {
     // MARK: - Initial State
 
     @Test("Initial state defaults to not available")
-    func initialState() {
+    func initialState() async throws {
         let sut = createSUT()
+        let publisher = sut.accountStatusPublisher.setFailureType(to: Error.self).eraseToAnyPublisher()
+        let latest = try await awaitPublisher(publisher)
+        #expect(latest == .couldNotDetermine)
     }
 
     @Test("refreshAccountStatus surfaces provider status")

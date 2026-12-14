@@ -6,6 +6,11 @@ import SwiftUI
 struct SidebarContentView: View {
     @Binding var selectedTab: AppTab
 
+    // Load-bearing: `tab.title` reads AppLocalization's non-isolated storage,
+    // which SwiftUI cannot observe. This property re-renders the sidebar when
+    // the user switches Content Language.
+    @ObservedObject private var appLocalization = AppLocalization.shared
+
     private var optionalSelection: Binding<AppTab?> {
         Binding<AppTab?>(
             get: { selectedTab },
