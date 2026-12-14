@@ -44,11 +44,7 @@ struct LiveNewsServiceTests {
 
     @Test("fetchTopHeadlines fails with backendNotConfigured when Supabase is unconfigured")
     func fetchTopHeadlinesFailsWhenUnconfigured() async throws {
-        let mockRemoteConfig = MockRemoteConfigService()
-        mockRemoteConfig.supabaseURLValue = nil
-        SupabaseConfig.configure(with: mockRemoteConfig)
-
-        let service = LiveNewsService()
+        let service = LiveNewsService(isConfigured: { false })
         let publisher = service.fetchTopHeadlines(language: "en", country: "us", page: 1)
 
         do {
@@ -61,11 +57,7 @@ struct LiveNewsServiceTests {
 
     @Test("fetchTopHeadlines(category:) fails with backendNotConfigured when Supabase is unconfigured")
     func fetchTopHeadlinesByCategoryFailsWhenUnconfigured() async throws {
-        let mockRemoteConfig = MockRemoteConfigService()
-        mockRemoteConfig.supabaseURLValue = nil
-        SupabaseConfig.configure(with: mockRemoteConfig)
-
-        let service = LiveNewsService()
+        let service = LiveNewsService(isConfigured: { false })
         let publisher = service.fetchTopHeadlines(category: .technology, language: "en", country: "us", page: 1)
 
         do {
@@ -78,11 +70,7 @@ struct LiveNewsServiceTests {
 
     @Test("fetchBreakingNews fails with backendNotConfigured when Supabase is unconfigured")
     func fetchBreakingNewsFailsWhenUnconfigured() async throws {
-        let mockRemoteConfig = MockRemoteConfigService()
-        mockRemoteConfig.supabaseURLValue = nil
-        SupabaseConfig.configure(with: mockRemoteConfig)
-
-        let service = LiveNewsService()
+        let service = LiveNewsService(isConfigured: { false })
         let publisher = service.fetchBreakingNews(language: "en", country: "us")
 
         do {
@@ -95,11 +83,7 @@ struct LiveNewsServiceTests {
 
     @Test("fetchArticle fails with backendNotConfigured when Supabase is unconfigured")
     func fetchArticleFailsWhenUnconfigured() async throws {
-        let mockRemoteConfig = MockRemoteConfigService()
-        mockRemoteConfig.supabaseURLValue = nil
-        SupabaseConfig.configure(with: mockRemoteConfig)
-
-        let service = LiveNewsService()
+        let service = LiveNewsService(isConfigured: { false })
         let publisher = service.fetchArticle(id: "article-1")
 
         do {

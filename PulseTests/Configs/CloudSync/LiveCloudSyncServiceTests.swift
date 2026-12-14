@@ -56,6 +56,7 @@ struct LiveCloudSyncServiceTests {
 
         let publisher = sut.accountStatusPublisher
             .first { $0 == .available }
+            .timeout(0.5, scheduler: DispatchQueue.global())
             .setFailureType(to: Error.self)
             .eraseToAnyPublisher()
         let latest = try await awaitPublisher(publisher)

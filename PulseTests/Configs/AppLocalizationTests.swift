@@ -75,6 +75,11 @@ struct AppLocalizationTests {
             UserDefaults.standard.set(stored, forKey: "pulse.preferredLanguage")
         }
 
+        // Seed a different in-memory + stored language so the switch to "pt"
+        // is a real change, not a no-op against an already-Portuguese singleton.
+        AppLocalization.shared.updateLanguage("en")
+        UserDefaults.standard.set("en", forKey: "pulse.preferredLanguage")
+
         AppLocalization.shared.updateLanguage("pt")
 
         #expect(AppLocalization.shared.language == "pt")

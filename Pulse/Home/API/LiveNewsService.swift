@@ -7,10 +7,18 @@ import Foundation
 /// Articles are fetched from the RSS aggregator backend which provides
 /// high-resolution images and full article content from multiple sources.
 final class LiveNewsService: APIRequest, NewsService {
+    /// Per-instance config provider so tests can exercise the unconfigured
+    /// path without mutating process-wide `SupabaseConfig`.
+    private let isConfiguredProvider: @Sendable () -> Bool
+
     /// Computed, not cached: `SupabaseConfig.isConfigured` reads Remote Config,
     /// which is fetched asynchronously after this service is constructed.
     private var isConfigured: Bool {
-        SupabaseConfig.isConfigured
+        isConfiguredProvider()
+    }
+
+    init(isConfigured: @escaping @Sendable () -> Bool = { SupabaseConfig.isConfigured }) {
+        isConfiguredProvider = isConfigured
     }
 
     func fetchTopHeadlines(language: String, country _: String, page: Int) -> AnyPublisher<[Article], Error> {
