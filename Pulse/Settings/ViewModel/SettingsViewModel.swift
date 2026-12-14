@@ -440,10 +440,12 @@ final class SettingsViewModel: CombineViewModel, ObservableObject {
 
         // 8. Wipe every Keychain item this app uses. `SignOutCleanup` deletes
         //    every `kSecAttrService` entry directly so we don't depend on the
-        //    per-key API knowing which keys exist.
+        //    per-key API knowing which keys exist. The APIKeys service is
+        //    legacy residue from removed NewsAPI/GNews key storage.
         SignOutCleanup.wipeKeychain(services: [
             LiveAppLockService.keychainService,
             LiveNotificationService.keychainService,
+            "com.bruno.Pulse.APIKeys",
         ])
 
         // 9. Best-effort: delete the user's private CloudKit record zone so a
