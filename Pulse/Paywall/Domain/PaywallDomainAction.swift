@@ -17,8 +17,9 @@ enum PaywallDomainAction: Equatable {
     case selectProduct(Product)
     case purchase(Product)
     /// A purchase completed by the native store UI (`SubscriptionStoreView`), bypassing
-    /// `purchase(_:)`. Carries the verified transaction so the service can record it and finish it.
-    case purchaseSucceeded(Transaction)
+    /// `purchase(_:)`. Carries only the product identifier so the action stays constructible in
+    /// tests; the transaction itself is delivered to the service separately.
+    case purchaseSucceeded(productID: String)
     case restorePurchases
     case dismiss
     case checkSubscriptionStatus
@@ -33,8 +34,8 @@ enum PaywallDomainAction: Equatable {
         case let (.selectProduct(lhsProduct), .selectProduct(rhsProduct)),
              let (.purchase(lhsProduct), .purchase(rhsProduct)):
             lhsProduct.id == rhsProduct.id
-        case let (.purchaseSucceeded(lhsTransaction), .purchaseSucceeded(rhsTransaction)):
-            lhsTransaction.id == rhsTransaction.id
+        case let (.purchaseSucceeded(lhsProductID), .purchaseSucceeded(rhsProductID)):
+            lhsProductID == rhsProductID
         default:
             false
         }

@@ -56,6 +56,14 @@ final class PaywallViewModel: ObservableObject, CombineViewModel {
         domainInteractor.dispatch(action: domainAction)
     }
 
+    /// Hands a purchase completed by the native store UI to the domain layer. The verified
+    /// transaction must reach the service (record, refresh, finish); `Transaction` cannot be
+    /// constructed in tests, so the event carries only the product identifier for the testable
+    /// state/analytics path.
+    func completePurchase(_ transaction: Transaction) {
+        domainInteractor.handleCompletedPurchase(transaction)
+    }
+
     // MARK: - Computed Properties from View State
 
     var products: [Product] {

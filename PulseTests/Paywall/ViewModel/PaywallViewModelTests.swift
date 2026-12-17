@@ -91,6 +91,20 @@ struct PaywallViewModelTests {
         #expect(sut.shouldDismiss)
     }
 
+    @Test("Handle purchaseSucceeded unlocks premium and dismisses")
+    func purchaseSucceededUnlocks() async throws {
+        // Mirrors production: handleCompletedPurchase publishes true through the pending-purchase
+        // vouch, so the subscription observer does not overwrite the unlocked state.
+        mockStoreKitService.setSubscriptionStatus(true)
+
+        sut.handle(event: .purchaseSucceeded(productID: "com.pulse.premium"))
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        #expect(sut.isPremium)
+        #expect(sut.shouldDismiss)
+    }
+
     @Test("Premium status is reflected correctly")
     func premiumStatusReflectedCorrectly() async throws {
         mockStoreKitService.setSubscriptionStatus(true)

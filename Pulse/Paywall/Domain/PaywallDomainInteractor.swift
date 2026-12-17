@@ -73,8 +73,8 @@ final class PaywallDomainInteractor: CombineInteractor {
         case let .purchase(product):
             handlePurchase(product)
 
-        case let .purchaseSucceeded(transaction):
-            handlePurchaseSucceeded(transaction)
+        case let .purchaseSucceeded(productID):
+            handlePurchaseSucceeded(productID: productID)
 
         case .restorePurchases:
             handleRestorePurchases()
@@ -156,16 +156,22 @@ final class PaywallDomainInteractor: CombineInteractor {
     }
 
     /// Handles a purchase completed by the native store UI, which bypasses `purchase(_:)`:
-    /// grants access immediately (recording the transaction so the entitlement scan vouches for
-    /// it while StoreKit catches up) and finishes the transaction.
-    private func handlePurchaseSucceeded(_ transaction: Transaction) {
-        analyticsService?.logEvent(.purchaseCompleted(productId: transaction.productID))
-        storeKitService.handleCompletedPurchase(transaction)
+    /// grants access immediately by logging the purchase and unlocking the domain state.
+    private func handlePurchaseSucceeded(productID: String) {
+        analyticsService?.logEvent(.purchaseCompleted(productId: productID))
         updateState(currentState.copy(
             isPremium: true,
             purchaseSuccessful: true,
             shouldDismiss: true,
         ))
+    }
+
+    /// Hands the transaction of a purchase completed by the native store UI to the service, which
+    /// records, refreshes, and finishes it. `Transaction` has no public initializer and cannot be
+    /// constructed in unit tests, so this glue line is exercised only on device; the observable
+    /// state change it accompanies is covered by `handlePurchaseSucceeded(productID:)`.
+    func handleCompletedPurchase(_ transaction: Transaction) {
+        storeKitService.handleCompletedPurchase(transaction)
     }
 
     private func handleRestorePurchases() {

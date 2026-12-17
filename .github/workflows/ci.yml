@@ -945,6 +945,16 @@ jobs:
     # lifecycle has no protocol seam for plain xctest. Its one security-relevant
     # decision (the HTTPS-only inline-load gate, isSafeInlineVideoURL) IS unit-tested
     # in VideoPlayerViewTests; only the UIKit glue is excluded.
+    #
+    # PaywallView hosts the native `SubscriptionStoreView` and its
+    # `.onInAppPurchaseCompletion` handler, which receives a `Transaction` (no public
+    # initializer, not `Codable`) that cannot be constructed in unit tests. Same
+    # untestable-SwiftUI-StoreKit-lifecycle category as the views above.
+    #
+    # MockStoreKitService's `handleCompletedPurchase(_: Transaction)` takes the same
+    # un-constructible `Transaction`, so its body is unreachable from any test; the
+    # domain logic it stands in for is exercised through the productID-only
+    # `purchaseSucceeded` path (PaywallDomainInteractorTests, PaywallViewModelTests).
     - name: Enforce patch coverage threshold
       run: |
         RESULT=0
@@ -967,6 +977,8 @@ jobs:
                     '**/PulseSceneDelegate.swift' \
                     '**/SettingsView.swift' '**/ArticleDetailView.swift' '**/FeedView.swift' \
                     '**/VideoPlayerView.swift' \
+                    '**/PaywallView.swift' \
+                    '**/MockStoreKitService.swift' \
           --markdown-report patch-coverage.md || RESULT=$?
         {
           echo "## Patch Coverage Report"
