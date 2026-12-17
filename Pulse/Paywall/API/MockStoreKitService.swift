@@ -92,4 +92,8 @@ final class MockStoreKitService: StoreKitService {
     func clearPremiumState() {
         subscriptionStatusSubject.send(false)
     }
+
+    func handleCompletedPurchase(_: Transaction) {
+        subscriptionStatusSubject.send(true)
+    }
 }

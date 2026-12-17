@@ -184,6 +184,14 @@ final class LiveStoreKitService: StoreKitService, @unchecked Sendable {
         }
     }
 
+    func handleCompletedPurchase(_ transaction: Transaction) {
+        recordPendingPurchase(transaction)
+        Task { [weak self] in
+            await self?.updateSubscriptionStatus()
+            await transaction.finish()
+        }
+    }
+
     // MARK: - Private Methods
 
     private func listenForTransactions() -> Task<Void, Never> {

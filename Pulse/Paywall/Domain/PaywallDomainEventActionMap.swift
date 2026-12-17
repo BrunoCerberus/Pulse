@@ -27,6 +27,9 @@ enum PaywallDomainEventActionMap {
         case let .purchaseRequested(product):
             .purchase(product)
 
+        case let .purchaseSucceeded(transaction):
+            .purchaseSucceeded(transaction)
+
         case .restorePurchasesTapped:
             .restorePurchases
 

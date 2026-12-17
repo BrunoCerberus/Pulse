@@ -156,4 +156,6 @@ private final class FailingStoreKitService: StoreKitService {
     }
 
     func clearPremiumState() {}
+
+    func handleCompletedPurchase(_: StoreKit.Transaction) {}
 }

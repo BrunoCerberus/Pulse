@@ -73,6 +73,9 @@ final class PaywallDomainInteractor: CombineInteractor {
         case let .purchase(product):
             handlePurchase(product)
 
+        case let .purchaseSucceeded(transaction):
+            handlePurchaseSucceeded(transaction)
+
         case .restorePurchases:
             handleRestorePurchases()
 
@@ -150,6 +153,19 @@ final class PaywallDomainInteractor: CombineInteractor {
                 },
             )
             .store(in: &cancellables)
+    }
+
+    /// Handles a purchase completed by the native store UI, which bypasses `purchase(_:)`:
+    /// grants access immediately (recording the transaction so the entitlement scan vouches for
+    /// it while StoreKit catches up) and finishes the transaction.
+    private func handlePurchaseSucceeded(_ transaction: Transaction) {
+        analyticsService?.logEvent(.purchaseCompleted(productId: transaction.productID))
+        storeKitService.handleCompletedPurchase(transaction)
+        updateState(currentState.copy(
+            isPremium: true,
+            purchaseSuccessful: true,
+            shouldDismiss: true,
+        ))
     }
 
     private func handleRestorePurchases() {
