@@ -91,7 +91,17 @@ final class PaywallDomainInteractor: CombineInteractor {
 
     private func handleLoadProducts() {
         analyticsService?.logEvent(.paywallShown(feature: "subscription"))
-        updateState(currentState.copy(isLoadingProducts: true, error: nil))
+        // Presentation resets the transient purchase/dismissal flags. The paywall's view model is
+        // retained across presentations (Settings, Article Detail, Premium Gate), so a purchase on
+        // an earlier open must not leave `shouldDismiss` set and auto-close the next one once
+        // products load.
+        updateState(currentState.copy(
+            isLoadingProducts: true,
+            error: nil,
+            purchaseSuccessful: false,
+            restoreSuccessful: false,
+            shouldDismiss: false,
+        ))
 
         storeKitService.fetchProducts()
             .receive(on: DispatchQueue.main)

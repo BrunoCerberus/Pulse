@@ -186,10 +186,23 @@ final class LiveStoreKitService: StoreKitService, @unchecked Sendable {
 
     func handleCompletedPurchase(_ transaction: Transaction) {
         recordPendingPurchase(transaction)
+        grantVerifiedPurchaseImmediately()
         Task { [weak self] in
             await self?.updateSubscriptionStatus()
             await transaction.finish()
         }
+    }
+
+    /// Publishes the verified entitlement to premium observers immediately, before the async
+    /// entitlement scan catches up. The native store flow dismisses the paywall the moment a
+    /// purchase is verified, and premium gates (`FeedView` and friends) read `isPremium` from this
+    /// publisher; without this synchronous grant a slow or in-flight scan can leave the user
+    /// looking at a locked Feed right after paying. The scan kicked off by
+    /// `handleCompletedPurchase(_:)` reconciles afterward and can still correct a revoked or
+    /// expired transaction. Extracted because `Transaction` has no public initializer and cannot
+    /// be constructed in unit tests.
+    func grantVerifiedPurchaseImmediately() {
+        subscriptionStatusSubject.send(true)
     }
 
     // MARK: - Private Methods
