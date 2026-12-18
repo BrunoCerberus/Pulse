@@ -688,7 +688,7 @@ jobs:
     # would never post in the one case it exists for.
     - name: Post snapshot failures as PR comment
       if: always() && steps.snapshot-report.outputs.has_failures == 'true'
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: snapshot-failures
         path: snapshot-failures.md
@@ -696,7 +696,7 @@ jobs:
     # A green snapshot run clears any comment left by an earlier red commit.
     - name: Remove stale snapshot failure comment
       if: success() && github.event_name == 'pull_request'
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: snapshot-failures
         delete: true
@@ -981,7 +981,7 @@ jobs:
     # which is exactly when you most want the report visible on the PR.
     - name: Post patch coverage as PR comment
       if: always() && hashFiles('patch-coverage.md') != ''
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: patch-coverage
         path: patch-coverage.md
@@ -1438,14 +1438,14 @@ jobs:
     # carrying a stale one forever.
     - name: Post flaky report as PR comment
       if: steps.render.outputs.has_flakes == 'true'
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: flaky-report
         path: flaky-report.md
 
     - name: Remove stale flaky report comment
       if: steps.render.outputs.has_flakes == 'false'
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: flaky-report
         delete: true
@@ -1500,7 +1500,7 @@ jobs:
 
     - name: Post dependency review as PR comment
       if: steps.diff.outputs.has_changes == 'true'
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: spm-dependency-review
         path: spm-dep-changes.md
@@ -1509,7 +1509,7 @@ jobs:
     # added and removed, ...): drop a stale comment from an earlier revision.
     - name: Remove stale dependency review comment
       if: steps.diff.outputs.has_changes == 'false'
-      uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
       with:
         header: spm-dependency-review
         delete: true
