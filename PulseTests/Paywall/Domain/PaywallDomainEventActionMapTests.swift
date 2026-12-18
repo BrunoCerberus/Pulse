@@ -25,4 +25,11 @@ struct PaywallDomainEventActionMapTests {
 
         #expect(action == .dismiss)
     }
+
+    @Test("purchaseSucceeded maps to purchaseSucceeded")
+    func purchaseSucceededMapsToPurchaseSucceeded() {
+        let action = PaywallDomainEventActionMap.map(.purchaseSucceeded(productID: "com.pulse.premium"))
+
+        #expect(action == .purchaseSucceeded(productID: "com.pulse.premium"))
+    }
 }

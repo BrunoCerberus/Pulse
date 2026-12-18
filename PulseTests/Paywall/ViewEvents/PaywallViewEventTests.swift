@@ -28,4 +28,11 @@ struct PaywallViewEventTests {
         // Just verify the event type exists by checking enum case pattern
         #expect(Bool(true))
     }
+
+    @Test("purchaseSucceeded event equality") func purchaseSucceededEquality() {
+        #expect(PaywallViewEvent.purchaseSucceeded(productID: "com.pulse.premium")
+            == .purchaseSucceeded(productID: "com.pulse.premium"))
+        #expect(PaywallViewEvent.purchaseSucceeded(productID: "a")
+            != .purchaseSucceeded(productID: "b"))
+    }
 }

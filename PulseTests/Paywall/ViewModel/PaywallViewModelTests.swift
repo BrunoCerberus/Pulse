@@ -91,6 +91,39 @@ struct PaywallViewModelTests {
         #expect(sut.shouldDismiss)
     }
 
+    @Test("Handle purchaseSucceeded unlocks premium and dismisses")
+    func purchaseSucceededUnlocks() async throws {
+        // Mirrors production: handleCompletedPurchase publishes true through the pending-purchase
+        // vouch, so the subscription observer does not overwrite the unlocked state.
+        mockStoreKitService.setSubscriptionStatus(true)
+
+        sut.handle(event: .purchaseSucceeded(productID: "com.pulse.premium"))
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        #expect(sut.isPremium)
+        #expect(sut.shouldDismiss)
+    }
+
+    @Test("Reopening a retained paywall view model does not auto-dismiss")
+    func reopenedPaywallDoesNotAutoDismiss() async throws {
+        // First presentation: load products, grant a purchase, and dismiss.
+        sut.handle(event: .viewDidAppear)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        mockStoreKitService.setSubscriptionStatus(true)
+        sut.handle(event: .purchaseSucceeded(productID: "com.pulse.premium"))
+        try await Task.sleep(nanoseconds: 200_000_000)
+        #expect(sut.shouldDismiss)
+
+        // The subscription later lapses. Reopening the same retained view model must not reuse the
+        // old dismissal flag and close the paywall instantly once products load.
+        mockStoreKitService.setSubscriptionStatus(false)
+        sut.handle(event: .viewDidAppear)
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        #expect(!sut.shouldDismiss)
+    }
+
     @Test("Premium status is reflected correctly")
     func premiumStatusReflectedCorrectly() async throws {
         mockStoreKitService.setSubscriptionStatus(true)

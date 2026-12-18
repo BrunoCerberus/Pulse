@@ -42,4 +42,12 @@ struct PaywallDomainActionTests {
         #expect(PaywallDomainAction.loadProducts != PaywallDomainAction.restorePurchases)
         #expect(PaywallDomainAction.dismiss != PaywallDomainAction.checkSubscriptionStatus)
     }
+
+    @Test("purchaseSucceeded action equality")
+    func purchaseSucceededEquality() {
+        #expect(PaywallDomainAction.purchaseSucceeded(productID: "com.pulse.premium")
+            == .purchaseSucceeded(productID: "com.pulse.premium"))
+        #expect(PaywallDomainAction.purchaseSucceeded(productID: "a")
+            != .purchaseSucceeded(productID: "b"))
+    }
 }

@@ -62,4 +62,19 @@ struct LiveStoreKitServiceTests {
         let mockPremium = MockStoreKitService(isPremium: true)
         #expect(await mockPremium.refreshSubscriptionStatus() == true)
     }
+
+    @Test("A verified purchase publishes premium immediately, independent of the entitlement scan")
+    func verifiedPurchasePublishesPremiumImmediately() {
+        let service = LiveStoreKitService(startListening: false)
+        var received: [Bool] = []
+        let cancellable = service.subscriptionStatusPublisher.sink { received.append($0) }
+
+        service.grantVerifiedPurchaseImmediately()
+
+        // `CurrentValueSubject` replays the current value to a new subscriber, then the
+        // synchronous grant. The publisher is already premium before any async scan can run.
+        #expect(received == [false, true])
+        #expect(service.isPremium)
+        cancellable.cancel()
+    }
 }

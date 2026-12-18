@@ -73,6 +73,9 @@ final class PaywallDomainInteractor: CombineInteractor {
         case let .purchase(product):
             handlePurchase(product)
 
+        case let .purchaseSucceeded(productID):
+            handlePurchaseSucceeded(productID: productID)
+
         case .restorePurchases:
             handleRestorePurchases()
 
@@ -88,7 +91,17 @@ final class PaywallDomainInteractor: CombineInteractor {
 
     private func handleLoadProducts() {
         analyticsService?.logEvent(.paywallShown(feature: "subscription"))
-        updateState(currentState.copy(isLoadingProducts: true, error: nil))
+        // Presentation resets the transient purchase/dismissal flags. The paywall's view model is
+        // retained across presentations (Settings, Article Detail, Premium Gate), so a purchase on
+        // an earlier open must not leave `shouldDismiss` set and auto-close the next one once
+        // products load.
+        updateState(currentState.copy(
+            isLoadingProducts: true,
+            error: nil,
+            purchaseSuccessful: false,
+            restoreSuccessful: false,
+            shouldDismiss: false,
+        ))
 
         storeKitService.fetchProducts()
             .receive(on: DispatchQueue.main)
@@ -150,6 +163,25 @@ final class PaywallDomainInteractor: CombineInteractor {
                 },
             )
             .store(in: &cancellables)
+    }
+
+    /// Handles a purchase completed by the native store UI, which bypasses `purchase(_:)`:
+    /// grants access immediately by logging the purchase and unlocking the domain state.
+    private func handlePurchaseSucceeded(productID: String) {
+        analyticsService?.logEvent(.purchaseCompleted(productId: productID))
+        updateState(currentState.copy(
+            isPremium: true,
+            purchaseSuccessful: true,
+            shouldDismiss: true,
+        ))
+    }
+
+    /// Hands the transaction of a purchase completed by the native store UI to the service, which
+    /// records, refreshes, and finishes it. `Transaction` has no public initializer and cannot be
+    /// constructed in unit tests, so this glue line is exercised only on device; the observable
+    /// state change it accompanies is covered by `handlePurchaseSucceeded(productID:)`.
+    func handleCompletedPurchase(_ transaction: Transaction) {
+        storeKitService.handleCompletedPurchase(transaction)
     }
 
     private func handleRestorePurchases() {

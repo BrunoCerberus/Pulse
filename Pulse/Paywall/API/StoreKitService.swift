@@ -48,4 +48,10 @@ protocol StoreKitService {
     /// Drops the cached entitlement so `isPremium` reads `false`, then re-derives it from StoreKit.
     /// Called from `clearAllUserData()` on sign-out and account deletion.
     func clearPremiumState()
+
+    /// Grants access for a purchase completed by the native store UI (`SubscriptionStoreView`
+    /// / `StoreView`), which bypasses `purchase(_:)`: records the verified transaction so the
+    /// entitlement scan vouches for it while StoreKit catches up, re-derives and publishes the
+    /// subscription status, and finishes the transaction so it is not redelivered.
+    func handleCompletedPurchase(_ transaction: Transaction)
 }

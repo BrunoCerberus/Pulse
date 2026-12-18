@@ -119,6 +119,31 @@ struct PaywallDomainInteractorTests {
         #expect(sut.currentState.isPremium)
     }
 
+    @Test("purchaseSucceeded unlocks premium and dismisses")
+    func purchaseSucceededUnlocks() {
+        // Mirrors production: handleCompletedPurchase publishes true through the pending-purchase
+        // vouch, so the subscription observer does not overwrite the unlocked state.
+        mockStoreKitService.setSubscriptionStatus(true)
+
+        sut.dispatch(action: .purchaseSucceeded(productID: "com.pulse.premium"))
+
+        #expect(sut.currentState.isPremium)
+        #expect(sut.currentState.purchaseSuccessful)
+        #expect(sut.currentState.shouldDismiss)
+    }
+
+    @Test("purchaseSucceeded logs purchase_completed analytics")
+    func purchaseSucceededLogsAnalytics() async throws {
+        mockStoreKitService.setSubscriptionStatus(true)
+
+        sut.dispatch(action: .purchaseSucceeded(productID: "com.pulse.premium"))
+        try await Task.sleep(nanoseconds: 100_000_000)
+
+        let completed = mockAnalyticsService.loggedEvents.filter { $0.name == "purchase_completed" }
+        #expect(completed.count == 1)
+        #expect(completed.first?.parameters?["product_id"] as? String == "com.pulse.premium")
+    }
+
     @Test("Domain state copy helper works correctly")
     func domainStateCopy() {
         let initial = PaywallDomainState.initial

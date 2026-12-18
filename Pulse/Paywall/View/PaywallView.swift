@@ -141,7 +141,15 @@ struct PaywallView: View {
             .storeButton(.hidden, for: .cancellation)
             .onInAppPurchaseCompletion { _, result in
                 switch result {
+                case let .success(.success(.verified(transaction))):
+                    // Native store purchases bypass `LiveStoreKitService.purchase(_:)`, so the
+                    // service never records or publishes them. Dispatch the unlock event (state +
+                    // analytics) and hand the transaction to the service, then dismiss.
+                    viewModel.handle(event: .purchaseSucceeded(productID: transaction.productID))
+                    viewModel.completePurchase(transaction)
+                    dismiss()
                 case .success:
+                    // userCancelled / pending / unverified: keep the existing dismiss behavior.
                     dismiss()
                 case .failure:
                     break
