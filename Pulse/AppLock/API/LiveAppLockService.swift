@@ -21,7 +21,7 @@ extension KeychainManager: KeychainStore {}
 final class LiveAppLockService: AppLockService {
     private enum Keys {
         static let appLockEnabled = "appLockEnabled"
-        static let hasPromptedFaceID = "pulse.hasPromptedFaceID"
+        static let hasPromptedFaceID = UserDefaultsKeys.hasPromptedFaceID
     }
 
     static let keychainService = "com.pulse.applock"
@@ -105,7 +105,7 @@ final class LiveAppLockService: AppLockService {
 
     /// One-time migration from UserDefaults to Keychain for existing users.
     private func migrateFromUserDefaultsIfNeeded() {
-        let legacyKey = "pulse.appLockEnabled"
+        let legacyKey = UserDefaultsKeys.legacyAppLockEnabled
         guard defaults.bool(forKey: legacyKey) else { return }
         // Migrate: write to Keychain, then remove old UserDefaults entry
         try? keychain.save("1", for: Keys.appLockEnabled)

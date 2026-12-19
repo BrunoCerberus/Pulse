@@ -123,17 +123,6 @@ struct FeedDomainActionTests {
         #expect(action == .generateDigest)
     }
 
-    @Test("digestTokenReceived action with token")
-    func digestTokenReceived() {
-        let action = FeedDomainAction.digestTokenReceived("Hello world")
-
-        if case let .digestTokenReceived(token) = action {
-            #expect(token == "Hello world")
-        } else {
-            Issue.record("Expected digestTokenReceived action")
-        }
-    }
-
     @Test("digestCompleted action with digest")
     func digestCompleted() {
         let digest = DailyDigest(
@@ -318,22 +307,6 @@ extension FeedDomainActionTests {
         #expect(
             FeedDomainAction.latestArticlesFailed("Error 1", isOffline: false) !=
                 FeedDomainAction.latestArticlesFailed("Error 2", isOffline: false),
-        )
-    }
-
-    @Test("digestTokenReceived with same token are equal")
-    func digestTokenReceivedSameTokenAreEqual() {
-        #expect(
-            FeedDomainAction.digestTokenReceived("token") ==
-                FeedDomainAction.digestTokenReceived("token"),
-        )
-    }
-
-    @Test("digestTokenReceived with different tokens are not equal")
-    func digestTokenReceivedDifferentTokensAreNotEqual() {
-        #expect(
-            FeedDomainAction.digestTokenReceived("token1") !=
-                FeedDomainAction.digestTokenReceived("token2"),
         )
     }
 

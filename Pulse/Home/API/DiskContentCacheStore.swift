@@ -1,7 +1,7 @@
 import EntropyCore
 import Foundation
 
-/// File-based persistent cache implementing `NewsCacheStore`.
+/// File-based persistent cache implementing `ContentCacheStore`.
 ///
 /// Stores cached articles as JSON files in the system Caches directory,
 /// which is purgeable by the OS under storage pressure. Uses a 24-hour
@@ -14,7 +14,7 @@ import Foundation
 ///   ├── breaking_us.json
 ///   └── article_<id>.json
 /// ```
-final class DiskNewsCacheStore: NewsCacheStore {
+final class DiskContentCacheStore: ContentCacheStore {
     /// Wrapper that pairs cached data with a timestamp for TTL validation.
     private struct DiskCacheWrapper: Codable {
         let timestamp: Date
@@ -104,7 +104,7 @@ final class DiskNewsCacheStore: NewsCacheStore {
         }
     }
 
-    func get<T>(for key: NewsCacheKey) -> CacheEntry<T>? {
+    func get<T>(for key: ContentCacheKey) -> CacheEntry<T>? {
         ioQueue.sync {
             let fileURL = fileURL(for: key)
 
@@ -126,7 +126,7 @@ final class DiskNewsCacheStore: NewsCacheStore {
         }
     }
 
-    func set(_ entry: CacheEntry<some Any>, for key: NewsCacheKey) {
+    func set(_ entry: CacheEntry<some Any>, for key: ContentCacheKey) {
         ioQueue.sync {
             guard let payloadData = encodePayload(entry.data) else { return }
 
@@ -152,7 +152,7 @@ final class DiskNewsCacheStore: NewsCacheStore {
         }
     }
 
-    func remove(for key: NewsCacheKey) {
+    func remove(for key: ContentCacheKey) {
         ioQueue.sync {
             let fileURL = fileURL(for: key)
             guard fileManager.fileExists(atPath: fileURL.path) else { return }
@@ -192,7 +192,7 @@ final class DiskNewsCacheStore: NewsCacheStore {
 
     // MARK: - Private
 
-    private func fileURL(for key: NewsCacheKey) -> URL {
+    private func fileURL(for key: ContentCacheKey) -> URL {
         // Sanitize key for filesystem: keep only safe characters
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let sanitized = key.stringKey.unicodeScalars

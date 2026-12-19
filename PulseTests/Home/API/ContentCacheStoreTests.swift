@@ -2,19 +2,19 @@ import Foundation
 @testable import Pulse
 import Testing
 
-// MARK: - LiveNewsCacheStore Tests
+// MARK: - LiveContentCacheStore Tests
 
-@Suite("LiveNewsCacheStore Tests")
-struct LiveNewsCacheStoreTests {
-    let sut: LiveNewsCacheStore
+@Suite("LiveContentCacheStore Tests")
+struct LiveContentCacheStoreTests {
+    let sut: LiveContentCacheStore
 
     init() {
-        sut = LiveNewsCacheStore()
+        sut = LiveContentCacheStore()
     }
 
     @Test("get returns nil for empty cache")
     func getReturnsNilForEmptyCache() {
-        let result: CacheEntry<[Article]>? = sut.get(for: .breakingNews(language: "en", country: "us"))
+        let result: CacheEntry<[Article]>? = sut.get(for: .breakingNews(language: "en"))
         #expect(result == nil)
     }
 
@@ -22,7 +22,7 @@ struct LiveNewsCacheStoreTests {
     func setAndGetRoundTrips() {
         let articles = Article.mockArticles
         let entry = CacheEntry(data: articles, timestamp: Date())
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
 
         sut.set(entry, for: key)
 
@@ -36,7 +36,7 @@ struct LiveNewsCacheStoreTests {
     func setAndGetSingleArticle() {
         let article = Article.mockArticles[0]
         let entry = CacheEntry(data: article, timestamp: Date())
-        let key = NewsCacheKey.article(id: article.id)
+        let key = ContentCacheKey.article(id: article.id)
 
         sut.set(entry, for: key)
 
@@ -48,8 +48,8 @@ struct LiveNewsCacheStoreTests {
     @Test("remove deletes specific key")
     func removeDeletesSpecificKey() {
         let articles = Article.mockArticles
-        let key1 = NewsCacheKey.breakingNews(language: "en", country: "us")
-        let key2 = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key1 = ContentCacheKey.breakingNews(language: "en")
+        let key2 = ContentCacheKey.topHeadlines(language: "en", page: 1)
 
         sut.set(CacheEntry(data: articles, timestamp: Date()), for: key1)
         sut.set(CacheEntry(data: articles, timestamp: Date()), for: key2)
@@ -66,16 +66,16 @@ struct LiveNewsCacheStoreTests {
     @Test("removeAll clears entire cache")
     func removeAllClearsCache() {
         let articles = Article.mockArticles
-        sut.set(CacheEntry(data: articles, timestamp: Date()), for: .breakingNews(language: "en", country: "us"))
+        sut.set(CacheEntry(data: articles, timestamp: Date()), for: .breakingNews(language: "en"))
         sut.set(
             CacheEntry(data: articles, timestamp: Date()),
-            for: .topHeadlines(language: "en", country: "us", page: 1),
+            for: .topHeadlines(language: "en", page: 1),
         )
 
         sut.removeAll()
 
-        let result1: CacheEntry<[Article]>? = sut.get(for: .breakingNews(language: "en", country: "us"))
-        let result2: CacheEntry<[Article]>? = sut.get(for: .topHeadlines(language: "en", country: "us", page: 1))
+        let result1: CacheEntry<[Article]>? = sut.get(for: .breakingNews(language: "en"))
+        let result2: CacheEntry<[Article]>? = sut.get(for: .topHeadlines(language: "en", page: 1))
 
         #expect(result1 == nil)
         #expect(result2 == nil)
@@ -84,7 +84,7 @@ struct LiveNewsCacheStoreTests {
     @Test("get returns nil for wrong type cast")
     func getReturnsNilForWrongType() {
         let articles = Article.mockArticles
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         sut.set(CacheEntry(data: articles, timestamp: Date()), for: key)
 
         // Try to retrieve as single article instead of array
@@ -96,8 +96,8 @@ struct LiveNewsCacheStoreTests {
     func differentKeysStoreIndependently() {
         let articles1 = Array(Article.mockArticles.prefix(1))
         let articles2 = Article.mockArticles
-        let key1 = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
-        let key2 = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 2)
+        let key1 = ContentCacheKey.topHeadlines(language: "en", page: 1)
+        let key2 = ContentCacheKey.topHeadlines(language: "en", page: 2)
 
         sut.set(CacheEntry(data: articles1, timestamp: Date()), for: key1)
         sut.set(CacheEntry(data: articles2, timestamp: Date()), for: key2)
@@ -113,8 +113,8 @@ struct LiveNewsCacheStoreTests {
     func categoryHeadlinesDistinctKeys() {
         let techArticles = Article.mockArticles.filter { $0.category == .technology }
         let sportsArticles = Article.mockArticles.filter { $0.category == .sports }
-        let techKey = NewsCacheKey.categoryHeadlines(language: "en", category: .technology, country: "us", page: 1)
-        let sportsKey = NewsCacheKey.categoryHeadlines(language: "en", category: .sports, country: "us", page: 1)
+        let techKey = ContentCacheKey.categoryHeadlines(language: "en", category: .technology, page: 1)
+        let sportsKey = ContentCacheKey.categoryHeadlines(language: "en", category: .sports, page: 1)
 
         sut.set(CacheEntry(data: techArticles, timestamp: Date()), for: techKey)
         sut.set(CacheEntry(data: sportsArticles, timestamp: Date()), for: sportsKey)
@@ -127,13 +127,13 @@ struct LiveNewsCacheStoreTests {
     }
 }
 
-// MARK: - NewsCacheTTL Tests
+// MARK: - ContentCacheTTL Tests
 
-@Suite("NewsCacheTTL Tests")
-struct NewsCacheTTLTests {
+@Suite("ContentCacheTTL Tests")
+struct ContentCacheTTLTests {
     @Test("Default TTL is 10 minutes")
     func defaultTTLIsTenMinutes() {
-        #expect(NewsCacheTTL.default == 600)
+        #expect(ContentCacheTTL.default == 600)
     }
 }
 
@@ -162,31 +162,31 @@ struct CacheEntryExtendedTests {
     }
 }
 
-// MARK: - Additional NewsCacheKey Tests
+// MARK: - Additional ContentCacheKey Tests
 
-@Suite("NewsCacheKey Extended Tests")
-struct NewsCacheKeyExtendedTests {
+@Suite("ContentCacheKey Extended Tests")
+struct ContentCacheKeyExtendedTests {
     @Test("Article key contains article id")
     func articleKeyContainsId() {
-        let key = NewsCacheKey.article(id: "my-article-123")
+        let key = ContentCacheKey.article(id: "my-article-123")
         #expect(key.stringKey.contains("my-article-123"))
     }
 
-    @Test("Breaking news key contains country")
-    func breakingNewsKeyContainsCountry() {
-        let key = NewsCacheKey.breakingNews(language: "en", country: "gb")
-        #expect(key.stringKey.contains("gb"))
+    @Test("Breaking news key contains language")
+    func breakingNewsKeyContainsLanguage() {
+        let key = ContentCacheKey.breakingNews(language: "en")
+        #expect(key.stringKey.contains("en"))
     }
 
     @Test("Category key contains category name")
     func categoryKeyContainsCategoryName() {
-        let key = NewsCacheKey.categoryHeadlines(language: "en", category: .technology, country: "us", page: 1)
+        let key = ContentCacheKey.categoryHeadlines(language: "en", category: .technology, page: 1)
         #expect(key.stringKey.contains("technology"))
     }
 
     @Test("Headlines key contains page number")
     func headlinesKeyContainsPage() {
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 3)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 3)
         #expect(key.stringKey.contains("3"))
     }
 }

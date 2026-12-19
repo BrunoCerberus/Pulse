@@ -16,7 +16,7 @@ struct LiveNewsServiceTests {
     @Test("fetchTopHeadlines returns correct publisher type")
     func fetchTopHeadlinesReturnsCorrectType() {
         let service = LiveNewsService()
-        let publisher = service.fetchTopHeadlines(language: "en", country: "us", page: 1)
+        let publisher = service.fetchTopHeadlines(language: "en", page: 1)
         // Type annotation verifies publisher type at compile time
         let _: AnyPublisher<[Article], Error> = publisher
     }
@@ -24,14 +24,14 @@ struct LiveNewsServiceTests {
     @Test("fetchBreakingNews returns correct publisher type")
     func fetchBreakingNewsReturnsCorrectType() {
         let service = LiveNewsService()
-        let publisher = service.fetchBreakingNews(language: "en", country: "us")
+        let publisher = service.fetchBreakingNews(language: "en")
         let _: AnyPublisher<[Article], Error> = publisher
     }
 
     @Test("fetchTopHeadlines by category returns correct publisher type")
     func fetchTopHeadlinesByCategoryReturnsCorrectType() {
         let service = LiveNewsService()
-        let publisher = service.fetchTopHeadlines(category: .technology, language: "en", country: "us", page: 1)
+        let publisher = service.fetchTopHeadlines(category: .technology, language: "en", page: 1)
         let _: AnyPublisher<[Article], Error> = publisher
     }
 

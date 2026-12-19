@@ -498,12 +498,15 @@ extension SearchDomainInteractorTests {
 
     // MARK: - Background Task Management Tests
 
-    /// Reads the interactor's private `backgroundTasks` set via reflection so
-    /// the pruning behavior is asserted directly (the set has no test seam,
-    /// and a leaked completed task handle is otherwise invisible).
+    /// Reads the interactor's private `backgroundTaskTracker.tasks` set via
+    /// reflection so the pruning behavior is asserted directly (the set has no
+    /// test seam, and a leaked completed task handle is otherwise invisible).
     private func trackedBackgroundTaskCount(of interactor: SearchDomainInteractor) -> Int? {
-        for child in Mirror(reflecting: interactor).children where child.label == "backgroundTasks" {
-            return (child.value as? Set<Task<Void, Never>>)?.count
+        for child in Mirror(reflecting: interactor).children where child.label == "backgroundTaskTracker" {
+            guard let tracker = child.value as? BackgroundTaskTracker else { return nil }
+            for trackerChild in Mirror(reflecting: tracker).children where trackerChild.label == "tasks" {
+                return (trackerChild.value as? Set<Task<Void, Never>>)?.count
+            }
         }
         return nil
     }

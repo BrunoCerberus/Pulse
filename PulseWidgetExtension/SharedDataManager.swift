@@ -3,8 +3,8 @@ import Foundation
 final class SharedDataManager: Sendable {
     static let shared = SharedDataManager()
 
-    let appGroupIdentifier = "group.com.bruno.Pulse-News"
-    let articlesKey = "shared_articles"
+    let appGroupIdentifier = UserDefaultsKeys.appGroupSuiteName
+    let articlesKey = UserDefaultsKeys.sharedArticles
 
     init() {}
 

@@ -6,12 +6,12 @@ import Testing
 @Suite("CachingNewsService Article Tests")
 struct CachingNewsServiceArticleTests {
     let mockNewsService: MockNewsService
-    let mockCacheStore: MockNewsCacheStore
+    let mockCacheStore: MockContentCacheStore
     let sut: CachingNewsService
 
     init() {
         mockNewsService = MockNewsService()
-        mockCacheStore = MockNewsCacheStore()
+        mockCacheStore = MockContentCacheStore()
         sut = CachingNewsService(
             wrapping: mockNewsService, cacheStore: mockCacheStore, diskCacheStore: nil, networkResilienceEnabled: false,
         )
@@ -20,7 +20,7 @@ struct CachingNewsServiceArticleTests {
     @Test("fetchArticle returns cached article when available")
     func fetchArticleCacheHit() async throws {
         let cachedArticle = Article.mockArticles[0]
-        let cacheKey = NewsCacheKey.article(id: cachedArticle.id)
+        let cacheKey = ContentCacheKey.article(id: cachedArticle.id)
         let entry = CacheEntry(data: cachedArticle, timestamp: Date())
         mockCacheStore.set(entry, for: cacheKey)
         mockCacheStore.getCallCount = 0
@@ -68,9 +68,9 @@ struct CachingNewsServiceArticleTests {
 
     @Test("fetchArticle fetches from network when cache is expired")
     func fetchArticleExpiredCache() async {
-        let expiredTimestamp = Date().addingTimeInterval(-NewsCacheTTL.default - 1)
+        let expiredTimestamp = Date().addingTimeInterval(-ContentCacheTTL.default - 1)
         let cachedArticle = Article.mockArticles[0]
-        let cacheKey = NewsCacheKey.article(id: cachedArticle.id)
+        let cacheKey = ContentCacheKey.article(id: cachedArticle.id)
         let entry = CacheEntry(data: cachedArticle, timestamp: expiredTimestamp)
         mockCacheStore.set(entry, for: cacheKey)
 

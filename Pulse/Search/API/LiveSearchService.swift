@@ -7,7 +7,7 @@ import Foundation
 /// Searches are performed against the RSS aggregator database
 /// using PostgreSQL text search.
 final class LiveSearchService: APIRequest, SearchService {
-    private let recentSearchesKey = "pulse.recentSearches"
+    private let recentSearchesKey = UserDefaultsKeys.recentSearches
     private let maxRecentSearches = 10
 
     /// Computed, not cached: `SupabaseConfig.isConfigured` reads Remote Config,

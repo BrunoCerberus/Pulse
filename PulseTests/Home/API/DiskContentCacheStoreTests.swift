@@ -2,15 +2,15 @@ import Foundation
 @testable import Pulse
 import Testing
 
-@Suite("DiskNewsCacheStore Tests")
-struct DiskNewsCacheStoreTests {
-    let sut: DiskNewsCacheStore
+@Suite("DiskContentCacheStore Tests")
+struct DiskContentCacheStoreTests {
+    let sut: DiskContentCacheStore
     let testDirectory: URL
 
     init() {
         testDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("DiskNewsCacheStoreTests_\(UUID().uuidString)", isDirectory: true)
-        sut = DiskNewsCacheStore(directory: testDirectory)
+            .appendingPathComponent("DiskContentCacheStoreTests_\(UUID().uuidString)", isDirectory: true)
+        sut = DiskContentCacheStore(directory: testDirectory)
     }
 
     private func cleanup() {
@@ -24,7 +24,7 @@ struct DiskNewsCacheStoreTests {
         defer { cleanup() }
 
         let articles = Article.mockArticles
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let entry = CacheEntry(data: articles, timestamp: Date())
 
         sut.set(entry, for: key)
@@ -41,7 +41,7 @@ struct DiskNewsCacheStoreTests {
         defer { cleanup() }
 
         let article = Article.mockArticles[0]
-        let key = NewsCacheKey.article(id: article.id)
+        let key = ContentCacheKey.article(id: article.id)
         let entry = CacheEntry(data: article, timestamp: Date())
 
         sut.set(entry, for: key)
@@ -57,7 +57,7 @@ struct DiskNewsCacheStoreTests {
     func getNonexistentKey() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "xx", page: 99)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 99)
         let result: CacheEntry<[Article]>? = sut.get(for: key)
 
         #expect(result == nil)
@@ -70,7 +70,7 @@ struct DiskNewsCacheStoreTests {
         defer { cleanup() }
 
         let articles = Article.mockArticles
-        let key = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let key = ContentCacheKey.breakingNews(language: "en")
         let pastTimestamp = Date().addingTimeInterval(-3600)
         let entry = CacheEntry(data: articles, timestamp: pastTimestamp)
 
@@ -90,8 +90,8 @@ struct DiskNewsCacheStoreTests {
     func removeSpecificEntry() {
         defer { cleanup() }
 
-        let key1 = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
-        let key2 = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let key1 = ContentCacheKey.topHeadlines(language: "en", page: 1)
+        let key2 = ContentCacheKey.breakingNews(language: "en")
         let entry = CacheEntry(data: Article.mockArticles, timestamp: Date())
 
         sut.set(entry, for: key1)
@@ -110,8 +110,8 @@ struct DiskNewsCacheStoreTests {
     func removeAllEntries() {
         defer { cleanup() }
 
-        let key1 = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
-        let key2 = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let key1 = ContentCacheKey.topHeadlines(language: "en", page: 1)
+        let key2 = ContentCacheKey.breakingNews(language: "en")
         let entry = CacheEntry(data: Article.mockArticles, timestamp: Date())
 
         sut.set(entry, for: key1)
@@ -133,7 +133,7 @@ struct DiskNewsCacheStoreTests {
         defer { cleanup() }
 
         // Write garbage data to a cache file
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let sanitized = key.stringKey.replacingOccurrences(of: "/", with: "_")
         let fileURL = testDirectory.appendingPathComponent(sanitized + ".json")
 
@@ -151,7 +151,7 @@ struct DiskNewsCacheStoreTests {
     func overwriteExistingEntry() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let firstArticles = Array(Article.mockArticles.prefix(2))
         let secondArticles = Array(Article.mockArticles.prefix(4))
 
@@ -175,7 +175,7 @@ struct DiskNewsCacheStoreTests {
         // confirming they survive intact (instead of, say, being deleted or
         // truncated by a buggy migration).
         let migrationDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("DiskNewsCacheStore_Migration_\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("DiskContentCacheStore_Migration_\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: migrationDirectory) }
 
         try FileManager.default.createDirectory(
@@ -190,7 +190,7 @@ struct DiskNewsCacheStoreTests {
 
         // Init triggers `applyCompleteProtection`, which iterates the
         // directory contents and calls `setAttributes` on each file.
-        _ = DiskNewsCacheStore(directory: migrationDirectory)
+        _ = DiskContentCacheStore(directory: migrationDirectory)
 
         let firstPayload = try Data(contentsOf: legacyFile)
         let secondPayload = try Data(contentsOf: secondFile)
@@ -201,10 +201,10 @@ struct DiskNewsCacheStoreTests {
     @Test("Empty cache directory init does not crash")
     func emptyDirectoryInitDoesNotCrash() {
         let emptyDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("DiskNewsCacheStore_Empty_\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("DiskContentCacheStore_Empty_\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: emptyDirectory) }
 
-        _ = DiskNewsCacheStore(directory: emptyDirectory)
+        _ = DiskContentCacheStore(directory: emptyDirectory)
 
         #expect(FileManager.default.fileExists(atPath: emptyDirectory.path))
     }

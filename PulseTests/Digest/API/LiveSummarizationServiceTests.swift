@@ -308,14 +308,6 @@ private final class FailingMockLLMService: LLMService {
 
     func unloadModel() async {}
 
-    func generate(
-        prompt _: String,
-        systemPrompt _: String?,
-        config _: LLMInferenceConfig,
-    ) -> AnyPublisher<String, Error> {
-        Fail(error: LoadError.alwaysFails).eraseToAnyPublisher()
-    }
-
     func generateStream(
         prompt _: String,
         systemPrompt _: String?,
@@ -348,14 +340,6 @@ private final class ErrorMockLLMService: LLMService {
     func loadModel() async throws {}
 
     func unloadModel() async {}
-
-    func generate(
-        prompt _: String,
-        systemPrompt _: String?,
-        config _: LLMInferenceConfig,
-    ) -> AnyPublisher<String, Error> {
-        Fail(error: TestError()).eraseToAnyPublisher()
-    }
 
     func generateStream(
         prompt _: String,

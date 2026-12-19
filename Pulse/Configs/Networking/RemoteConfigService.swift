@@ -1,9 +1,7 @@
 import Foundation
 
-/// Remote Config keys for API credentials.
+/// Remote Config keys for backend credentials.
 enum RemoteConfigKey: String {
-    case newsAPIKey = "news_api_key"
-    case gnewsAPIKey = "gnews_api_key"
     case supabaseURL = "supabase_url"
 }
 
@@ -14,12 +12,6 @@ protocol RemoteConfigService: Sendable {
 
     /// Gets a string value, returning nil if empty or not found.
     func getStringOrNil(forKey key: RemoteConfigKey) -> String?
-
-    /// Gets the NewsAPI key from remote config.
-    var newsAPIKey: String? { get }
-
-    /// Gets the GNews API key from remote config.
-    var gnewsAPIKey: String? { get }
 
     /// Gets the Supabase project URL from remote config.
     var supabaseURL: String? { get }

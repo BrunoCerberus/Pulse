@@ -7,13 +7,13 @@ import Testing
 
 @Suite("Disk Cache Corruption Tests")
 struct DiskCacheCorruptionTests {
-    let sut: DiskNewsCacheStore
+    let sut: DiskContentCacheStore
     let testDirectory: URL
 
     init() {
         testDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CacheCorruption_\(UUID().uuidString)", isDirectory: true)
-        sut = DiskNewsCacheStore(directory: testDirectory)
+        sut = DiskContentCacheStore(directory: testDirectory)
     }
 
     private func cleanup() {
@@ -24,7 +24,7 @@ struct DiskCacheCorruptionTests {
     func corruptedRandomBytesReturnNil() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         writeRawBytes(Data([0xDE, 0xAD, 0xBE, 0xEF, 0x00, 0xFF]), for: key)
 
         let result: CacheEntry<[Article]>? = sut.get(for: key)
@@ -35,7 +35,7 @@ struct DiskCacheCorruptionTests {
     func emptyFileReturnsNil() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let key = ContentCacheKey.breakingNews(language: "en")
         writeRawBytes(Data(), for: key)
 
         let result: CacheEntry<[Article]>? = sut.get(for: key)
@@ -46,7 +46,7 @@ struct DiskCacheCorruptionTests {
     func truncatedJSONReturnsNil() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let truncated = "{\"timestamp\":\"2026-01-01T00:00:00Z\",\"payload\":"
         writeRawBytes(Data(truncated.utf8), for: key)
 
@@ -63,7 +63,7 @@ struct DiskCacheCorruptionTests {
             "timestamp": Date().timeIntervalSinceReferenceDate,
             "payload": "bm90LXZhbGlkLWpzb24=", // base64 of "not-valid-json"
         ]
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let jsonData = try JSONSerialization.data(withJSONObject: wrapper)
         writeRawBytes(jsonData, for: key)
 
@@ -75,7 +75,7 @@ struct DiskCacheCorruptionTests {
     func overwriteReturnsLatestData() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let firstArticles = Array(Article.mockArticles.prefix(2))
         let secondArticles = Array(Article.mockArticles.prefix(4))
 
@@ -91,7 +91,7 @@ struct DiskCacheCorruptionTests {
     func wrongTypeReturnsNil() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         sut.set(CacheEntry(data: Article.mockArticles, timestamp: Date()), for: key)
 
         // Try to get single Article when [Article] was stored
@@ -101,7 +101,7 @@ struct DiskCacheCorruptionTests {
 
     // MARK: - Helpers
 
-    private func writeRawBytes(_ data: Data, for key: NewsCacheKey) {
+    private func writeRawBytes(_ data: Data, for key: ContentCacheKey) {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let sanitized = key.stringKey.unicodeScalars
             .map { allowed.contains($0) ? String($0) : "_" }
@@ -119,42 +119,42 @@ struct DiskCacheCorruptionTests {
 struct CacheTTLBoundaryTests {
     @Test("L1 entry at exactly 10 minutes is expired")
     func l1EntryAtExactTTLIsExpired() {
-        let timestamp = Date().addingTimeInterval(-NewsCacheTTL.default)
+        let timestamp = Date().addingTimeInterval(-ContentCacheTTL.default)
         let entry = CacheEntry(data: Article.mockArticles, timestamp: timestamp)
 
-        #expect(entry.isExpired(ttl: NewsCacheTTL.default))
+        #expect(entry.isExpired(ttl: ContentCacheTTL.default))
     }
 
     @Test("L1 entry at 9 minutes 59 seconds is not expired")
     func l1EntryJustBeforeTTLIsNotExpired() {
-        let timestamp = Date().addingTimeInterval(-(NewsCacheTTL.default - 1))
+        let timestamp = Date().addingTimeInterval(-(ContentCacheTTL.default - 1))
         let entry = CacheEntry(data: Article.mockArticles, timestamp: timestamp)
 
-        #expect(!entry.isExpired(ttl: NewsCacheTTL.default))
+        #expect(!entry.isExpired(ttl: ContentCacheTTL.default))
     }
 
     @Test("L2 entry at exactly 24 hours is expired")
     func l2EntryAtExactTTLIsExpired() {
-        let timestamp = Date().addingTimeInterval(-DiskNewsCacheStore.diskTTL)
+        let timestamp = Date().addingTimeInterval(-DiskContentCacheStore.diskTTL)
         let entry = CacheEntry(data: Article.mockArticles, timestamp: timestamp)
 
-        #expect(entry.isExpired(ttl: DiskNewsCacheStore.diskTTL))
+        #expect(entry.isExpired(ttl: DiskContentCacheStore.diskTTL))
     }
 
     @Test("L2 entry at 23h 59m 59s is not expired")
     func l2EntryJustBeforeTTLIsNotExpired() {
-        let timestamp = Date().addingTimeInterval(-(DiskNewsCacheStore.diskTTL - 1))
+        let timestamp = Date().addingTimeInterval(-(DiskContentCacheStore.diskTTL - 1))
         let entry = CacheEntry(data: Article.mockArticles, timestamp: timestamp)
 
-        #expect(!entry.isExpired(ttl: DiskNewsCacheStore.diskTTL))
+        #expect(!entry.isExpired(ttl: DiskContentCacheStore.diskTTL))
     }
 
     @Test("Fresh entry is never expired")
     func freshEntryIsNotExpired() {
         let entry = CacheEntry(data: Article.mockArticles, timestamp: Date())
 
-        #expect(!entry.isExpired(ttl: NewsCacheTTL.default))
-        #expect(!entry.isExpired(ttl: DiskNewsCacheStore.diskTTL))
+        #expect(!entry.isExpired(ttl: ContentCacheTTL.default))
+        #expect(!entry.isExpired(ttl: DiskContentCacheStore.diskTTL))
     }
 }
 
@@ -162,14 +162,14 @@ struct CacheTTLBoundaryTests {
 
 @Suite("Concurrent Cache Access Tests")
 struct ConcurrentCacheAccessTests {
-    @Test("Concurrent reads from DiskNewsCacheStore do not crash")
+    @Test("Concurrent reads from DiskContentCacheStore do not crash")
     func concurrentReadsDoNotCrash() async {
         let testDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CacheConcurrent_\(UUID().uuidString)", isDirectory: true)
-        let store = DiskNewsCacheStore(directory: testDirectory)
+        let store = DiskContentCacheStore(directory: testDirectory)
         defer { try? FileManager.default.removeItem(at: testDirectory) }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         store.set(CacheEntry(data: Article.mockArticles, timestamp: Date()), for: key)
 
         // Dispatch 10 concurrent reads
@@ -191,10 +191,10 @@ struct ConcurrentCacheAccessTests {
     func concurrentWriteAndReadDoesNotCrash() async {
         let testDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CacheConcurrentWR_\(UUID().uuidString)", isDirectory: true)
-        let store = DiskNewsCacheStore(directory: testDirectory)
+        let store = DiskContentCacheStore(directory: testDirectory)
         defer { try? FileManager.default.removeItem(at: testDirectory) }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
 
         let boxedStore2 = UncheckedSendableBox(value: store)
         await withTaskGroup(of: Void.self) { group in
@@ -227,10 +227,10 @@ struct MalformedNetworkResponseTests {
     func emptyArrayIsCachedAndReturned() async throws {
         let mockWrapped = MockNewsService()
         mockWrapped.topHeadlinesResult = .success([])
-        let mockL1 = MockNewsCacheStore()
+        let mockL1 = MockContentCacheStore()
         let testDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("EmptyArray_\(UUID().uuidString)", isDirectory: true)
-        let diskL2 = DiskNewsCacheStore(directory: testDirectory)
+        let diskL2 = DiskContentCacheStore(directory: testDirectory)
         let sut = CachingNewsService(
             wrapping: mockWrapped,
             cacheStore: mockL1,
@@ -241,7 +241,7 @@ struct MalformedNetworkResponseTests {
         defer { try? FileManager.default.removeItem(at: testDirectory) }
 
         let result = try await awaitPublisher(
-            sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(language: "en", page: 1),
         )
 
         #expect(result.isEmpty)
@@ -254,7 +254,7 @@ struct MalformedNetworkResponseTests {
         mockWrapped.topHeadlinesResult = .failure(URLError(.timedOut))
         let sut = CachingNewsService(
             wrapping: mockWrapped,
-            cacheStore: MockNewsCacheStore(),
+            cacheStore: MockContentCacheStore(),
             diskCacheStore: nil,
             networkMonitor: MockNetworkMonitorService(isConnected: true),
             networkResilienceEnabled: false,
@@ -262,7 +262,7 @@ struct MalformedNetworkResponseTests {
 
         do {
             _ = try await awaitPublisher(
-                sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+                sut.fetchTopHeadlines(language: "en", page: 1),
             )
             Issue.record("Expected error")
         } catch {

@@ -22,8 +22,8 @@ final class LiveFeedService: FeedService {
     private let llmService: LLMService
     private var cachedDigest: DailyDigest?
 
-    init(llmService: LLMService? = nil) {
-        self.llmService = llmService ?? LiveLLMService()
+    init(llmService: LLMService) {
+        self.llmService = llmService
     }
 
     var modelStatusPublisher: AnyPublisher<LLMModelStatus, Never> {

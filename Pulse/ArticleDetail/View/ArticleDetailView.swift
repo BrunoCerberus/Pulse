@@ -19,7 +19,7 @@ struct ArticleDetailView: View {
 
     @ScaledMetric(relativeTo: .body) private var relatedArticleCardHeight: CGFloat = 96
 
-    @State private var isPremium = false
+    @StateObject private var premiumStatusViewModel: PremiumStatusViewModel
     @State private var isPaywallPresented = false
 
     init(
@@ -34,6 +34,7 @@ struct ArticleDetailView: View {
             serviceLocator: serviceLocator,
         ))
         _paywallViewModel = StateObject(wrappedValue: PaywallViewModel(serviceLocator: serviceLocator))
+        _premiumStatusViewModel = StateObject(wrappedValue: PremiumStatusViewModel(serviceLocator: serviceLocator))
     }
 
     private var heroImageURL: URL? {
@@ -103,7 +104,7 @@ struct ArticleDetailView: View {
                     .accessibilityHint(Constants.listenHint)
 
                     Button("", systemImage: "sparkles") {
-                        if isPremium {
+                        if premiumStatusViewModel.isPremium {
                             viewModel.handle(event: .onSummarizeTapped)
                         } else {
                             HapticManager.shared.notification(.warning)
@@ -113,7 +114,7 @@ struct ArticleDetailView: View {
                     .accessibilityIdentifier("summarizeButton")
                     .accessibilityLabel(Constants.summarize)
                     .accessibilityHint(
-                        isPremium
+                        premiumStatusViewModel.isPremium
                             ? Constants.summarizeHint
                             : Constants.premiumHint,
                     )
@@ -165,21 +166,17 @@ struct ArticleDetailView: View {
         }
         .onAppear {
             viewModel.handle(event: .onAppear)
-            seedPremiumFromCache()
         }
         .task {
-            await refreshPremiumStatus()
+            await premiumStatusViewModel.refresh()
         }
         .onDisappear {
             viewModel.handle(event: .onDisappear)
         }
-        .onReceive(subscriptionStatusPublisher) { newStatus in
-            isPremium = newStatus
-        }
         .sheet(
             isPresented: $isPaywallPresented,
             onDismiss: {
-                Task { await refreshPremiumStatus() }
+                Task { await premiumStatusViewModel.refresh() }
             },
             content: { PaywallView(viewModel: paywallViewModel) },
         )
@@ -190,36 +187,6 @@ struct ArticleDetailView: View {
             AccessibilityNotification.Announcement(announcement).post()
         }
         .enableSwipeBack()
-    }
-
-    /// Seeds `isPremium` from the cached StoreKit value for an instant first
-    /// render, before `.task` re-verifies against StoreKit 2.
-    private func seedPremiumFromCache() {
-        if let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) {
-            isPremium = storeKitService.isPremium
-        }
-    }
-
-    /// Forces a re-read of StoreKit 2 entitlements instead of trusting the
-    /// in-memory cached `isPremium`. See `StoreKitService.refreshSubscriptionStatus`
-    /// for why premium gates can't rely on the cached value alone.
-    @MainActor
-    private func refreshPremiumStatus() async {
-        guard let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) else {
-            isPremium = false
-            return
-        }
-        let boxed = UncheckedSendableBox(value: storeKitService)
-        isPremium = await boxed.value.refreshSubscriptionStatus()
-    }
-
-    private var subscriptionStatusPublisher: AnyPublisher<Bool, Never> {
-        guard let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) else {
-            return Empty().eraseToAnyPublisher()
-        }
-        return storeKitService.subscriptionStatusPublisher
-            .receive(on: DispatchQueue.main)
-            .eraseToAnyPublisher()
     }
 
     /// Sizes the card to fill below the hero so `.regularMaterial` doesn't expose the gradient at the bottom.

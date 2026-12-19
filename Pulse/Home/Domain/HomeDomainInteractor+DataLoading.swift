@@ -11,11 +11,10 @@ extension HomeDomainInteractor {
     /// Fetches headlines for a specific category and updates state.
     func fetchCategoryHeadlines(
         category: NewsCategory,
-        country: String,
         page: Int,
         isRefreshing _: Bool = false,
     ) -> AnyPublisher<Void, Never> {
-        newsService.fetchTopHeadlines(category: category, language: preferredLanguage, country: country, page: page)
+        newsService.fetchTopHeadlines(category: category, language: preferredLanguage, page: page)
             .receive(on: DispatchQueue.main)
             .handleEvents(
                 receiveOutput: { [weak self] headlines in
@@ -54,10 +53,10 @@ extension HomeDomainInteractor {
     // MARK: - All Headlines (Breaking + Top)
 
     /// Fetches both breaking news and headlines for the "All" tab and updates state.
-    func fetchAllHeadlines(country: String, page: Int, isRefreshing _: Bool = false) -> AnyPublisher<Void, Never> {
+    func fetchAllHeadlines(page: Int, isRefreshing _: Bool = false) -> AnyPublisher<Void, Never> {
         Publishers.Zip(
-            newsService.fetchBreakingNews(language: preferredLanguage, country: country),
-            newsService.fetchTopHeadlines(language: preferredLanguage, country: country, page: page),
+            newsService.fetchBreakingNews(language: preferredLanguage),
+            newsService.fetchTopHeadlines(language: preferredLanguage, page: page),
         )
         .receive(on: DispatchQueue.main)
         .handleEvents(
@@ -102,8 +101,8 @@ extension HomeDomainInteractor {
 
     // MARK: - Category Selection
 
-    /// Per-user key — must be wiped in `SettingsViewModel.clearAllUserData()`.
-    static let selectedCategoryDefaultsKey = "pulse.home.selectedCategory"
+    /// Per-user key — must be wiped in `UserDataWiper.clearAllUserData()`.
+    static let selectedCategoryDefaultsKey = UserDefaultsKeys.homeSelectedCategory
 
     /// The category filter the user last selected, restored on a cold launch.
     var persistedSelectedCategory: NewsCategory? {
@@ -133,17 +132,15 @@ extension HomeDomainInteractor {
     func resetStateForRefresh() {
         // Invalidate only the keys being refreshed instead of the entire cache
         if let cachingService = newsService as? CachingNewsService {
-            let country = "us"
             let language = preferredLanguage
-            var keysToInvalidate: [NewsCacheKey] = [
-                .breakingNews(language: language, country: country),
-                .topHeadlines(language: language, country: country, page: 1),
+            var keysToInvalidate: [ContentCacheKey] = [
+                .breakingNews(language: language),
+                .topHeadlines(language: language, page: 1),
             ]
             if let category = currentState.selectedCategory {
                 keysToInvalidate.append(.categoryHeadlines(
                     language: language,
                     category: category,
-                    country: country,
                     page: 1,
                 ))
             }

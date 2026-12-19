@@ -18,9 +18,9 @@ protocol BriefingCacheService {
 
 final class LiveBriefingCacheService: BriefingCacheService {
     /// Exposed (not `private`) so sign-out/account-deletion cleanup
-    /// (`SettingsViewModel.clearAllUserData()`) can wipe this key without
+    /// (`UserDataWiper.clearAllUserData()`) can wipe this key without
     /// duplicating the literal string.
-    static let storageKey = "pulse.pregeneratedBriefing"
+    static let storageKey = UserDefaultsKeys.pregeneratedBriefing
 
     private let defaults: UserDefaults
 

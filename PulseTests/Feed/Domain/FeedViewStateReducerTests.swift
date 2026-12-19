@@ -14,7 +14,6 @@ struct FeedViewStateReducerTests {
             generationState: .idle,
             latestArticles: [],
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -33,7 +32,6 @@ struct FeedViewStateReducerTests {
             generationState: .idle,
             latestArticles: Article.mockArticles,
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -52,7 +50,6 @@ struct FeedViewStateReducerTests {
             generationState: .idle,
             latestArticles: Article.mockArticles,
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             modelAvailability: true,
             hasLoadedInitialData: true,
@@ -71,7 +68,6 @@ struct FeedViewStateReducerTests {
             generationState: .loadingArticles,
             latestArticles: [],
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             hasLoadedInitialData: false,
             selectedArticle: nil,
@@ -90,7 +86,6 @@ struct FeedViewStateReducerTests {
             generationState: .generating,
             latestArticles: Article.mockArticles,
             currentDigest: nil,
-            streamingText: "Generating text...",
             modelStatus: .ready,
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -100,7 +95,6 @@ struct FeedViewStateReducerTests {
         let viewState = sut.reduce(domainState: domainState)
 
         #expect(viewState.displayState == .processing(phase: .generating))
-        #expect(viewState.streamingText == "Generating text...")
     }
 
     @Test("Completed maps to completed display state with digest")
@@ -116,7 +110,6 @@ struct FeedViewStateReducerTests {
             generationState: .completed,
             latestArticles: Article.mockArticles,
             currentDigest: digest,
-            streamingText: "",
             modelStatus: .ready,
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -136,7 +129,6 @@ struct FeedViewStateReducerTests {
             generationState: .error("Generation failed"),
             latestArticles: Article.mockArticles,
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .error("Model failed"),
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -157,7 +149,6 @@ struct FeedViewStateReducerTests {
             generationState: .idle,
             latestArticles: articles,
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -182,7 +173,6 @@ struct FeedViewStateReducerTests {
             generationState: .idle,
             latestArticles: [],
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             hasLoadedInitialData: true,
             selectedArticle: nil,
@@ -203,7 +193,6 @@ struct FeedViewStateReducerTests {
             generationState: .idle,
             latestArticles: [],
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             hasLoadedInitialData: true,
             selectedArticle: article,

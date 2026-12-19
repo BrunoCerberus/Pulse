@@ -13,7 +13,7 @@ final class LiveNewsService: APIRequest, NewsService {
         SupabaseConfig.isConfigured
     }
 
-    func fetchTopHeadlines(language: String, country _: String, page: Int) -> AnyPublisher<[Article], Error> {
+    func fetchTopHeadlines(language: String, page: Int) -> AnyPublisher<[Article], Error> {
         guard isConfigured else { return backendNotConfigured() }
         return fetchFromSupabase(language: language, page: page)
     }
@@ -21,14 +21,13 @@ final class LiveNewsService: APIRequest, NewsService {
     func fetchTopHeadlines(
         category: NewsCategory,
         language: String,
-        country _: String,
         page: Int,
     ) -> AnyPublisher<[Article], Error> {
         guard isConfigured else { return backendNotConfigured() }
         return fetchFromSupabase(language: language, category: category, page: page)
     }
 
-    func fetchBreakingNews(language: String, country _: String) -> AnyPublisher<[Article], Error> {
+    func fetchBreakingNews(language: String) -> AnyPublisher<[Article], Error> {
         guard isConfigured else { return backendNotConfigured() }
         return fetchBreakingFromSupabase(language: language)
     }

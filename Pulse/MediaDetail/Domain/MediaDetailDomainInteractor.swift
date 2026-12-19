@@ -27,7 +27,7 @@ final class MediaDetailDomainInteractor: CombineInteractor {
     private let analyticsService: AnalyticsService?
     private let stateSubject: CurrentValueSubject<DomainState, Never>
     private var cancellables = Set<AnyCancellable>()
-    private var backgroundTasks = Set<Task<Void, Never>>()
+    private let backgroundTaskTracker = BackgroundTaskTracker()
 
     var statePublisher: AnyPublisher<DomainState, Never> {
         stateSubject.eraseToAnyPublisher()
@@ -204,22 +204,17 @@ final class MediaDetailDomainInteractor: CombineInteractor {
         updateState { $0.isBookmarked = !wasBookmarked }
 
         let service = UncheckedSendableBox(value: storageService)
-        let task = Task { [weak self] in
-            guard let self else { return }
-            do {
-                if wasBookmarked {
-                    try await service.value.deleteArticle(article)
-                } else {
-                    try await service.value.saveArticle(article)
-                }
-            } catch {
-                // Revert on error
-                await MainActor.run { [weak self] in
-                    self?.updateState { $0.isBookmarked = wasBookmarked }
-                }
-            }
+        let weakSelf = WeakRef(self)
+        let task = Task { @Sendable in
+            guard weakSelf.object != nil else { return }
+            await BookmarkToggler.toggleOptimistic(
+                article: article,
+                wasBookmarked: wasBookmarked,
+                storageService: service,
+                onRevert: { weakSelf.object?.updateState { $0.isBookmarked = wasBookmarked } },
+            )
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     private func checkBookmarkStatus() {
@@ -232,7 +227,7 @@ final class MediaDetailDomainInteractor: CombineInteractor {
                 self?.dispatch(action: .bookmarkStatusLoaded(isBookmarked))
             }
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     // MARK: - Browser
@@ -242,23 +237,6 @@ final class MediaDetailDomainInteractor: CombineInteractor {
         // video/audio sinks use). Article URLs are untrusted RSS data.
         guard let url = SafeMediaURL.validated(currentState.article.url) else { return }
         UIApplication.shared.open(url)
-    }
-
-    // MARK: - Background Task Management
-
-    private func trackBackgroundTask(_ taskToTrack: Task<Void, Never>) {
-        backgroundTasks.insert(taskToTrack)
-
-        Task { @MainActor [weak self] in
-            _ = await taskToTrack.result
-            self?.backgroundTasks.remove(taskToTrack)
-        }
-    }
-
-    deinit {
-        for task in backgroundTasks {
-            task.cancel()
-        }
     }
 
     private func updateState(_ transform: (inout DomainState) -> Void) {

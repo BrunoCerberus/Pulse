@@ -6,12 +6,12 @@ import Testing
 @Suite("CachingNewsService Breaking News Tests")
 struct CachingNewsServiceBreakingNewsTests {
     let mockNewsService: MockNewsService
-    let mockCacheStore: MockNewsCacheStore
+    let mockCacheStore: MockContentCacheStore
     let sut: CachingNewsService
 
     init() {
         mockNewsService = MockNewsService()
-        mockCacheStore = MockNewsCacheStore()
+        mockCacheStore = MockContentCacheStore()
         sut = CachingNewsService(
             wrapping: mockNewsService, cacheStore: mockCacheStore, diskCacheStore: nil, networkResilienceEnabled: false,
         )
@@ -20,7 +20,7 @@ struct CachingNewsServiceBreakingNewsTests {
     @Test("fetchBreakingNews returns cached data when available")
     func fetchBreakingNewsCacheHit() async throws {
         let cachedArticles = Array(Article.mockArticles.prefix(3))
-        let cacheKey = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let cacheKey = ContentCacheKey.breakingNews(language: "en")
         let entry = CacheEntry(data: cachedArticles, timestamp: Date())
         mockCacheStore.set(entry, for: cacheKey)
         mockCacheStore.getCallCount = 0
@@ -28,7 +28,7 @@ struct CachingNewsServiceBreakingNewsTests {
         var receivedArticles: [Article] = []
         var cancellables = Set<AnyCancellable>()
 
-        sut.fetchBreakingNews(language: "en", country: "us")
+        sut.fetchBreakingNews(language: "en")
             .sink(
                 receiveCompletion: { _ in },
                 receiveValue: { articles in
@@ -51,7 +51,7 @@ struct CachingNewsServiceBreakingNewsTests {
         var receivedArticles: [Article] = []
         var cancellables = Set<AnyCancellable>()
 
-        sut.fetchBreakingNews(language: "en", country: "us")
+        sut.fetchBreakingNews(language: "en")
             .sink(
                 receiveCompletion: { _ in },
                 receiveValue: { articles in
@@ -68,9 +68,9 @@ struct CachingNewsServiceBreakingNewsTests {
 
     @Test("fetchBreakingNews fetches from network when cache is expired")
     func fetchBreakingNewsExpiredCache() async throws {
-        let expiredTimestamp = Date().addingTimeInterval(-NewsCacheTTL.default - 1)
+        let expiredTimestamp = Date().addingTimeInterval(-ContentCacheTTL.default - 1)
         let cachedArticles = Array(Article.mockArticles.prefix(3))
-        let cacheKey = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let cacheKey = ContentCacheKey.breakingNews(language: "en")
         let entry = CacheEntry(data: cachedArticles, timestamp: expiredTimestamp)
         mockCacheStore.set(entry, for: cacheKey)
 
@@ -83,7 +83,7 @@ struct CachingNewsServiceBreakingNewsTests {
         var receivedArticles: [Article] = []
         var cancellables = Set<AnyCancellable>()
 
-        sut.fetchBreakingNews(language: "en", country: "us")
+        sut.fetchBreakingNews(language: "en")
             .sink(
                 receiveCompletion: { _ in },
                 receiveValue: { articles in

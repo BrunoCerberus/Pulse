@@ -24,13 +24,13 @@ final class ThemeManager: ObservableObject {
 
     @Published var isDarkMode: Bool {
         didSet {
-            UserDefaults.standard.set(isDarkMode, forKey: Keys.isDarkMode)
+            UserDefaults.standard.set(isDarkMode, forKey: UserDefaultsKeys.isDarkMode)
         }
     }
 
     @Published var useSystemTheme: Bool {
         didSet {
-            UserDefaults.standard.set(useSystemTheme, forKey: Keys.useSystemTheme)
+            UserDefaults.standard.set(useSystemTheme, forKey: UserDefaultsKeys.useSystemTheme)
         }
     }
 
@@ -38,18 +38,13 @@ final class ThemeManager: ObservableObject {
         useSystemTheme ? nil : (isDarkMode ? .dark : .light)
     }
 
-    private enum Keys {
-        static let isDarkMode = "pulse.isDarkMode"
-        static let useSystemTheme = "pulse.useSystemTheme"
-    }
-
     private init() {
-        useSystemTheme = UserDefaults.standard.bool(forKey: Keys.useSystemTheme)
-        isDarkMode = UserDefaults.standard.bool(forKey: Keys.isDarkMode)
+        useSystemTheme = UserDefaults.standard.bool(forKey: UserDefaultsKeys.useSystemTheme)
+        isDarkMode = UserDefaults.standard.bool(forKey: UserDefaultsKeys.isDarkMode)
 
-        if !UserDefaults.standard.bool(forKey: "pulse.hasLaunched") {
-            UserDefaults.standard.set(true, forKey: "pulse.hasLaunched")
-            UserDefaults.standard.set(true, forKey: Keys.useSystemTheme)
+        if !UserDefaults.standard.bool(forKey: UserDefaultsKeys.hasLaunched) {
+            UserDefaults.standard.set(true, forKey: UserDefaultsKeys.hasLaunched)
+            UserDefaults.standard.set(true, forKey: UserDefaultsKeys.useSystemTheme)
             useSystemTheme = true
         }
     }

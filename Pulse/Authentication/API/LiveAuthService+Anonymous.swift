@@ -10,7 +10,7 @@ extension LiveAuthService {
     /// sign-in attempt. Kept out of Keychain because the value isn't
     /// sensitive and we deliberately want it to survive sign-out so a
     /// curious user can't bypass the throttle by signing out and retrying.
-    static let anonymousSignInLastAttemptKey = "pulse.anonymousSignInLastAttempt"
+    static let anonymousSignInLastAttemptKey = UserDefaultsKeys.anonymousSignInLastAttempt
 
     /// Minimum interval between anonymous sign-in attempts. Long enough to
     /// block accidental cascades from the hidden 5-tap gesture, short enough

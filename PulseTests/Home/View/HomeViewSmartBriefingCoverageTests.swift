@@ -21,6 +21,7 @@ struct HomeViewSmartBriefingCoverageTests {
         serviceLocator.register(InterestProfileService.self, instance: MockInterestProfileService())
         serviceLocator.register(RemoteConfigService.self, instance: MockRemoteConfigService())
         serviceLocator.register(AnalyticsService.self, instance: MockAnalyticsService())
+        serviceLocator.register(SettingsService.self, instance: MockSettingsService())
         serviceLocator.register(StoreKitService.self, instance: MockStoreKitService(isPremium: true))
 
         let homeViewModel = HomeViewModel(serviceLocator: serviceLocator)

@@ -29,7 +29,7 @@ final class HomeDomainInteractor: CombineInteractor {
     let analyticsService: AnalyticsService?
     let stateSubject = CurrentValueSubject<DomainState, Never>(.initial)
     var cancellables = Set<AnyCancellable>()
-    private var backgroundTasks = Set<Task<Void, Never>>()
+    private let backgroundTaskTracker = BackgroundTaskTracker()
     /// Tracks the in-flight "current view" headlines fetch (initial load, category change,
     /// refresh, language-change reload) so a newer fetch supersedes the previous one.
     /// Pagination uses `cancellables` instead, since load-more must coexist.
@@ -50,26 +50,9 @@ final class HomeDomainInteractor: CombineInteractor {
     init(serviceLocator: ServiceLocator, defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
-        do {
-            newsService = try serviceLocator.retrieve(NewsService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve NewsService: \(error)", level: .warning)
-            newsService = LiveNewsService()
-        }
-
-        do {
-            storageService = try serviceLocator.retrieve(StorageService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve StorageService: \(error)", level: .warning)
-            storageService = LiveStorageService(enableCloudKit: false)
-        }
-
-        do {
-            settingsService = try serviceLocator.retrieve(SettingsService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve SettingsService: \(error)", level: .warning)
-            settingsService = LiveSettingsService(storageService: storageService)
-        }
+        newsService = serviceLocator.require(NewsService.self)
+        storageService = serviceLocator.require(StorageService.self)
+        settingsService = serviceLocator.require(SettingsService.self)
 
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
 
@@ -179,15 +162,6 @@ final class HomeDomainInteractor: CombineInteractor {
         currentState.breakingNews.first { $0.id == id }
             ?? currentState.headlines.first { $0.id == id }
     }
-
-    deinit {
-        // Cancel all pending tasks on deallocation
-        for task in backgroundTasks {
-            task.cancel()
-        }
-    }
-
-    // deduplicateArticles and updateState moved to HomeDomainInteractor+DataLoading.swift
 }
 
 // MARK: - Home Data Flow
@@ -248,7 +222,6 @@ private extension HomeDomainInteractor {
         }
 
         // NewsAPI free tier has best coverage for US
-        let country = "us"
         let language = preferredLanguage
         let nextPage = currentState.currentPage + 1
         let selectedCategory = currentState.selectedCategory
@@ -257,11 +230,10 @@ private extension HomeDomainInteractor {
             newsService.fetchTopHeadlines(
                 category: category,
                 language: language,
-                country: country,
                 page: nextPage,
             )
         } else {
-            newsService.fetchTopHeadlines(language: language, country: country, page: nextPage)
+            newsService.fetchTopHeadlines(language: language, page: nextPage)
         }
 
         headlinesPublisher
@@ -319,17 +291,15 @@ extension HomeDomainInteractor {
         // Supersede any in-flight "current view" fetch so a late response from the previous
         // category/language can't overwrite newer state. Pagination uses its own subscription.
         headlinesCancellable?.cancel()
-        let country = "us"
         if let category = currentState.selectedCategory {
             headlinesCancellable = fetchCategoryHeadlines(
                 category: category,
-                country: country,
                 page: page,
                 isRefreshing: isRefreshing,
             )
             .sink { _ in }
         } else {
-            headlinesCancellable = fetchAllHeadlines(country: country, page: page, isRefreshing: isRefreshing)
+            headlinesCancellable = fetchAllHeadlines(page: page, isRefreshing: isRefreshing)
                 .sink { _ in }
         }
     }
@@ -367,29 +337,14 @@ private extension HomeDomainInteractor {
 
     func toggleBookmark(_ article: Article) {
         let service = UncheckedSendableBox(value: storageService)
-        trackBackgroundTask { [weak self] in
-            guard let self else { return }
-            let isBookmarked = await service.value.isBookmarked(article.id)
-            if isBookmarked {
-                try? await service.value.deleteArticle(article)
-                await MainActor.run { self.analyticsService?.logEvent(.articleUnbookmarked) }
-            } else {
-                try? await service.value.saveArticle(article)
-                await MainActor.run { self.analyticsService?.logEvent(.articleBookmarked) }
-            }
-        }
-    }
-
-    /// Safely tracks and auto-removes background tasks with proper cleanup on deinit.
-    func trackBackgroundTask(_ operation: @escaping @Sendable () async -> Void) {
-        let task = Task {
-            await operation()
-        }
-        backgroundTasks.insert(task)
-
-        Task { [weak self] in
-            _ = await task.result
-            self?.backgroundTasks.remove(task)
+        let analytics = UncheckedSendableBox(value: analyticsService)
+        backgroundTaskTracker.track { [weak self] in
+            guard self != nil else { return }
+            await BookmarkToggler.toggle(
+                article: article,
+                storageService: service,
+                analyticsService: analytics,
+            )
         }
     }
 }
@@ -399,7 +354,7 @@ private extension HomeDomainInteractor {
 private extension HomeDomainInteractor {
     func loadReadArticleIDs() {
         let service = UncheckedSendableBox(value: storageService)
-        trackBackgroundTask { [weak self] in
+        backgroundTaskTracker.track { [weak self] in
             guard let self else { return }
             let readIDs = try? await service.value.fetchReadArticleIDs()
             await MainActor.run {
@@ -412,7 +367,7 @@ private extension HomeDomainInteractor {
 
     func loadRecentlyRead() {
         let service = UncheckedSendableBox(value: storageService)
-        trackBackgroundTask { [weak self] in
+        backgroundTaskTracker.track { [weak self] in
             guard let self else { return }
             let articles = await (try? service.value.fetchReadArticles()) ?? []
             let recent = Array(articles.filter { !$0.isMedia }.prefix(10))

@@ -39,7 +39,7 @@ struct DeeplinkRouterTests {
         sut.route(deeplink: .home)
 
         #expect(coordinator.selectedTab == .home)
-        #expect(coordinator.homePath.count == 0)
+        #expect(coordinator.path(for: .home).count == 0)
     }
 
     // MARK: - Feed Deeplink Tests
@@ -52,7 +52,7 @@ struct DeeplinkRouterTests {
         sut.route(deeplink: .feed)
 
         #expect(coordinator.selectedTab == .feed)
-        #expect(coordinator.feedPath.count == 0)
+        #expect(coordinator.path(for: .feed).count == 0)
     }
 
     // MARK: - Morning Briefing Deeplink Tests
@@ -65,7 +65,7 @@ struct DeeplinkRouterTests {
         sut.route(deeplink: .briefing)
 
         #expect(coordinator.selectedTab == .feed)
-        #expect(coordinator.feedPath.count == 0)
+        #expect(coordinator.path(for: .feed).count == 0)
     }
 
     // MARK: - Search Deeplink Tests
@@ -90,7 +90,7 @@ struct DeeplinkRouterTests {
         coordinator.selectedTab = .home
 
         // Clear any pending state before routing
-        coordinator.searchViewModel.handle(event: .onClear)
+        coordinator.viewModels.searchViewModel.handle(event: .onClear)
         try await waitForStateUpdate()
 
         sut.route(deeplink: .search(query: "technology"))
@@ -100,7 +100,7 @@ struct DeeplinkRouterTests {
 
         // Use condition-based wait for more reliable state verification
         let success = await waitForCondition { @MainActor [coordinator] in
-            coordinator.searchViewModel.viewState.query == "technology"
+            coordinator.viewModels.searchViewModel.viewState.query == "technology"
         }
         #expect(success, "Query should be 'technology' after routing")
     }
@@ -124,7 +124,7 @@ struct DeeplinkRouterTests {
         sut.route(deeplink: .bookmarks)
 
         #expect(coordinator.selectedTab == .bookmarks)
-        #expect(coordinator.bookmarksPath.count == 0)
+        #expect(coordinator.path(for: .bookmarks).count == 0)
     }
 
     // MARK: - Settings Deeplink Tests
@@ -137,7 +137,7 @@ struct DeeplinkRouterTests {
         sut.route(deeplink: .settings)
 
         #expect(coordinator.selectedTab == .home)
-        #expect(coordinator.homePath.count == 1)
+        #expect(coordinator.path(for: .home).count == 1)
     }
 
     // MARK: - Article Deeplink Tests
@@ -155,7 +155,7 @@ struct DeeplinkRouterTests {
 
         // Wait for async article fetch and navigation (3 seconds for CI reliability)
         let navigated = await waitForCondition(timeout: 3_000_000_000) { @MainActor [coordinator] in
-            coordinator.homePath.count == 1
+            coordinator.path(for: .home).count == 1
         }
 
         #expect(navigated, "Should navigate to article detail after fetch")
@@ -179,8 +179,8 @@ struct DeeplinkRouterTests {
         // depending on implementation. After the async fetch completes/fails,
         // we check the final state. If the article fetch failed, path should be empty.
         // If it pushed something, we accept that as valid behavior.
-        let pathIsEmpty = coordinator.homePath.count == 0
-        let pathHasOneItem = coordinator.homePath.count == 1
+        let pathIsEmpty = coordinator.path(for: .home).count == 0
+        let pathHasOneItem = coordinator.path(for: .home).count == 1
 
         // Accept either outcome - the important thing is no crash
         #expect(pathIsEmpty || pathHasOneItem, "Path should be 0 or 1 after invalid article deeplink")

@@ -37,7 +37,7 @@ struct SearchNavigationRouterTests {
 
         sut.route(navigationEvent: .articleDetail(article))
 
-        #expect(coordinator.searchPath.count == 1)
+        #expect(coordinator.path(for: .search).count == 1)
     }
 
     @Test("Route multiple articles stacks navigation")
@@ -49,7 +49,7 @@ struct SearchNavigationRouterTests {
         sut.route(navigationEvent: .articleDetail(article1))
         sut.route(navigationEvent: .articleDetail(article2))
 
-        #expect(coordinator.searchPath.count == 2)
+        #expect(coordinator.path(for: .search).count == 2)
     }
 
     // MARK: - Nil Coordinator Tests
