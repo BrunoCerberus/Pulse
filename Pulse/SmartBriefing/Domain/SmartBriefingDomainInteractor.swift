@@ -36,11 +36,7 @@ final class SmartBriefingDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            newsService = try serviceLocator.retrieve(NewsService.self)
-        } catch {
-            fatalError("SmartBriefingDomainInteractor requires NewsService: \(error)")
-        }
+        newsService = serviceLocator.require(NewsService.self)
 
         forYouService = try? serviceLocator.retrieve(ForYouService.self)
         storageService = try? serviceLocator.retrieve(StorageService.self)

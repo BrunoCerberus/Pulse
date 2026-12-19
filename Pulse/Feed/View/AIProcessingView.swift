@@ -8,14 +8,9 @@ struct AIProcessingView: View {
         static var statusMessage: String {
             AppLocalization.localized("feed.ai_processing.status")
         }
-
-        static var aiDigest: String {
-            AppLocalization.localized("feed.ai_digest")
-        }
     }
 
     let phase: AIProcessingPhase
-    let streamingText: String
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -29,11 +24,6 @@ struct AIProcessingView: View {
 
             // Status text
             statusSection
-
-            // Streaming text content
-            if phase.isGenerating, !streamingText.isEmpty {
-                streamingTextSection
-            }
 
             Spacer()
         }
@@ -65,23 +55,23 @@ struct AIProcessingView: View {
             ForEach(0 ..< 3, id: \.self) { index in
                 OrbitRing(
                     index: index,
-                    progress: phase.progress,
-                    isGenerating: phase.isGenerating,
+                    progress: 1.0,
+                    isGenerating: true,
                     reduceMotion: reduceMotion,
                 )
             }
 
             // Central orb
             CentralOrb(
-                progress: phase.progress,
-                isGenerating: phase.isGenerating,
+                progress: 1.0,
+                isGenerating: true,
                 reduceMotion: reduceMotion,
             )
 
             // Floating particles
             if !reduceMotion {
                 FloatingParticles(
-                    isGenerating: phase.isGenerating,
+                    isGenerating: true,
                 )
             }
         }
@@ -93,31 +83,6 @@ struct AIProcessingView: View {
         Text(Constants.statusMessage)
             .font(Typography.titleSmall)
             .foregroundStyle(.primary)
-    }
-
-    // MARK: - Streaming Text Section
-
-    private var streamingTextSection: some View {
-        GlassCard(style: .thin, shadowStyle: .medium, padding: Spacing.lg) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: IconSize.sm))
-                        .foregroundStyle(Color.Accent.gradient)
-
-                    Text(Constants.aiDigest)
-                        .font(Typography.labelMedium)
-                        .foregroundStyle(.secondary)
-                }
-
-                StreamingTextView(text: streamingText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .transition(.asymmetric(
-            insertion: .opacity.combined(with: .move(edge: .bottom)),
-            removal: .opacity,
-        ))
     }
 }
 
@@ -399,11 +364,6 @@ private struct Particle: Identifiable {
 }
 
 #Preview("Generating") {
-    AIProcessingView(phase: .generating, streamingText: "")
-        .preferredColorScheme(.dark)
-}
-
-#Preview("With Text") {
-    AIProcessingView(phase: .generating, streamingText: "AI digest content streaming...")
+    AIProcessingView(phase: .generating)
         .preferredColorScheme(.dark)
 }

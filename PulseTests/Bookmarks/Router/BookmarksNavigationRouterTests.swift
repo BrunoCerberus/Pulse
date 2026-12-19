@@ -29,7 +29,7 @@ struct BookmarksNavigationRouterTests {
 
         sut.route(navigationEvent: .articleDetail(article))
 
-        #expect(coordinator.bookmarksPath.count == 1)
+        #expect(coordinator.path(for: .bookmarks).count == 1)
     }
 
     @Test("Route article detail with different articles")
@@ -41,7 +41,7 @@ struct BookmarksNavigationRouterTests {
         sut.route(navigationEvent: .articleDetail(article1))
         sut.route(navigationEvent: .articleDetail(article2))
 
-        #expect(coordinator.bookmarksPath.count == 2)
+        #expect(coordinator.path(for: .bookmarks).count == 2)
     }
 
     // MARK: - Nil Coordinator Tests

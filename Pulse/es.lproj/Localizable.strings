@@ -368,7 +368,6 @@
 "feed.no_articles.message" = "No se pudieron obtener los últimos artículos. Verifica tu conexión e inténtalo de nuevo.";
 "feed.no_articles.retry" = "Reintentar";
 "feed.ai_processing.status" = "Creando tu resumen...";
-"feed.ai_digest" = "Resumen con IA";
 
 /* ==================== */
 /* MARK: - Digest       */

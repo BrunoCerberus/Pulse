@@ -27,14 +27,6 @@ struct LiveLLMServiceTests {
         #expect(service.isModelLoaded == false)
     }
 
-    @Test("generate returns correct publisher type")
-    func generateReturnsCorrectType() {
-        let service = LiveLLMService()
-        let publisher = service.generate(prompt: "test", systemPrompt: nil, config: .default)
-        // Type annotation verifies publisher type at compile time
-        let _: AnyPublisher<String, Error> = publisher
-    }
-
     @Test("generateStream returns correct type")
     func generateStreamReturnsCorrectType() {
         let service = LiveLLMService()

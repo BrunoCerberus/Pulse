@@ -34,7 +34,6 @@ struct FeedViewStateReducer: ViewStateReducing {
         return FeedViewState(
             displayState: displayState,
             headerDate: domainState.digestDate,
-            streamingText: domainState.streamingText,
             digest: digest,
             sourceArticles: sourceArticles,
             errorMessage: errorMessage,

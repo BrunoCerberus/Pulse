@@ -285,9 +285,9 @@ struct SettingsViewModelSignOutTests {
         // Confirm later cleanup steps still ran despite the earlier failure.
         #expect(defaults.object(forKey: "pulse.deviceToken") == nil)
         // Also confirm the persisted message is in place for SignInView to surface.
-        let persisted = defaults.string(forKey: SettingsViewModel.pendingCleanupErrorKey)
+        let persisted = defaults.string(forKey: UserDataWiper.pendingCleanupErrorKey)
         #expect(persisted != nil)
-        defaults.removeObject(forKey: SettingsViewModel.pendingCleanupErrorKey)
+        defaults.removeObject(forKey: UserDataWiper.pendingCleanupErrorKey)
     }
 
     @Test("Sign-out completes silently when every cleanup step succeeds")

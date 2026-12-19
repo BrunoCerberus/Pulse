@@ -1,6 +1,23 @@
 import EntropyCore
 import Foundation
 
+/// Protocol for supplying the Supabase project URL (dependency-injection seam).
+protocol SupabaseURLProviding: Sendable {
+    var url: String { get }
+    var isConfigured: Bool { get }
+}
+
+/// Default `SupabaseURLProviding` implementation backed by `SupabaseConfig`.
+struct SupabaseURLProvider: SupabaseURLProviding {
+    var url: String {
+        SupabaseConfig.url
+    }
+
+    var isConfigured: Bool {
+        SupabaseConfig.isConfigured
+    }
+}
+
 /**
  * Supabase configuration provider for the backend API.
  *
@@ -22,7 +39,7 @@ import Foundation
 enum SupabaseConfig {
     // MARK: - Dependencies
 
-    /// The configured remote config service (shared with APIKeysProvider)
+    /// The configured remote config service
     private nonisolated(unsafe) static var remoteConfigService: RemoteConfigService?
 
     // MARK: - Configuration

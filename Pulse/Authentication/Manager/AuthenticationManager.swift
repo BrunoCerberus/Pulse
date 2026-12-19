@@ -27,7 +27,7 @@ final class AuthenticationManager: ObservableObject {
     /// disabled or deleted on another device) that never go through the Settings
     /// sign-out/delete flow and would otherwise leave local data on the device.
     /// Wired in `PulseSceneDelegate`; single-flight is enforced downstream by
-    /// `SettingsViewModel.clearAllUserData`, so firing it alongside the Settings
+    /// `UserDataWiper.clearAllUserData`, so firing it alongside the Settings
     /// flow is safe.
     private var sessionCleanup: (@MainActor () async -> Void)?
 

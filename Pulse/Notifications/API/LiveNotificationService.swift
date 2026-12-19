@@ -17,7 +17,7 @@ final class LiveNotificationService: NotificationService {
 
     private enum Keys {
         /// Legacy UserDefaults key — kept only for the one-time migration to Keychain.
-        static let legacyDeviceTokenDefaults = "pulse.deviceToken"
+        static let legacyDeviceTokenDefaults = UserDefaultsKeys.legacyDeviceToken
         /// Keychain key for the APNs device token.
         static let deviceTokenKeychain = "device_token"
     }

@@ -26,7 +26,7 @@ struct ReadingHistoryNavigationRouterTests {
 
         sut.route(navigationEvent: .articleDetail(article))
 
-        #expect(coordinator.homePath.count == 1)
+        #expect(coordinator.path(for: .home).count == 1)
     }
 
     @Test("Route article detail with different articles")
@@ -38,7 +38,7 @@ struct ReadingHistoryNavigationRouterTests {
         sut.route(navigationEvent: .articleDetail(article1))
         sut.route(navigationEvent: .articleDetail(article2))
 
-        #expect(coordinator.homePath.count == 2)
+        #expect(coordinator.path(for: .home).count == 2)
     }
 
     // MARK: - Nil Coordinator Tests

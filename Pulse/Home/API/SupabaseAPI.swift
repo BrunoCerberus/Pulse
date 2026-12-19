@@ -13,14 +13,15 @@ enum SupabaseAPI: APIFetcher {
     case breakingNews(language: String, limit: Int)
     case article(id: String)
     case search(query: String, language: String, page: Int, pageSize: Int)
-    case categories
-    case sources
     case media(language: String, type: String?, page: Int, pageSize: Int)
     case featuredMedia(language: String, type: String?, limit: Int)
 
     private var baseURL: String {
-        SupabaseConfig.url + "/functions/v1"
+        Self.urlProvider.url + "/functions/v1"
     }
+
+    /// URL provider seam; defaults to `SupabaseConfig` and can be replaced in tests.
+    nonisolated(unsafe) static var urlProvider: SupabaseURLProviding = SupabaseURLProvider()
 
     /// Fields to select for article list views (optimized for feed display)
     /// Includes media fields for podcasts/videos support.
@@ -98,12 +99,6 @@ enum SupabaseAPI: APIFetcher {
             if offset > 0 {
                 queryItems.append(URLQueryItem(name: "offset", value: String(offset)))
             }
-
-        case .categories:
-            endpoint = "/api-categories"
-
-        case .sources:
-            endpoint = "/api-sources"
 
         case let .media(language, type, page, pageSize):
             endpoint = "/api-articles"

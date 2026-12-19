@@ -39,10 +39,6 @@ enum FeedDomainAction: Equatable {
     /// Requires the LLM model to be loaded and articles to be available.
     case generateDigest
 
-    /// A new token was received during streaming digest generation.
-    /// - Parameter token: The generated text token to append to the digest.
-    case digestTokenReceived(String)
-
     /// Digest generation completed successfully.
     /// - Parameter digest: The fully generated daily digest.
     case digestCompleted(DailyDigest)

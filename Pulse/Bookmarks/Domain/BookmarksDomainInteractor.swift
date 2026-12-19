@@ -36,12 +36,7 @@ final class BookmarksDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            bookmarksService = try serviceLocator.retrieve(BookmarksService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve BookmarksService: \(error)", level: .warning)
-            bookmarksService = LiveBookmarksService(storageService: LiveStorageService(enableCloudKit: false))
-        }
+        bookmarksService = serviceLocator.require(BookmarksService.self)
 
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
 

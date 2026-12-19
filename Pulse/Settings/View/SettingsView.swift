@@ -12,12 +12,13 @@ struct SettingsView: View {
     private let serviceLocator: ServiceLocator
 
     @State private var isPaywallPresented = false
-    @State private var isPremium = false
+    @StateObject private var premiumStatusViewModel: PremiumStatusViewModel
 
     init(serviceLocator: ServiceLocator) {
         self.serviceLocator = serviceLocator
         _viewModel = StateObject(wrappedValue: SettingsViewModel(serviceLocator: serviceLocator))
         _paywallViewModel = StateObject(wrappedValue: PaywallViewModel(serviceLocator: serviceLocator))
+        _premiumStatusViewModel = StateObject(wrappedValue: PremiumStatusViewModel(serviceLocator: serviceLocator))
     }
 
     var body: some View {
@@ -34,7 +35,7 @@ struct SettingsView: View {
                 )
 
                 SettingsPremiumSection(
-                    isPremium: isPremium,
+                    isPremium: premiumStatusViewModel.isPremium,
                     onUpgradeTapped: { isPaywallPresented = true },
                 )
 
@@ -141,53 +142,17 @@ struct SettingsView: View {
         }
         .onAppear {
             viewModel.handle(event: .onAppear)
-            // Seed from the cached value for an instant first render so
-            // SwiftUI doesn't flash a non-premium gate for paying users.
-            // The `.task` then re-verifies against StoreKit 2's source of
-            // truth and overrides if they differ.
-            seedPremiumFromCache()
         }
         .task {
-            await refreshPremiumStatus()
-        }
-        .onReceive(subscriptionStatusPublisher) { newStatus in
-            isPremium = newStatus
+            await premiumStatusViewModel.refresh()
         }
         .sheet(
             isPresented: $isPaywallPresented,
             onDismiss: {
-                Task { await refreshPremiumStatus() }
+                Task { await premiumStatusViewModel.refresh() }
             },
             content: { PaywallView(viewModel: paywallViewModel) },
         )
-    }
-
-    private func seedPremiumFromCache() {
-        if let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) {
-            isPremium = storeKitService.isPremium
-        }
-    }
-
-    /// Forces a re-read of StoreKit 2 entitlements instead of trusting the
-    /// in-memory cached `isPremium`. Premium gates rely on this — without it,
-    /// a jailbroken device can flip the cached Bool to unlock features.
-    @MainActor
-    private func refreshPremiumStatus() async {
-        guard let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) else {
-            isPremium = false
-            return
-        }
-        let boxed = UncheckedSendableBox(value: storeKitService)
-        isPremium = await boxed.value.refreshSubscriptionStatus()
-    }
-
-    private var subscriptionStatusPublisher: AnyPublisher<Bool, Never> {
-        guard let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) else {
-            return Empty().eraseToAnyPublisher()
-        }
-        return storeKitService.subscriptionStatusPublisher
-            .receive(on: DispatchQueue.main)
-            .eraseToAnyPublisher()
     }
 
     /// Personalization row routes to `Page.forYouSettings`.
@@ -231,7 +196,7 @@ struct SettingsView: View {
                 isOn: Binding(
                     get: { viewModel.viewState.morningBriefingEnabled },
                     set: { newValue in
-                        if newValue, !isPremium {
+                        if newValue, !premiumStatusViewModel.isPremium {
                             isPaywallPresented = true
                             return
                         }

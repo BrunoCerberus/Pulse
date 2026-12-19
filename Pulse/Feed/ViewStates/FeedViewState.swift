@@ -9,29 +9,16 @@ import Foundation
 enum AIProcessingPhase: Equatable {
     /// LLM is actively generating digest content token by token.
     case generating
-
-    /// Progress value for UI indicators (always 1.0 for generating phase).
-    var progress: Double {
-        1.0
-    }
-
-    /// Whether the LLM is actively generating (always true).
-    var isGenerating: Bool {
-        true
-    }
 }
 
 // MARK: - Display State
 
 /// High-level display state for the Feed view.
 ///
-/// Determines which UI variant to render (loading spinner, content, empty state, etc.).
+/// Determines which UI variant to render (processing, content, empty state, etc.).
 enum FeedDisplayState: Equatable {
     /// Initial state, no action taken yet.
     case idle
-
-    /// Loading articles from the API.
-    case loading
 
     /// AI is processing and generating the digest.
     case processing(phase: AIProcessingPhase)
@@ -59,9 +46,6 @@ struct FeedViewState: Equatable {
     /// Formatted date string for the digest header (e.g., "Monday, January 15").
     var headerDate: String
 
-    /// Accumulated text from streaming token generation.
-    var streamingText: String
-
     /// The completed digest view item, available after generation finishes.
     var digest: DigestViewItem?
 
@@ -85,7 +69,6 @@ struct FeedViewState: Equatable {
         FeedViewState(
             displayState: .processing(phase: .generating),
             headerDate: "",
-            streamingText: "",
             digest: nil,
             sourceArticles: [],
             errorMessage: nil,

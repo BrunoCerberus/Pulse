@@ -368,7 +368,6 @@
 "feed.no_articles.message" = "Unable to fetch the latest news articles. Please check your connection and try again.";
 "feed.no_articles.retry" = "Retry";
 "feed.ai_processing.status" = "Crafting your digest...";
-"feed.ai_digest" = "AI Digest";
 
 /* ==================== */
 /* MARK: - Digest       */

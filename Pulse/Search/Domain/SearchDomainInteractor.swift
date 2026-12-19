@@ -31,7 +31,7 @@ final class SearchDomainInteractor: CombineInteractor {
     private var cancellables = Set<AnyCancellable>()
     private var searchCancellable: AnyCancellable?
     private var suggestionCancellable: AnyCancellable?
-    private var backgroundTasks = Set<Task<Void, Never>>()
+    private let backgroundTaskTracker = BackgroundTaskTracker()
 
     var statePublisher: AnyPublisher<DomainState, Never> {
         stateSubject.eraseToAnyPublisher()
@@ -42,19 +42,8 @@ final class SearchDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            searchService = try serviceLocator.retrieve(SearchService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve SearchService: \(error)", level: .warning)
-            searchService = LiveSearchService()
-        }
-
-        do {
-            storageService = try serviceLocator.retrieve(StorageService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve StorageService: \(error)", level: .warning)
-            storageService = LiveStorageService(enableCloudKit: false)
-        }
+        searchService = serviceLocator.require(SearchService.self)
+        storageService = serviceLocator.require(StorageService.self)
 
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
 
@@ -332,18 +321,16 @@ final class SearchDomainInteractor: CombineInteractor {
 
     private func toggleBookmark(_ article: Article) {
         let service = UncheckedSendableBox(value: storageService)
+        let analytics = UncheckedSendableBox(value: analyticsService)
         let task = Task { [weak self] in
-            guard let self else { return }
-            let isBookmarked = await service.value.isBookmarked(article.id)
-            if isBookmarked {
-                try? await service.value.deleteArticle(article)
-                await MainActor.run { self.analyticsService?.logEvent(.articleUnbookmarked) }
-            } else {
-                try? await service.value.saveArticle(article)
-                await MainActor.run { self.analyticsService?.logEvent(.articleBookmarked) }
-            }
+            guard self != nil else { return }
+            await BookmarkToggler.toggle(
+                article: article,
+                storageService: service,
+                analyticsService: analytics,
+            )
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     // MARK: - Reading History
@@ -359,26 +346,7 @@ final class SearchDomainInteractor: CombineInteractor {
                 }
             }
         }
-        trackBackgroundTask(task)
-    }
-
-    // MARK: - Background Task Management
-
-    /// Safely tracks and auto-removes background tasks with proper cleanup on deinit.
-    /// Uses a single MainActor Task to ensure atomic insertion and removal (no race condition).
-    private func trackBackgroundTask(_ taskToTrack: Task<Void, Never>) {
-        backgroundTasks.insert(taskToTrack)
-
-        Task { @MainActor [weak self] in
-            _ = await taskToTrack.result
-            self?.backgroundTasks.remove(taskToTrack)
-        }
-    }
-
-    deinit {
-        for task in backgroundTasks {
-            task.cancel()
-        }
+        backgroundTaskTracker.track(task)
     }
 
     private func updateState(_ transform: (inout DomainState) -> Void) {

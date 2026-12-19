@@ -20,10 +20,10 @@ struct CacheEntry<T> {
 // MARK: - Cache Key
 
 /// Represents the different types of cacheable news content with their unique identifiers.
-enum NewsCacheKey: Hashable {
-    case breakingNews(language: String, country: String)
-    case topHeadlines(language: String, country: String, page: Int)
-    case categoryHeadlines(language: String, category: NewsCategory, country: String, page: Int)
+enum ContentCacheKey: Hashable {
+    case breakingNews(language: String)
+    case topHeadlines(language: String, page: Int)
+    case categoryHeadlines(language: String, category: NewsCategory, page: Int)
     case article(id: String)
     case media(language: String, type: String?, page: Int)
     case featuredMedia(language: String, type: String?)
@@ -31,12 +31,12 @@ enum NewsCacheKey: Hashable {
     /// String representation of the cache key for NSCache storage.
     var stringKey: String {
         switch self {
-        case let .breakingNews(language, country):
-            "\(language)_breaking_\(country)"
-        case let .topHeadlines(language, country, page):
-            "\(language)_headlines_\(country)_p\(page)"
-        case let .categoryHeadlines(language, category, country, page):
-            "\(language)_category_\(category.rawValue)_\(country)_p\(page)"
+        case let .breakingNews(language):
+            "\(language)_breaking"
+        case let .topHeadlines(language, page):
+            "\(language)_headlines_p\(page)"
+        case let .categoryHeadlines(language, category, page):
+            "\(language)_category_\(category.rawValue)_p\(page)"
         case let .article(id):
             "article_\(id)"
         case let .media(language, type, page):
@@ -50,7 +50,7 @@ enum NewsCacheKey: Hashable {
 // MARK: - Cache TTL Configuration
 
 /// Defines time-to-live for cached content.
-enum NewsCacheTTL {
+enum ContentCacheTTL {
     /// Default TTL for all cached content (10 minutes)
     static let `default`: TimeInterval = 10 * 60
 }
@@ -58,21 +58,25 @@ enum NewsCacheTTL {
 // MARK: - Cache Store Protocol
 
 /// Protocol defining the interface for news cache storage.
-protocol NewsCacheStore: AnyObject {
+protocol ContentCacheStore: AnyObject {
     /// Retrieves a cached entry for the given key.
+    ///
     /// - Parameter key: The cache key to look up
-    /// - Returns: The cached entry if it exists, nil otherwise
-    func get<T>(for key: NewsCacheKey) -> CacheEntry<T>?
+    /// - Returns: The cached entry only when it exists **and** the requested `T`
+    ///   matches the stored payload's type. Type-erased stores cannot distinguish
+    ///   a wrong-type lookup from a miss, so `nil` is also returned when the
+    ///   entry exists with a different `T`. Callers treat both as a miss.
+    func get<T>(for key: ContentCacheKey) -> CacheEntry<T>?
 
     /// Stores a cache entry for the given key.
     /// - Parameters:
     ///   - entry: The cache entry to store
     ///   - key: The cache key to associate with the entry
-    func set(_ entry: CacheEntry<some Any>, for key: NewsCacheKey)
+    func set(_ entry: CacheEntry<some Any>, for key: ContentCacheKey)
 
     /// Removes a specific cached entry.
     /// - Parameter key: The cache key to remove
-    func remove(for key: NewsCacheKey)
+    func remove(for key: ContentCacheKey)
 
     /// Removes all cached entries.
     func removeAll()
@@ -80,8 +84,8 @@ protocol NewsCacheStore: AnyObject {
 
 // MARK: - Live Cache Store Implementation
 
-/// NSCache-based implementation of NewsCacheStore with memory-aware limits.
-final class LiveNewsCacheStore: NewsCacheStore, @unchecked Sendable {
+/// NSCache-based implementation of ContentCacheStore with memory-aware limits.
+final class LiveContentCacheStore: ContentCacheStore, @unchecked Sendable {
     /// Internal wrapper to allow storing any type in NSCache
     private final class CacheEntryWrapper: NSObject {
         let entry: Any
@@ -118,7 +122,7 @@ final class LiveNewsCacheStore: NewsCacheStore, @unchecked Sendable {
         }
     }
 
-    func get<T>(for key: NewsCacheKey) -> CacheEntry<T>? {
+    func get<T>(for key: ContentCacheKey) -> CacheEntry<T>? {
         let nsKey = key.stringKey as NSString
         guard let wrapper = cache.object(forKey: nsKey),
               let entry = wrapper.entry as? CacheEntry<T>
@@ -128,7 +132,7 @@ final class LiveNewsCacheStore: NewsCacheStore, @unchecked Sendable {
         return entry
     }
 
-    func set(_ entry: CacheEntry<some Any>, for key: NewsCacheKey) {
+    func set(_ entry: CacheEntry<some Any>, for key: ContentCacheKey) {
         let nsKey = key.stringKey as NSString
         let wrapper = CacheEntryWrapper(entry: entry)
         // Estimate cost based on data type
@@ -136,7 +140,7 @@ final class LiveNewsCacheStore: NewsCacheStore, @unchecked Sendable {
         cache.setObject(wrapper, forKey: nsKey, cost: cost)
     }
 
-    func remove(for key: NewsCacheKey) {
+    func remove(for key: ContentCacheKey) {
         let nsKey = key.stringKey as NSString
         cache.removeObject(forKey: nsKey)
     }

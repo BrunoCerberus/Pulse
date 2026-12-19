@@ -1,7 +1,6 @@
 import Combine
 import EntropyCore
 import Foundation
-import UIKit
 
 /// ViewModel for the Sign In screen.
 ///
@@ -20,6 +19,8 @@ final class SignInViewModel: CombineViewModel, ObservableObject {
     @Published private(set) var viewState: SignInViewState = .initial
 
     private let interactor: AuthDomainInteractor
+    private let eventMap = SignInEventActionMap()
+    private let reducer = SignInViewStateReducer()
 
     init(serviceLocator: ServiceLocator) {
         interactor = AuthDomainInteractor(serviceLocator: serviceLocator)
@@ -27,46 +28,14 @@ final class SignInViewModel: CombineViewModel, ObservableObject {
     }
 
     func handle(event: SignInViewEvent) {
-        switch event {
-        case let .onGoogleSignInTapped(viewController):
-            interactor.dispatch(action: .signInWithGoogle(presenting: viewController))
-        case .onAppleSignInTapped:
-            interactor.dispatch(action: .signInWithApple)
-        case .onReviewerSignInTriggered:
-            interactor.dispatch(action: .signInAnonymously)
-        case .onDismissError:
-            interactor.dispatch(action: .clearError)
-        }
+        guard let action = eventMap.map(event: event) else { return }
+        interactor.dispatch(action: action)
     }
 
     private func setupBindings() {
         interactor.statePublisher
-            .map { state in
-                SignInViewState(
-                    isLoading: state.isLoading,
-                    errorMessage: state.error,
-                )
-            }
+            .map { [reducer] state in reducer.reduce(domainState: state) }
             .receive(on: DispatchQueue.main)
             .assign(to: &$viewState)
     }
-}
-
-struct SignInViewState: Equatable {
-    var isLoading: Bool
-    var errorMessage: String?
-
-    static var initial: SignInViewState {
-        SignInViewState(isLoading: false, errorMessage: nil)
-    }
-}
-
-enum SignInViewEvent {
-    case onGoogleSignInTapped(UIViewController)
-    case onAppleSignInTapped
-    /// Hidden reviewer entry point. Fired by the 5-tap gesture on the logo
-    /// and dispatched as an anonymous Firebase sign-in. See `SignInView` and
-    /// the App Review Information section in App Store Connect.
-    case onReviewerSignInTriggered
-    case onDismissError
 }

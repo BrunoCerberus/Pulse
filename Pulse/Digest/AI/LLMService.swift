@@ -96,13 +96,6 @@ protocol LLMService {
     /// Unload model to free memory
     func unloadModel() async
 
-    /// Generate text from prompt (returns complete result)
-    func generate(
-        prompt: String,
-        systemPrompt: String?,
-        config: LLMInferenceConfig,
-    ) -> AnyPublisher<String, Error>
-
     /// Stream generation token by token
     func generateStream(
         prompt: String,

@@ -29,7 +29,7 @@ enum FeedArticlePoolBuilder {
                         let articles = try await withCheckedThrowingContinuation { continuation in
                             var cancellable: AnyCancellable?
                             cancellable = service.value
-                                .fetchTopHeadlines(category: category, language: language, country: "us", page: 1)
+                                .fetchTopHeadlines(category: category, language: language, page: 1)
                                 .first()
                                 .sink(
                                     receiveCompletion: { completion in

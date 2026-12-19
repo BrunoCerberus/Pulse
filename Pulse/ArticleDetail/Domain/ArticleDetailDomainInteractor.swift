@@ -30,7 +30,10 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
     private let engagementEventsService: EngagementEventsService?
     private let stateSubject: CurrentValueSubject<DomainState, Never>
     private var cancellables = Set<AnyCancellable>()
-    private var backgroundTasks = Set<Task<Void, Never>>()
+    /// Cancels pending tasks when the interactor is deallocated. Playback is
+    /// deliberately NOT stopped: it belongs to the global `PlaybackQueueService`
+    /// and must survive this screen being torn down.
+    private let backgroundTaskTracker = BackgroundTaskTracker()
 
     /// Once we've scheduled the 30-second read-engagement capture for this
     /// article view, don't reschedule even if `onAppear` fires twice.
@@ -188,7 +191,7 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
             guard self != nil else { return }
             try? await service.value.markArticleAsRead(article)
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
 
         scheduleRead30sCapture()
     }
@@ -197,8 +200,9 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
 
     /// Schedules a deferred capture that records a `.read30s` engagement
     /// event after the user has had the article open for 30 seconds. The
-    /// task lives in `backgroundTasks` and is cancelled on `deinit`, so
-    /// closing the article before the threshold elapses produces no signal.
+    /// task lives in `backgroundTaskTracker` and is cancelled when the
+    /// interactor deallocates, so closing the article before the threshold
+    /// elapses produces no signal.
     private func scheduleRead30sCapture() {
         guard !hasScheduledRead30sCapture, let engagementEventsService else { return }
         hasScheduledRead30sCapture = true
@@ -214,7 +218,7 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
             guard self != nil, !Task.isCancelled else { return }
             await service.value.record(event)
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     /// Records an immediate engagement event (`.bookmarked`, `.shared`, …)
@@ -228,7 +232,7 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
             guard self != nil else { return }
             await service.value.record(event)
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     // MARK: - Bookmark
@@ -246,22 +250,17 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
         }
 
         let service = UncheckedSendableBox(value: storageService)
-        let task = Task { [weak self] in
-            guard let self else { return }
-            do {
-                if wasBookmarked {
-                    try await service.value.deleteArticle(article)
-                } else {
-                    try await service.value.saveArticle(article)
-                }
-            } catch {
-                // Revert on error
-                await MainActor.run { [weak self] in
-                    self?.updateState { $0.isBookmarked = wasBookmarked }
-                }
-            }
+        let weakSelf = WeakRef(self)
+        let task = Task { @Sendable in
+            guard weakSelf.object != nil else { return }
+            await BookmarkToggler.toggleOptimistic(
+                article: article,
+                wasBookmarked: wasBookmarked,
+                storageService: service,
+                onRevert: { weakSelf.object?.updateState { $0.isBookmarked = wasBookmarked } },
+            )
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     private func checkBookmarkStatus() {
@@ -274,7 +273,7 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
                 self?.dispatch(action: .bookmarkStatusLoaded(isBookmarked))
             }
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     // MARK: - Related Articles
@@ -287,7 +286,7 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
         let currentArticleId = currentState.article.id
         let language = AppLocalization.shared.language
 
-        newsService.fetchTopHeadlines(category: category, language: language, country: "us", page: 1)
+        newsService.fetchTopHeadlines(category: category, language: language, page: 1)
             .receive(on: DispatchQueue.main)
             .sink(
                 receiveCompletion: { [weak self] completion in
@@ -353,7 +352,7 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
             }
         }
         contentProcessingTask = task
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     private nonisolated func createProcessedContent(from content: String?) -> AttributedString? {
@@ -458,28 +457,6 @@ final class ArticleDetailDomainInteractor: CombineInteractor {
         guard !item.speechText.isEmpty else { return }
 
         playbackQueueService.play(items: [item], mode: .singleArticle)
-    }
-
-    // MARK: - Background Task Management
-
-    /// Safely tracks and auto-removes background tasks with proper cleanup on deinit.
-    /// Uses a single MainActor Task to ensure atomic insertion and removal (no race condition).
-    private func trackBackgroundTask(_ taskToTrack: Task<Void, Never>) {
-        backgroundTasks.insert(taskToTrack)
-
-        Task { @MainActor [weak self] in
-            _ = await taskToTrack.result
-            self?.backgroundTasks.remove(taskToTrack)
-        }
-    }
-
-    deinit {
-        // Cancel all pending tasks on deallocation. Playback is deliberately
-        // NOT stopped here: it belongs to the global `PlaybackQueueService`
-        // and must survive this screen being torn down.
-        for task in backgroundTasks {
-            task.cancel()
-        }
     }
 
     private func updateState(_ transform: (inout DomainState) -> Void) {

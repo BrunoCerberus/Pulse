@@ -25,6 +25,21 @@ import Foundation
 #endif
 
 final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
+    /// Transfer lifecycle phases, mutually exclusive by construction.
+    private enum TransferPhase {
+        /// Fresh: no task, a new download may start.
+        case idle
+        /// A download task is active.
+        case running
+        /// Background pause: the task's cancel handshake is in flight.
+        case waitingToPause
+        /// Background pause: the handshake finished; a foreground request
+        /// resumes the transfer, otherwise it stays paused.
+        case paused
+        /// A cancellation is in flight.
+        case canceling
+    }
+
     /// Minimum progress delta worth publishing. `didWriteData` fires per received
     /// chunk, and every call fans out to the main queue through a domain-state
     /// publish, so unthrottled reporting floods the UI for an 806 MB transfer.
@@ -53,9 +68,14 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
     /// and no delegate callback may finish the operation.
     private var isCommitting = false
     private var cancellationRequested = false
-    private var pausingForBackground = false
-    private var waitingForPauseCancellation = false
     private var foregroundRequested = false
+    /// Mutually exclusive transfer lifecycle. The pause handshake previously
+    /// lived in `pausingForBackground` + `waitingForPauseCancellation`; they
+    /// can never be true together, so a single enum states that invariant.
+    /// `didFinish`, `isCommitting`, `cancellationRequested` and
+    /// `foregroundRequested` stay orthogonal booleans: they are cross-cutting
+    /// completion/ownership/request state, not lifecycle phases.
+    private var phase: TransferPhase = .idle
     private var generation = 0
     private var startedFromResumeData = false
     private var lastReportedProgress: Double?
@@ -113,8 +133,7 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
         guard !didFinish,
               !cancellationRequested,
               !isCommitting,
-              !pausingForBackground,
-              !waitingForPauseCancellation,
+              phase == .idle,
               task == nil
         else {
             lock.unlock()
@@ -126,6 +145,7 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
         generation += 1
         startedFromResumeData = resumeData != nil
         lastReportedProgress = nil
+        phase = .running
         self.session = session
         self.task = task
         lock.unlock()
@@ -140,7 +160,7 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
             return
         }
         cancellationRequested = true
-        pausingForBackground = true
+        phase = .canceling
         let task = task
         let session = session
         self.task = nil
@@ -185,12 +205,11 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
 
         private func pauseForBackground() {
             lock.lock()
-            guard !didFinish, !cancellationRequested, !pausingForBackground, let task else {
+            guard !didFinish, !cancellationRequested, phase == .running, let task else {
                 lock.unlock()
                 return
             }
-            pausingForBackground = true
-            waitingForPauseCancellation = true
+            phase = .waitingToPause
             foregroundRequested = false
             let pauseGeneration = generation
             let session = session
@@ -229,8 +248,8 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
             if pausedTask === pausedDownloadTask {
                 pausedTask = nil
             }
-            if !isStale {
-                waitingForPauseCancellation = false
+            if !isStale, phase == .waitingToPause {
+                phase = .paused
             }
             let isFinished = didFinish
             let isCancelled = cancellationRequested
@@ -253,7 +272,7 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
                 && !isCommitting
             if shouldResume {
                 foregroundRequested = false
-                pausingForBackground = false
+                phase = .idle
             }
             lock.unlock()
 
@@ -269,10 +288,12 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
                 return
             }
             foregroundRequested = true
-            let isWaitingForPause = waitingForPauseCancellation
+            let isWaitingForPause = phase == .waitingToPause
             if !isWaitingForPause {
                 foregroundRequested = false
-                pausingForBackground = false
+                if phase == .paused {
+                    phase = .idle
+                }
             }
             let resumeGeneration = generation
             lock.unlock()
@@ -297,14 +318,13 @@ final class LLMModelDownloadOperation: NSObject, @unchecked Sendable {
             guard !didFinish,
                   !cancellationRequested,
                   !isCommitting,
-                  waitingForPauseCancellation,
+                  phase == .waitingToPause,
                   generation == pauseGeneration
             else {
                 lock.unlock()
                 return
             }
-            waitingForPauseCancellation = false
-            pausingForBackground = false
+            phase = .idle
             foregroundRequested = false
             pausedTask = nil
             lock.unlock()
@@ -419,7 +439,7 @@ extension LLMModelDownloadOperation: URLSessionDownloadDelegate {
             lock.unlock()
             return
         }
-        let isPausing = pausingForBackground
+        let isPausing = phase == .waitingToPause || phase == .paused || phase == .canceling
         // Verification of a handed-off file runs asynchronously and owns the
         // outcome; completing here would race it to a spurious failure.
         let hasDownloadedFile = isCommitting
@@ -488,7 +508,6 @@ extension LLMModelDownloadOperation: URLSessionDownloadDelegate {
         session = nil
         task = nil
         pausedTask = nil
-        waitingForPauseCancellation = false
         foregroundRequested = false
         let observersToRemove = observers
         observers.removeAll()

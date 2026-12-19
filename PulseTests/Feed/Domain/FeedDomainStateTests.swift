@@ -46,7 +46,6 @@ struct FeedDomainStateTests {
         #expect(state.generationState == .loadingArticles)
         #expect(state.latestArticles.isEmpty)
         #expect(state.currentDigest == nil)
-        #expect(state.streamingText == "")
         #expect(state.modelStatus == .notLoaded)
         #expect(state.hasLoadedInitialData == false)
         #expect(state.selectedArticle == nil)
@@ -89,14 +88,6 @@ struct FeedDomainStateTests {
 
         #expect(state.currentDigest?.id == "digest-1")
         #expect(state.currentDigest?.summary == "Test summary content")
-    }
-
-    @Test("Streaming text can be updated")
-    func streamingTextCanBeUpdated() {
-        var state = FeedDomainState.initial
-        state.streamingText = "Generated text"
-
-        #expect(state.streamingText == "Generated text")
     }
 
     @Test("Model status can be changed")
@@ -200,15 +191,6 @@ struct FeedDomainStateTests {
         let state1 = FeedDomainState.initial
         var state2 = FeedDomainState.initial
         state2.currentDigest = testDigest
-
-        #expect(state1 != state2)
-    }
-
-    @Test("States with different streamingText are not equal")
-    func statesWithDifferentStreamingText() {
-        let state1 = FeedDomainState.initial
-        var state2 = FeedDomainState.initial
-        state2.streamingText = "Some text"
 
         #expect(state1 != state2)
     }

@@ -49,7 +49,7 @@ struct CoordinatorView: View {
                     compactLayout
                 }
 
-                MiniPlayerView(viewModel: coordinator.playbackViewModel)
+                MiniPlayerView(viewModel: coordinator.viewModels.playbackViewModel)
                     .frame(maxWidth: horizontalSizeClass == .regular ? 480 : .infinity)
                     .padding(.horizontal, Spacing.sm)
                     .padding(
@@ -75,12 +75,12 @@ struct CoordinatorView: View {
     private var compactLayout: some View {
         AnimatedTabView(selection: $coordinator.selectedTab) {
             Tab(appLocalization.localized("tab.home"), systemImage: AppTab.home.symbolImage, value: .home) {
-                NavigationStack(path: $coordinator.homePath) {
+                NavigationStack(path: coordinator.pathBinding(for: .home)) {
                     HomeView(
                         router: HomeNavigationRouter(coordinator: coordinator),
-                        viewModel: coordinator.homeViewModel,
-                        forYouViewModel: coordinator.forYouViewModel,
-                        smartBriefingViewModel: coordinator.smartBriefingViewModel,
+                        viewModel: coordinator.viewModels.homeViewModel,
+                        forYouViewModel: coordinator.viewModels.forYouViewModel,
+                        smartBriefingViewModel: coordinator.viewModels.smartBriefingViewModel,
                     )
                     .navigationDestination(for: Page.self) { page in
                         coordinator.build(page: page)
@@ -89,10 +89,10 @@ struct CoordinatorView: View {
             }
 
             Tab(appLocalization.localized("tab.media"), systemImage: AppTab.media.symbolImage, value: .media) {
-                NavigationStack(path: $coordinator.mediaPath) {
+                NavigationStack(path: coordinator.pathBinding(for: .media)) {
                     MediaView(
                         router: MediaNavigationRouter(coordinator: coordinator),
-                        viewModel: coordinator.mediaViewModel,
+                        viewModel: coordinator.viewModels.mediaViewModel,
                     )
                     .navigationDestination(for: Page.self) { page in
                         coordinator.build(page: page)
@@ -101,10 +101,10 @@ struct CoordinatorView: View {
             }
 
             Tab(appLocalization.localized("tab.feed"), systemImage: AppTab.feed.symbolImage, value: .feed) {
-                NavigationStack(path: $coordinator.feedPath) {
+                NavigationStack(path: coordinator.pathBinding(for: .feed)) {
                     FeedView(
                         router: FeedNavigationRouter(coordinator: coordinator),
-                        viewModel: coordinator.feedViewModel,
+                        viewModel: coordinator.viewModels.feedViewModel,
                         serviceLocator: coordinator.serviceLocator,
                     )
                     .navigationDestination(for: Page.self) { page in
@@ -118,10 +118,10 @@ struct CoordinatorView: View {
                 systemImage: AppTab.bookmarks.symbolImage,
                 value: .bookmarks,
             ) {
-                NavigationStack(path: $coordinator.bookmarksPath) {
+                NavigationStack(path: coordinator.pathBinding(for: .bookmarks)) {
                     BookmarksView(
                         router: BookmarksNavigationRouter(coordinator: coordinator),
-                        viewModel: coordinator.bookmarksViewModel,
+                        viewModel: coordinator.viewModels.bookmarksViewModel,
                     )
                     .navigationDestination(for: Page.self) { page in
                         coordinator.build(page: page)
@@ -134,10 +134,10 @@ struct CoordinatorView: View {
                 systemImage: AppTab.search.symbolImage,
                 value: .search,
             ) {
-                NavigationStack(path: $coordinator.searchPath) {
+                NavigationStack(path: coordinator.pathBinding(for: .search)) {
                     SearchView(
                         router: SearchNavigationRouter(coordinator: coordinator),
-                        viewModel: coordinator.searchViewModel,
+                        viewModel: coordinator.viewModels.searchViewModel,
                     )
                     .navigationDestination(for: Page.self) { page in
                         coordinator.build(page: page)
