@@ -60,7 +60,8 @@ final class CachingMediaService: MediaService {
 
     func fetchFeaturedMedia(type: MediaType?, language: String) -> AnyPublisher<[Article], Error> {
         let cacheKey = ContentCacheKey.featuredMedia(language: language, type: type?.rawValue)
-        return cacheEngine.fetch(key: cacheKey, label: "featured media (lang: \(language), type: \(type?.rawValue ?? "all"))") {
+        let label = "featured media (lang: \(language), type: \(type?.rawValue ?? "all"))"
+        return cacheEngine.fetch(key: cacheKey, label: label) {
             self.wrapped.fetchFeaturedMedia(type: type, language: language)
         }
     }

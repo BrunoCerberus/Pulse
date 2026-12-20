@@ -69,61 +69,15 @@ enum UserDataWiper {
         var failures: [String] = []
 
         // 0. Stop any active playback (single-article Listen or audio
-        //    briefing) so narration doesn't keep reading the signed-out
-        //    user's queue. `stop()` also tears down Now Playing and the
-        //    Live Activity; the explicit `end()` below stays as a safety
-        //    net for an orphaned activity when the queue is already idle
-        //    (or the service isn't registered).
-        if let playbackService = try? serviceLocator.retrieve(PlaybackQueueService.self) {
-            playbackService.stop()
-        }
+        //    briefing) and any orphaned Live Activity so narration doesn't
+        //    keep reading the signed-out user's queue.
+        stopPlayback(serviceLocator: serviceLocator)
 
-        // NOTE: ActivityKit dismissal is OS-mediated and inherently
-        // asynchronous - `end()` returns once we've asked the system to
-        // dismiss, but a force-quit between that call and the system
-        // actually clearing the Live Activity could leave it visible
-        // briefly. This is the best we can do from the app side.
-        TTSLiveActivityController.shared.end()
-
-        // 1. Clear SwiftData (bookmarks, preferences, reading history). Services
-        //    aren't `Sendable`; box them across the `await` per the
-        //    CombineAsyncBridge convention used throughout the app.
-        if let storageService = try? serviceLocator.retrieve(StorageService.self) {
-            let service = UncheckedSendableBox(value: storageService)
-            do {
-                try await service.value.clearAllUserData()
-            } catch {
-                Logger.shared.service("Failed to clear user data on sign-out: \(error)", level: .error)
-                failures.append("storage")
-            }
-        }
-
-        // 1a. Clear personalization profile (CloudKit-synced) and pending
-        //     engagement events (device-local).
-        if let profileService = try? serviceLocator.retrieve(InterestProfileService.self) {
-            let service = UncheckedSendableBox(value: profileService)
-            do {
-                try await service.value.resetProfile()
-            } catch {
-                Logger.shared.service(
-                    "Failed to clear interest profile on sign-out: \(error)",
-                    level: .warning,
-                )
-                failures.append("interest_profile")
-            }
-        }
-        if let engagementService = try? serviceLocator.retrieve(EngagementEventsService.self) {
-            let service = UncheckedSendableBox(value: engagementService)
-            do {
-                try await service.value.clearAll()
-            } catch {
-                Logger.shared.service(
-                    "Failed to clear engagement queue on sign-out: \(error)",
-                    level: .warning,
-                )
-                failures.append("engagement")
-            }
-        }
+        // 1. Clear SwiftData (bookmarks, preferences, reading history), the
+        //    CloudKit-synced interest profile, and the device-local
+        //    engagement queue.
+        let persistedFailures = await clearPersistedUserData(serviceLocator: serviceLocator)
+        failures.append(contentsOf: persistedFailures)
 
         // 2. Clear news and media caches (L1 + L2)
         if let newsService = try? serviceLocator.retrieve(NewsService.self) {
@@ -162,33 +116,9 @@ enum UserDataWiper {
             notificationService.cancelMorningBriefingNotification()
         }
 
-        // 5. Clear UserDefaults preferences
-        let defaults = UserDefaults.standard
-        defaults.removeObject(forKey: UserDefaultsKeys.hasCompletedOnboarding)
-        defaults.removeObject(forKey: UserDefaultsKeys.isDarkMode)
-        defaults.removeObject(forKey: UserDefaultsKeys.useSystemTheme)
-        defaults.removeObject(forKey: UserDefaultsKeys.preferredLanguage)
-        defaults.removeObject(forKey: UserDefaultsKeys.notificationsEnabled)
-        defaults.removeObject(forKey: UserDefaultsKeys.legacyDeviceToken)
-        // Pre-generated Morning Briefing content is personalized (digest +
-        // ForYou queue) - leaving it would leak into the next signed-in
-        // account on a shared device.
-        defaults.removeObject(forKey: LiveBriefingCacheService.storageKey)
-        // Smart Briefing's "last served" record is likewise personalized
-        // and device-local, not tied to sign-in state on shared devices.
-        defaults.removeObject(forKey: LiveSmartBriefingCacheService.storageKey)
-        // The Home category filter is a per-user preference; leaving it would
-        // apply the previous account's filter on the next cold launch.
-        defaults.removeObject(forKey: HomeDomainInteractor.selectedCategoryDefaultsKey)
-
-        // 6. Reset ThemeManager to system defaults
-        themeManager.useSystemTheme = true
-        themeManager.isDarkMode = false
-
-        // 7. Clear widget shared data and any URLs queued by the Share Extension.
-        let appGroupDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroupSuiteName)
-        appGroupDefaults?.removeObject(forKey: UserDefaultsKeys.sharedArticles)
-        appGroupDefaults?.removeObject(forKey: SharedURLQueue.queueKey)
+        // 5. Clear UserDefaults preferences, reset ThemeManager, and wipe
+        //    widget/Share-Extension App Group data.
+        clearLocalStores(themeManager: themeManager)
 
         // 8. Wipe every Keychain item this app uses. `SignOutCleanup` deletes
         //    every `kSecAttrService` entry directly so we don't depend on the
@@ -213,5 +143,92 @@ enum UserDataWiper {
             )
         }
         return failures
+    }
+
+    /// Stops active playback and any orphaned Live Activity before wiping
+    /// user data. `stop()` also tears down Now Playing; the explicit `end()`
+    /// is a safety net for an orphaned activity when the queue is already
+    /// idle (or the service isn't registered). ActivityKit dismissal is
+    /// OS-mediated and asynchronous, so this is best-effort only.
+    private static func stopPlayback(serviceLocator: ServiceLocator) {
+        if let playbackService = try? serviceLocator.retrieve(PlaybackQueueService.self) {
+            playbackService.stop()
+        }
+        TTSLiveActivityController.shared.end()
+    }
+
+    /// Clears SwiftData-backed user data, the CloudKit-synced interest
+    /// profile, and the device-local engagement queue. Returns the
+    /// identifiers of the steps that failed.
+    private static func clearPersistedUserData(serviceLocator: ServiceLocator) async -> [String] {
+        var failures: [String] = []
+
+        // Services aren't `Sendable`; box them across the `await` per the
+        // CombineAsyncBridge convention used throughout the app.
+        if let storageService = try? serviceLocator.retrieve(StorageService.self) {
+            let service = UncheckedSendableBox(value: storageService)
+            do {
+                try await service.value.clearAllUserData()
+            } catch {
+                Logger.shared.service("Failed to clear user data on sign-out: \(error)", level: .error)
+                failures.append("storage")
+            }
+        }
+
+        if let profileService = try? serviceLocator.retrieve(InterestProfileService.self) {
+            let service = UncheckedSendableBox(value: profileService)
+            do {
+                try await service.value.resetProfile()
+            } catch {
+                Logger.shared.service(
+                    "Failed to clear interest profile on sign-out: \(error)",
+                    level: .warning,
+                )
+                failures.append("interest_profile")
+            }
+        }
+        if let engagementService = try? serviceLocator.retrieve(EngagementEventsService.self) {
+            let service = UncheckedSendableBox(value: engagementService)
+            do {
+                try await service.value.clearAll()
+            } catch {
+                Logger.shared.service(
+                    "Failed to clear engagement queue on sign-out: \(error)",
+                    level: .warning,
+                )
+                failures.append("engagement")
+            }
+        }
+
+        return failures
+    }
+
+    /// Clears per-user UserDefaults keys, resets ThemeManager, and wipes
+    /// widget/Share-Extension App Group data.
+    private static func clearLocalStores(themeManager: ThemeManager) {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: UserDefaultsKeys.hasCompletedOnboarding)
+        defaults.removeObject(forKey: UserDefaultsKeys.isDarkMode)
+        defaults.removeObject(forKey: UserDefaultsKeys.useSystemTheme)
+        defaults.removeObject(forKey: UserDefaultsKeys.preferredLanguage)
+        defaults.removeObject(forKey: UserDefaultsKeys.notificationsEnabled)
+        defaults.removeObject(forKey: UserDefaultsKeys.legacyDeviceToken)
+        // Pre-generated Morning Briefing content is personalized (digest +
+        // ForYou queue) - leaving it would leak into the next signed-in
+        // account on a shared device.
+        defaults.removeObject(forKey: LiveBriefingCacheService.storageKey)
+        // Smart Briefing's "last served" record is likewise personalized
+        // and device-local, not tied to sign-in state on shared devices.
+        defaults.removeObject(forKey: LiveSmartBriefingCacheService.storageKey)
+        // The Home category filter is a per-user preference; leaving it would
+        // apply the previous account's filter on the next cold launch.
+        defaults.removeObject(forKey: HomeDomainInteractor.selectedCategoryDefaultsKey)
+
+        themeManager.useSystemTheme = true
+        themeManager.isDarkMode = false
+
+        let appGroupDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroupSuiteName)
+        appGroupDefaults?.removeObject(forKey: UserDefaultsKeys.sharedArticles)
+        appGroupDefaults?.removeObject(forKey: SharedURLQueue.queueKey)
     }
 }

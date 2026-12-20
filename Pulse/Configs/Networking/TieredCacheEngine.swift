@@ -83,7 +83,8 @@ final class TieredCacheEngine {
                 self?.diskCacheStore?.set(entry, for: key)
             })
             .catch { [weak self] error -> AnyPublisher<T, Error> in
-                self?.serveBoundedStale(key: key, label: label, error: error) ?? Fail(error: error).eraseToAnyPublisher()
+                self?.serveBoundedStale(key: key, label: label, error: error)
+                    ?? Fail(error: error).eraseToAnyPublisher()
             }
             .eraseToAnyPublisher()
     }

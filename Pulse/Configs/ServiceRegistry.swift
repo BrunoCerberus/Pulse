@@ -84,26 +84,9 @@ struct ServiceRegistry {
 
         // All Live services use Supabase backend
         // Supabase backend provides RSS-aggregated articles with high-res images and full content
-        // Single shared L2 disk store: both caching services point at the same cache directory,
-        // so they MUST share one instance to serialize filesystem access (see DiskContentCacheStore.ioQueue).
-        let diskCacheStore = DiskContentCacheStore()
-        serviceLocator.register(
-            NewsService.self,
-            instance: CachingNewsService(
-                wrapping: LiveNewsService(),
-                diskCacheStore: diskCacheStore,
-                networkMonitor: networkMonitor,
-            ),
-        )
+        registerCachingServices(networkMonitor: networkMonitor)
+
         serviceLocator.register(SearchService.self, instance: LiveSearchService())
-        serviceLocator.register(
-            MediaService.self,
-            instance: CachingMediaService(
-                wrapping: LiveMediaService(),
-                diskCacheStore: diskCacheStore,
-                networkMonitor: networkMonitor,
-            ),
-        )
         serviceLocator.register(StoreKitService.self, instance: LiveStoreKitService())
         let llmService = LiveLLMService()
         serviceLocator.register(LLMService.self, instance: llmService)
@@ -131,6 +114,14 @@ struct ServiceRegistry {
         )
         serviceLocator.register(NotificationService.self, instance: LiveNotificationService.shared)
         serviceLocator.register(SharedURLImportService.self, instance: LiveSharedURLImportService())
+        registerPersonalizationServices(storageService: storageService)
+        serviceLocator.register(BriefingCacheService.self, instance: LiveBriefingCacheService())
+        serviceLocator.register(SmartBriefingCacheService.self, instance: LiveSmartBriefingCacheService())
+    }
+
+    /// Registers the personalization services: the CloudKit-synced interest
+    /// profile, the on-device topic extractor, and the For You scorer.
+    private func registerPersonalizationServices(storageService: LiveStorageService) {
         serviceLocator.register(
             InterestProfileService.self,
             instance: LiveInterestProfileService(modelContainer: storageService.modelContainer),
@@ -146,8 +137,30 @@ struct ServiceRegistry {
                 storageService: storageService,
             ),
         )
-        serviceLocator.register(BriefingCacheService.self, instance: LiveBriefingCacheService())
-        serviceLocator.register(SmartBriefingCacheService.self, instance: LiveSmartBriefingCacheService())
+    }
+
+    /// Registers the two Supabase-backed caching services. They share a single
+    /// L2 disk store: both point at the same cache directory, so they MUST
+    /// share one instance to serialize filesystem access (see
+    /// `DiskContentCacheStore.ioQueue`).
+    private func registerCachingServices(networkMonitor: NetworkMonitorService) {
+        let diskCacheStore = DiskContentCacheStore()
+        serviceLocator.register(
+            NewsService.self,
+            instance: CachingNewsService(
+                wrapping: LiveNewsService(),
+                diskCacheStore: diskCacheStore,
+                networkMonitor: networkMonitor,
+            ),
+        )
+        serviceLocator.register(
+            MediaService.self,
+            instance: CachingMediaService(
+                wrapping: LiveMediaService(),
+                diskCacheStore: diskCacheStore,
+                networkMonitor: networkMonitor,
+            ),
+        )
     }
 
     private func fetchRemoteConfig(_ service: RemoteConfigService) {
