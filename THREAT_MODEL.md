@@ -34,7 +34,7 @@ architecture: `View → ViewModel → DomainInteractor → Service (Live/Mock) �
 | Component | Identifier / note |
 |---|---|
 | Supabase backend | HTTPS only — no plaintext `http://` permitted in `Pulse/Configs/Networking/` (enforced by conformance jobs) |
-| Firebase Remote Config | Primary source of `SUPABASE_URL` (non-empty + https-scheme backstop in `SupabaseConfig`, so an operator misconfig / account compromise serving `http://` fails `isConfigured` instead of reaching the request builders) + NewsAPI / GNews keys (min 10 chars). No Supabase anon key exists — the Edge Functions API is public/unauthenticated. |
+| Firebase Remote Config | Primary source of `SUPABASE_URL` (non-empty + https-scheme backstop in `SupabaseConfig`, so an operator misconfig / account compromise serving `http://` fails `isConfigured` instead of reaching the request builders). No Supabase anon key exists — the Edge Functions API is public/unauthenticated. |
 | Keychain | `com.bruno.Pulse.APIKeys` (user-provided keys), `com.pulse.applock`, APNs token — device-only accessibility |
 | CloudKit | `iCloud.com.bruno.Pulse-News` — **`.private`** database (per-user) |
 | App Lock | Biometric / passcode gate in front of sensitive flows |

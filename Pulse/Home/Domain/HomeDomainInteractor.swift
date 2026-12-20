@@ -221,7 +221,6 @@ private extension HomeDomainInteractor {
             state.isLoadingMore = true
         }
 
-        // NewsAPI free tier has best coverage for US
         let language = preferredLanguage
         let nextPage = currentState.currentPage + 1
         let selectedCategory = currentState.selectedCategory

@@ -92,7 +92,7 @@ Both are enforced in CI and will fail a PR: the sink rule by `scripts/check-main
 | **Auth** | `LiveAuthService.swift`, `LiveAuthService+Anonymous.swift`, `AuthenticationManager.swift`, `RootView.swift`, `SignInView.swift` | Google/Apple sign-in, `deleteAccount(presenting:)` reauth; `+Anonymous` = reviewer-only path; auth-gated root |
 | **Nav** | `Coordinator.swift`, `CoordinatorView.swift`, `SidebarContentView.swift`, `AdaptiveDetailStack.swift`, `Page.swift`, `DeeplinkRouter.swift` | Size-class adaptive root + tab paths |
 | **Backend** | `SupabaseAPI.swift`, `SupabaseConfig.swift`, `SupabaseModels.swift` | REST endpoints, `?language=eq.<lang>` |
-| **Cache/Offline** | `CachingNewsService.swift`, `CachingMediaService.swift`, `NewsCacheStore.swift`, `DiskNewsCacheStore.swift`, `NetworkResilience.swift`, `NetworkMonitorService.swift`, `PulseError.swift`, `OfflineBannerView.swift` | L1+L2 + resilience + offline banner |
+| **Cache/Offline** | `CachingNewsService.swift`, `CachingMediaService.swift`, `ContentCacheStore.swift`, `DiskContentCacheStore.swift`, `TieredCacheEngine.swift`, `NetworkResilience.swift`, `NetworkMonitorService.swift`, `PulseError.swift`, `OfflineBannerView.swift` | L1+L2 + resilience + offline banner |
 | **Concurrency** | `CombineAsyncBridge.swift` | `UncheckedSendableBox`, `WeakRef` |
 | **Localization** | `AppLocalization.swift`, `ContentLanguage.swift`, `{en,pt,es}.lproj/Localizable.strings` | `@MainActor` singleton, `nonisolated localized()` |
 | **Storage** | `StorageService.swift`, `LiveStorageService.swift`, `ReadArticle.swift` | SwiftData + CloudKit private DB |
@@ -132,10 +132,8 @@ Slash commands: `/test*`, `/coverage`, `/build*`, `/run`, `/setup`, `/clean`, `/
 
 ## API Keys
 
-Two independent providers:
-
-- **NewsAPI / GNews keys** (`APIKeysProvider.swift`) — **Remote Config** (primary, min 10 chars) → **env vars** (`NEWS_API_KEY` / `GNEWS_API_KEY`, `#if DEBUG` only) → **Keychain** (user-provided). Release builds use Remote Config + Keychain only.
 - **Supabase** (`SupabaseConfig.swift`) — only `SUPABASE_URL`, resolved **Remote Config** (non-empty check) → `SUPABASE_URL` **env var** (`#if DEBUG` only). No Keychain fallback and **no anon key** — the Edge Functions API is public/unauthenticated, so Release builds use Remote Config only.
+- **Legacy API-key keychain identifier** (`APIKeysProvider.swift`) — the NewsAPI/GNews resolution chain was removed with the NewsAPI transport. Only `APIKeysProvider.keychainService` remains, used by `UserDataWiper.clearAllUserData()` to wipe stale keychain entries left by older builds.
 
 ## Deeplinks
 

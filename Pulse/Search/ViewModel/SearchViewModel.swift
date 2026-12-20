@@ -52,6 +52,13 @@ final class SearchViewModel: CombineViewModel, ObservableObject {
         case let .onSuggestionTapped(suggestion):
             interactor.dispatch(action: .updateQuery(suggestion))
             dispatchSearch(for: suggestion)
+        case .onClear:
+            // Clearing wipes results, so a repeat of the same query must search
+            // again rather than be collapsed as a duplicate.
+            lastSearchedQuery = nil
+            if let action = eventMap.map(event: event) {
+                interactor.dispatch(action: action)
+            }
         default:
             if let action = eventMap.map(event: event) {
                 interactor.dispatch(action: action)
