@@ -12,7 +12,6 @@ struct FeedViewStateTests {
 
         #expect(state.displayState == .processing(phase: .generating))
         #expect(state.headerDate == "")
-        #expect(state.streamingText == "")
         #expect(state.digest == nil)
         #expect(state.sourceArticles.isEmpty)
         #expect(state.errorMessage == nil)
@@ -32,18 +31,6 @@ struct FeedViewStateTests {
 
 @Suite("AIProcessingPhase Tests")
 struct AIProcessingPhaseTests {
-    @Test("Generating phase progress is 1.0")
-    func generatingProgress() {
-        let phase = AIProcessingPhase.generating
-        #expect(phase.progress == 1.0)
-    }
-
-    @Test("Generating phase isGenerating is true")
-    func generatingIsGenerating() {
-        let phase = AIProcessingPhase.generating
-        #expect(phase.isGenerating)
-    }
-
     @Test("AIProcessingPhase is Equatable")
     func equatable() {
         #expect(AIProcessingPhase.generating == AIProcessingPhase.generating)
@@ -58,7 +45,6 @@ struct FeedDisplayStateTests {
     func allStatesDistinct() {
         let states: [FeedDisplayState] = [
             .idle,
-            .loading,
             .processing(phase: .generating),
             .completed,
             .empty,
@@ -75,7 +61,6 @@ struct FeedDisplayStateTests {
     @Test("FeedDisplayState is Equatable")
     func equatable() {
         #expect(FeedDisplayState.idle == FeedDisplayState.idle)
-        #expect(FeedDisplayState.loading == FeedDisplayState.loading)
         #expect(FeedDisplayState.completed == FeedDisplayState.completed)
         #expect(FeedDisplayState.empty == FeedDisplayState.empty)
         #expect(FeedDisplayState.error == FeedDisplayState.error)

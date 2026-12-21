@@ -100,6 +100,7 @@ final class MediaViewSnapshotTests: XCTestCase {
         mockMediaService.simulatedDelay = 0
         serviceLocator.register(MediaService.self, instance: mockMediaService)
         serviceLocator.register(StorageService.self, instance: MockStorageService())
+        serviceLocator.register(SettingsService.self, instance: MockSettingsService())
     }
 
     // MARK: - iPad Regular Width (Adaptive Grid)

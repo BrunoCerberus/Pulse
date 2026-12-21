@@ -8,6 +8,32 @@ import SwiftLlama
 
 // MARK: - LLM Model Manager
 
+/// The subset of `LLMModelManager` that `LiveLLMService` drives.
+///
+/// Extracted so tests can exercise manager state transitions (e.g. a
+/// memory-pressure unload) without a real GGUF model, and so the service's
+/// `isModelLoaded` reads the manager as the single source of truth instead of
+/// a cached status that can go stale when the manager unloads behind the
+/// service's back.
+protocol LLMModelManaging: AnyObject, Sendable {
+    var modelIsLoaded: Bool { get }
+    var modelIsAvailable: Bool { get }
+    func loadModel(progressHandler: @escaping @Sendable (Double) -> Void) async throws
+    func unloadModel() async
+    func cancelGeneration()
+    // swiftlint:disable:next function_parameter_count
+    func generate(
+        prompt: String,
+        systemPrompt: String,
+        maxTokens: Int,
+        stopSequences: [String],
+        temperature: Float,
+        topP: Float,
+    ) -> AsyncThrowingStream<String, Error>
+}
+
+extension LLMModelManager: LLMModelManaging {}
+
 /// Manages the lifecycle of the LLM model (loading, inference, unloading)
 ///
 /// Uses SwiftLlama (llama.cpp) for on-device inference with GGUF models.
@@ -437,18 +463,9 @@ private extension LLMModelManager {
                 samplingConfig: samplingConfig,
             )
 
-            // L10: stop-sequence detection across chunk boundaries. Markers can
-            // split across streamed chunks (e.g. "</summ" + "ary>"), so we keep
-            // a rolling `pending` buffer and only emit text we're sure isn't the
-            // start of a stop marker. We retain at most `maxStopLen - 1`
-            // trailing chars (the longest a partial marker can be) — memory is
-            // bounded by the longest stop sequence plus the current chunk.
-            let maxStopLen = stopSequences.map(\.count).max() ?? 0
-            let retainCount = max(maxStopLen - 1, 0)
-
+            // L10: stop-sequence detection across chunk boundaries.
+            var filter = StopSequenceStreamFilter(stopSequences: stopSequences)
             var emittedCharacters = 0
-            var pending = ""
-            var stopDetected = false
 
             for try await text in responseStream {
                 if Task.isCancelled {
@@ -457,33 +474,14 @@ private extension LLMModelManager {
                     return
                 }
 
-                pending += text
-
-                // Stop-marker check on the rolling boundary: if any marker now
-                // appears in `pending`, emit only the prefix before the
-                // earliest marker and stop.
-                if let stopRange = earliestStopRange(in: pending, stopSequences: stopSequences) {
-                    let prefix = String(pending[..<stopRange.lowerBound])
-                    if !prefix.isEmpty {
-                        continuation.yield(prefix)
-                        emittedCharacters += prefix.count
-                    }
-                    stopDetected = true
+                let emittable = filter.append(text)
+                if !emittable.isEmpty {
+                    continuation.yield(emittable)
+                    emittedCharacters += emittable.count
+                }
+                if filter.didStop {
                     break
                 }
-
-                // No complete marker: safe to emit everything except the tail
-                // that might begin a marker completing in a later chunk.
-                if pending.count > retainCount {
-                    let splitIndex = pending.index(pending.endIndex, offsetBy: -retainCount)
-                    let emittable = String(pending[..<splitIndex])
-                    pending = String(pending[splitIndex...])
-                    if !emittable.isEmpty {
-                        continuation.yield(emittable)
-                        emittedCharacters += emittable.count
-                    }
-                }
-
                 if emittedCharacters > maxTokens * 4 {
                     break
                 }
@@ -491,9 +489,12 @@ private extension LLMModelManager {
 
             // Flush any retained tail when generation ended naturally without a
             // stop marker (the tail was held back only against a possible split).
-            if !stopDetected, !pending.isEmpty {
-                continuation.yield(pending)
-                emittedCharacters += pending.count
+            if !filter.didStop {
+                let tail = filter.flushTail()
+                if !tail.isEmpty {
+                    continuation.yield(tail)
+                    emittedCharacters += tail.count
+                }
             }
 
             if !Task.isCancelled {
@@ -526,20 +527,5 @@ private extension LLMModelManager {
             logger.info("Generation cancelled", category: logCategory)
             continuation.finish(throwing: LLMError.generationCancelled)
         }
-    }
-
-    /// Returns the range of the earliest-starting stop sequence found in `text`,
-    /// or `nil` if none is present. Ties broken by earliest start index so we
-    /// always truncate at the first marker boundary.
-    func earliestStopRange(in text: String, stopSequences: [String]) -> Range<String.Index>? {
-        var earliest: Range<String.Index>?
-        for stop in stopSequences where !stop.isEmpty {
-            if let range = text.range(of: stop) {
-                if earliest == nil || range.lowerBound < earliest!.lowerBound {
-                    earliest = range
-                }
-            }
-        }
-        return earliest
     }
 }

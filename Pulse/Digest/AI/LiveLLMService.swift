@@ -15,20 +15,15 @@ import os
 /// All operations are designed to be called from the main actor context.
 /// Background inference is handled internally with proper continuation management.
 final class LiveLLMService: LLMService, @unchecked Sendable {
-    private let modelManager: LLMModelManager
+    private let modelManager: any LLMModelManaging
     private let modelStatusSubject = CurrentValueSubject<LLMModelStatus, Never>(.notLoaded)
 
-    /// Streaming generation task (`generateStream`). Guarded by `lock` (H4) —
+    /// Streaming generation task (`generateStream`). Guarded by `lock` (H4) -
     /// it's written from the stream-build closure (arbitrary executor) and read
     /// from `cancelGeneration()` (any thread).
     private var generationTask: Task<Void, Never>?
 
-    /// Non-streaming generation task (`generate` / `Future`). Stored so a
-    /// torn-down subscription can cancel the in-flight inference on the shared
-    /// model instead of leaking it (H5). Guarded by `lock`.
-    private var futureGenerationTask: Task<Void, Never>?
-
-    /// Async-safe lock protecting `generationTask` and `futureGenerationTask`.
+    /// Async-safe lock protecting `generationTask`.
     private let lock = OSAllocatedUnfairLock()
 
     var modelStatusPublisher: AnyPublisher<LLMModelStatus, Never> {
@@ -36,17 +31,18 @@ final class LiveLLMService: LLMService, @unchecked Sendable {
     }
 
     var isModelLoaded: Bool {
-        if case .ready = modelStatusSubject.value {
-            return true
-        }
-        return false
+        // Read the manager as the source of truth. A memory-warning unload can
+        // release the model without going through this service, which would
+        // otherwise leave a stale `.ready` status and make `loadModelIfNeeded`
+        // skip the reload.
+        modelManager.modelIsLoaded
     }
 
     var isModelAvailable: Bool {
         modelManager.modelIsAvailable
     }
 
-    init(modelManager: LLMModelManager = .shared) {
+    init(modelManager: any LLMModelManaging = LLMModelManager.shared) {
         self.modelManager = modelManager
     }
 
@@ -79,54 +75,8 @@ final class LiveLLMService: LLMService, @unchecked Sendable {
         }
     }
 
-    // NOTE: This `AnyPublisher` (buffered) form currently has no in-app callers
-    // (every consumer uses `generateStream`); it's kept because removing it
-    // would touch the `LLMService` protocol. It's still made cancellation-safe
-    // (H5): the inference `Task` is stored under the lock and cancelled both by
-    // `cancelGeneration()` and by the publisher's own teardown.
-    func generate(
-        prompt: String,
-        systemPrompt: String?,
-        config: LLMInferenceConfig,
-    ) -> AnyPublisher<String, Error> {
-        Future { [weak self] promise in
-            guard let self else {
-                promise(.failure(LLMError.serviceUnavailable))
-                return
-            }
-
-            let stream = UncheckedSendableBox(value: generateStream(
-                prompt: prompt,
-                systemPrompt: systemPrompt,
-                config: config,
-            ))
-            let promise = UncheckedSendableBox(value: promise)
-
-            // H4/H5: store the task under the lock so teardown can cancel it.
-            lock.withLock {
-                self.futureGenerationTask = Task {
-                    do {
-                        var result = ""
-                        for try await token in stream.value {
-                            if Task.isCancelled {
-                                break
-                            }
-                            result += token
-                        }
-                        promise.value(.success(result))
-                    } catch {
-                        promise.value(.failure(error))
-                    }
-                }
-            }
-        }
-        // H5: a cancelled/torn-down subscription must stop the inference running
-        // on the shared model — not just abandon the publisher.
-        .handleEvents(receiveCancel: { [weak self] in
-            self?.cancelFutureGeneration()
-        })
-        .eraseToAnyPublisher()
-    }
+    // NOTE: The buffered `AnyPublisher` form of generation was removed - every
+    // in-app consumer streams via `generateStream`.
 
     func generateStream(
         prompt: String,
@@ -177,34 +127,11 @@ final class LiveLLMService: LLMService, @unchecked Sendable {
     }
 
     func cancelGeneration() {
-        // H4/H5: read-and-clear both task handles under the lock, then cancel
+        // H4: read-and-clear the task handle under the lock, then cancel
         // outside it.
-        let (streamTask, futureTask) = lock.withLock { () -> (Task<Void, Never>?, Task<Void, Never>?) in
-            let streamTask = generationTask
-            let futureTask = futureGenerationTask
-            generationTask = nil
-            futureGenerationTask = nil
-            return (streamTask, futureTask)
-        }
-        streamTask?.cancel()
-        futureTask?.cancel()
-        modelManager.cancelGeneration()
-    }
-
-    /// Cancels only the non-streaming (`Future`) generation task — invoked from
-    /// the publisher's `receiveCancel` so a torn-down subscription stops the
-    /// inference on the shared model (H5).
-    ///
-    /// `modelManager.cancelGeneration()` cancels whatever generation currently
-    /// owns the shared LLM. The H3 fail-fast gate makes concurrent generations
-    /// rare, so in practice that's this same `Future` inference; in a tight race
-    /// where this `Future` already finished, it could cancel a just-started
-    /// generation. That's acceptable fire-and-forget cleanup — a cancelled
-    /// generation surfaces as a retryable error, never corrupted state.
-    private func cancelFutureGeneration() {
         let task = lock.withLock { () -> Task<Void, Never>? in
-            let task = futureGenerationTask
-            futureGenerationTask = nil
+            let task = generationTask
+            generationTask = nil
             return task
         }
         task?.cancel()

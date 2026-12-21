@@ -20,10 +20,10 @@ struct CoordinatorTests {
     @Test("Initial state has home tab selected and all paths empty")
     func initialStateIsCorrect() {
         #expect(sut.selectedTab == .home)
-        #expect(sut.homePath.isEmpty)
-        #expect(sut.feedPath.isEmpty)
-        #expect(sut.bookmarksPath.isEmpty)
-        #expect(sut.searchPath.isEmpty)
+        #expect(sut.path(for: .home).isEmpty)
+        #expect(sut.path(for: .feed).isEmpty)
+        #expect(sut.path(for: .bookmarks).isEmpty)
+        #expect(sut.path(for: .search).isEmpty)
     }
 
     // MARK: - Push Tests
@@ -35,7 +35,7 @@ struct CoordinatorTests {
 
         sut.push(page: .articleDetail(article))
 
-        #expect(sut.homePath.count == 1)
+        #expect(sut.path(for: .home).count == 1)
     }
 
     @Test("Push to specific tab adds page to that tab")
@@ -45,8 +45,8 @@ struct CoordinatorTests {
 
         sut.push(page: .articleDetail(article), in: .feed)
 
-        #expect(sut.feedPath.count == 1)
-        #expect(sut.homePath.isEmpty)
+        #expect(sut.path(for: .feed).count == 1)
+        #expect(sut.path(for: .home).isEmpty)
     }
 
     @Test("Push settings to home tab")
@@ -55,7 +55,7 @@ struct CoordinatorTests {
 
         sut.push(page: .settings)
 
-        #expect(sut.homePath.count == 1)
+        #expect(sut.path(for: .home).count == 1)
     }
 
     @Test("Multiple pushes stack pages")
@@ -67,7 +67,7 @@ struct CoordinatorTests {
         sut.push(page: .articleDetail(article1))
         sut.push(page: .articleDetail(article2))
 
-        #expect(sut.homePath.count == 2)
+        #expect(sut.path(for: .home).count == 2)
     }
 
     // MARK: - Pop Tests
@@ -77,21 +77,21 @@ struct CoordinatorTests {
         sut.selectedTab = .home
         let article = Article.mockArticles[0]
         sut.push(page: .articleDetail(article))
-        #expect(sut.homePath.count == 1)
+        #expect(sut.path(for: .home).count == 1)
 
         sut.pop()
 
-        #expect(sut.homePath.isEmpty)
+        #expect(sut.path(for: .home).isEmpty)
     }
 
     @Test("Pop on empty path does nothing")
     func popOnEmptyPathDoesNothing() {
         sut.selectedTab = .home
-        #expect(sut.homePath.isEmpty)
+        #expect(sut.path(for: .home).isEmpty)
 
         sut.pop()
 
-        #expect(sut.homePath.isEmpty)
+        #expect(sut.path(for: .home).isEmpty)
     }
 
     @Test("Pop removes only last page")
@@ -101,11 +101,11 @@ struct CoordinatorTests {
         let article2 = Article.mockArticles[1]
         sut.push(page: .articleDetail(article1))
         sut.push(page: .articleDetail(article2))
-        #expect(sut.homePath.count == 2)
+        #expect(sut.path(for: .home).count == 2)
 
         sut.pop()
 
-        #expect(sut.homePath.count == 1)
+        #expect(sut.path(for: .home).count == 1)
     }
 
     @Test("Pop removes last page from media tab")
@@ -113,11 +113,11 @@ struct CoordinatorTests {
         let article = Article.mockArticles[0]
         sut.push(page: .articleDetail(article), in: .media)
         sut.switchTab(to: .media)
-        #expect(sut.mediaPath.count == 1)
+        #expect(sut.path(for: .media).count == 1)
 
         sut.pop()
 
-        #expect(sut.mediaPath.isEmpty)
+        #expect(sut.path(for: .media).isEmpty)
     }
 
     @Test("Pop removes last page from feed tab")
@@ -125,11 +125,11 @@ struct CoordinatorTests {
         let article = Article.mockArticles[0]
         sut.push(page: .articleDetail(article), in: .feed)
         sut.switchTab(to: .feed)
-        #expect(sut.feedPath.count == 1)
+        #expect(sut.path(for: .feed).count == 1)
 
         sut.pop()
 
-        #expect(sut.feedPath.isEmpty)
+        #expect(sut.path(for: .feed).isEmpty)
     }
 
     @Test("Pop removes last page from bookmarks tab")
@@ -137,11 +137,11 @@ struct CoordinatorTests {
         let article = Article.mockArticles[0]
         sut.push(page: .articleDetail(article), in: .bookmarks)
         sut.switchTab(to: .bookmarks)
-        #expect(sut.bookmarksPath.count == 1)
+        #expect(sut.path(for: .bookmarks).count == 1)
 
         sut.pop()
 
-        #expect(sut.bookmarksPath.isEmpty)
+        #expect(sut.path(for: .bookmarks).isEmpty)
     }
 
     @Test("Pop removes last page from search tab")
@@ -149,11 +149,11 @@ struct CoordinatorTests {
         let article = Article.mockArticles[0]
         sut.push(page: .articleDetail(article), in: .search)
         sut.switchTab(to: .search)
-        #expect(sut.searchPath.count == 1)
+        #expect(sut.path(for: .search).count == 1)
 
         sut.pop()
 
-        #expect(sut.searchPath.isEmpty)
+        #expect(sut.path(for: .search).isEmpty)
     }
 
     // MARK: - Pop To Root Tests
@@ -168,7 +168,7 @@ struct CoordinatorTests {
 
         sut.popToRoot()
 
-        #expect(sut.homePath.isEmpty)
+        #expect(sut.path(for: .home).isEmpty)
     }
 
     @Test("Pop to root in specific tab clears that tab")
@@ -179,7 +179,7 @@ struct CoordinatorTests {
 
         sut.popToRoot(in: .feed)
 
-        #expect(sut.feedPath.isEmpty)
+        #expect(sut.path(for: .feed).isEmpty)
     }
 
     @Test("Pop to root does not affect other tabs")
@@ -190,8 +190,8 @@ struct CoordinatorTests {
 
         sut.popToRoot(in: .home)
 
-        #expect(sut.homePath.isEmpty)
-        #expect(sut.feedPath.count == 1)
+        #expect(sut.path(for: .home).isEmpty)
+        #expect(sut.path(for: .feed).count == 1)
     }
 
     // MARK: - Switch Tab Tests
@@ -213,7 +213,7 @@ struct CoordinatorTests {
         sut.switchTab(to: .feed, popToRoot: true)
 
         #expect(sut.selectedTab == .feed)
-        #expect(sut.feedPath.isEmpty)
+        #expect(sut.path(for: .feed).isEmpty)
     }
 
     @Test("Switch tab without popToRoot preserves navigation")
@@ -224,7 +224,7 @@ struct CoordinatorTests {
         sut.switchTab(to: .feed, popToRoot: false)
 
         #expect(sut.selectedTab == .feed)
-        #expect(sut.feedPath.count == 1)
+        #expect(sut.path(for: .feed).count == 1)
     }
 
     // MARK: - Tab Independence Tests
@@ -238,10 +238,10 @@ struct CoordinatorTests {
         sut.push(page: .articleDetail(article), in: .feed)
         sut.push(page: .articleDetail(article), in: .bookmarks)
 
-        #expect(sut.homePath.count == 2)
-        #expect(sut.feedPath.count == 1)
-        #expect(sut.bookmarksPath.count == 1)
-        #expect(sut.searchPath.isEmpty)
+        #expect(sut.path(for: .home).count == 2)
+        #expect(sut.path(for: .feed).count == 1)
+        #expect(sut.path(for: .bookmarks).count == 1)
+        #expect(sut.path(for: .search).isEmpty)
     }
 
     @Test("Switching tabs preserves all navigation state")
@@ -254,8 +254,8 @@ struct CoordinatorTests {
         sut.switchTab(to: .bookmarks)
         sut.switchTab(to: .home)
 
-        #expect(sut.homePath.count == 1)
-        #expect(sut.feedPath.count == 1)
+        #expect(sut.path(for: .home).count == 1)
+        #expect(sut.path(for: .feed).count == 1)
     }
 
     // MARK: - ViewModel Lazy Initialization Tests (Consolidated)
@@ -265,12 +265,12 @@ struct CoordinatorTests {
         // Access each viewModel to trigger lazy initialization.
         // Properties are non-optional; verify they are all distinct instances.
         let identifiers: Set<ObjectIdentifier> = [
-            ObjectIdentifier(sut.homeViewModel),
-            ObjectIdentifier(sut.mediaViewModel),
-            ObjectIdentifier(sut.feedViewModel),
-            ObjectIdentifier(sut.bookmarksViewModel),
-            ObjectIdentifier(sut.searchViewModel),
-            ObjectIdentifier(sut.settingsViewModel),
+            ObjectIdentifier(sut.viewModels.homeViewModel),
+            ObjectIdentifier(sut.viewModels.mediaViewModel),
+            ObjectIdentifier(sut.viewModels.feedViewModel),
+            ObjectIdentifier(sut.viewModels.bookmarksViewModel),
+            ObjectIdentifier(sut.viewModels.searchViewModel),
+            ObjectIdentifier(sut.viewModels.settingsViewModel),
         ]
         #expect(identifiers.count == 6)
     }

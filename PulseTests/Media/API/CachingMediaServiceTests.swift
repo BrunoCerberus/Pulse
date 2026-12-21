@@ -6,13 +6,13 @@ import Testing
 @Suite("CachingMediaService Tests")
 struct CachingMediaServiceTests {
     let mockMediaService: MockMediaService
-    let mockCacheStore: MockNewsCacheStore
+    let mockCacheStore: MockContentCacheStore
     let sut: CachingMediaService
 
     init() {
         mockMediaService = MockMediaService()
         mockMediaService.simulatedDelay = 0
-        mockCacheStore = MockNewsCacheStore()
+        mockCacheStore = MockContentCacheStore()
         sut = CachingMediaService(
             wrapping: mockMediaService,
             cacheStore: mockCacheStore,
@@ -26,7 +26,7 @@ struct CachingMediaServiceTests {
     @Test("fetchMedia returns cached data when available and not expired")
     func fetchMediaCacheHit() async throws {
         let cachedArticles = MockMediaService.sampleMedia
-        let cacheKey = NewsCacheKey.media(language: "en", type: nil, page: 1)
+        let cacheKey = ContentCacheKey.media(language: "en", type: nil, page: 1)
         let entry = CacheEntry(data: cachedArticles, timestamp: Date())
         mockCacheStore.set(entry, for: cacheKey)
 
@@ -72,15 +72,15 @@ struct CachingMediaServiceTests {
         #expect(mockCacheStore.getCallCount == 1)
         #expect(mockCacheStore.setCallCount == 1)
 
-        let cacheKey = NewsCacheKey.media(language: "en", type: nil, page: 1)
+        let cacheKey = ContentCacheKey.media(language: "en", type: nil, page: 1)
         #expect(mockCacheStore.contains(key: cacheKey))
     }
 
     @Test("fetchMedia fetches from network when cache is expired")
     func fetchMediaExpiredCache() async throws {
-        let expiredTimestamp = Date().addingTimeInterval(-NewsCacheTTL.default - 1)
+        let expiredTimestamp = Date().addingTimeInterval(-ContentCacheTTL.default - 1)
         let cachedArticles = [MockMediaService.sampleMedia[0]]
-        let cacheKey = NewsCacheKey.media(language: "en", type: nil, page: 1)
+        let cacheKey = ContentCacheKey.media(language: "en", type: nil, page: 1)
         let entry = CacheEntry(data: cachedArticles, timestamp: expiredTimestamp)
         mockCacheStore.set(entry, for: cacheKey)
 
@@ -108,7 +108,7 @@ struct CachingMediaServiceTests {
     @Test("fetchMedia uses correct cache key for video type")
     func fetchMediaVideoType() async throws {
         let cachedArticles = MockMediaService.sampleMedia.filter { $0.mediaType == .video }
-        let cacheKey = NewsCacheKey.media(language: "en", type: "video", page: 1)
+        let cacheKey = ContentCacheKey.media(language: "en", type: "video", page: 1)
         let entry = CacheEntry(data: cachedArticles, timestamp: Date())
         mockCacheStore.set(entry, for: cacheKey)
 
@@ -137,7 +137,7 @@ struct CachingMediaServiceTests {
     @Test("fetchFeaturedMedia returns cached data when available")
     func fetchFeaturedMediaCacheHit() async throws {
         let cachedArticles = Array(MockMediaService.sampleMedia.prefix(3))
-        let cacheKey = NewsCacheKey.featuredMedia(language: "en", type: nil)
+        let cacheKey = ContentCacheKey.featuredMedia(language: "en", type: nil)
         let entry = CacheEntry(data: cachedArticles, timestamp: Date())
         mockCacheStore.set(entry, for: cacheKey)
 
@@ -187,7 +187,7 @@ struct CachingMediaServiceTests {
 
     @Test("invalidateCache clears L1 memory cache")
     func invalidateCacheClearsL1() {
-        let cacheKey = NewsCacheKey.media(language: "en", type: nil, page: 1)
+        let cacheKey = ContentCacheKey.media(language: "en", type: nil, page: 1)
         let entry = CacheEntry(data: MockMediaService.sampleMedia, timestamp: Date())
         mockCacheStore.set(entry, for: cacheKey)
 
@@ -198,8 +198,8 @@ struct CachingMediaServiceTests {
 
     @Test("invalidateCache for specific keys only removes those keys")
     func invalidateCacheForKeys() {
-        let key1 = NewsCacheKey.media(language: "en", type: nil, page: 1)
-        let key2 = NewsCacheKey.media(language: "en", type: nil, page: 2)
+        let key1 = ContentCacheKey.media(language: "en", type: nil, page: 1)
+        let key2 = ContentCacheKey.media(language: "en", type: nil, page: 2)
         let entry = CacheEntry(data: MockMediaService.sampleMedia, timestamp: Date())
         mockCacheStore.set(entry, for: key1)
         mockCacheStore.set(entry, for: key2)
@@ -227,8 +227,8 @@ struct CachingMediaServiceTests {
 
         // Store expired data in L1
         let cachedArticles = MockMediaService.sampleMedia
-        let cacheKey = NewsCacheKey.media(language: "en", type: nil, page: 1)
-        let expiredTimestamp = Date().addingTimeInterval(-NewsCacheTTL.default - 1)
+        let cacheKey = ContentCacheKey.media(language: "en", type: nil, page: 1)
+        let expiredTimestamp = Date().addingTimeInterval(-ContentCacheTTL.default - 1)
         let expiredEntry = CacheEntry(data: cachedArticles, timestamp: expiredTimestamp)
         mockCacheStore.set(expiredEntry, for: cacheKey)
         mockCacheStore.getCallCount = 0

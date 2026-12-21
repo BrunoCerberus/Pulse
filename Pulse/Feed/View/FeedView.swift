@@ -22,13 +22,14 @@ struct FeedView<R: FeedNavigationRouter>: View {
     private let serviceLocator: ServiceLocator
 
     @ObservedObject var viewModel: FeedViewModel
-    @State private var isPremium = false
+    @StateObject private var premiumStatusViewModel: PremiumStatusViewModel
     @AccessibilityFocusState private var isDigestFocused: Bool
 
     init(router: R, viewModel: FeedViewModel, serviceLocator: ServiceLocator) {
         self.router = router
         self.viewModel = viewModel
         self.serviceLocator = serviceLocator
+        _premiumStatusViewModel = StateObject(wrappedValue: PremiumStatusViewModel(serviceLocator: serviceLocator))
     }
 
     private var isProcessing: Bool {
@@ -40,7 +41,7 @@ struct FeedView<R: FeedNavigationRouter>: View {
 
     var body: some View {
         Group {
-            if isPremium {
+            if premiumStatusViewModel.isPremium {
                 premiumContent
             } else {
                 PremiumGateView(
@@ -51,14 +52,8 @@ struct FeedView<R: FeedNavigationRouter>: View {
                 .navigationBarTitleDisplayMode(.large)
             }
         }
-        .onAppear {
-            seedPremiumFromCache()
-        }
         .task {
-            await refreshPremiumStatus()
-        }
-        .onReceive(subscriptionStatusPublisher) { newStatus in
-            isPremium = newStatus
+            await premiumStatusViewModel.refresh()
         }
     }
 
@@ -91,36 +86,6 @@ struct FeedView<R: FeedNavigationRouter>: View {
         }
     }
 
-    private var subscriptionStatusPublisher: AnyPublisher<Bool, Never> {
-        guard let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) else {
-            return Empty().eraseToAnyPublisher()
-        }
-        return storeKitService.subscriptionStatusPublisher
-            .receive(on: DispatchQueue.main)
-            .eraseToAnyPublisher()
-    }
-
-    /// Seeds `isPremium` from the cached StoreKit value for an instant first
-    /// render, before `.task` re-verifies against StoreKit 2.
-    private func seedPremiumFromCache() {
-        if let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) {
-            isPremium = storeKitService.isPremium
-        }
-    }
-
-    /// Forces a re-read of StoreKit 2 entitlements instead of trusting the
-    /// in-memory cached `isPremium`. See `StoreKitService.refreshSubscriptionStatus`
-    /// for why premium gates can't rely on the cached value alone.
-    @MainActor
-    private func refreshPremiumStatus() async {
-        guard let storeKitService = try? serviceLocator.retrieve(StoreKitService.self) else {
-            isPremium = false
-            return
-        }
-        let boxed = UncheckedSendableBox(value: storeKitService)
-        isPremium = await boxed.value.refreshSubscriptionStatus()
-    }
-
     // MARK: - Background
 
     private var backgroundGradient: some View {
@@ -134,9 +99,6 @@ struct FeedView<R: FeedNavigationRouter>: View {
         switch viewModel.viewState.displayState {
         case .idle:
             digestStartView
-                .transition(.opacity)
-        case .loading:
-            processingView(phase: .generating)
                 .transition(.opacity)
         case let .processing(phase):
             processingView(phase: phase)
@@ -159,10 +121,7 @@ struct FeedView<R: FeedNavigationRouter>: View {
     // MARK: - Processing View
 
     private func processingView(phase: AIProcessingPhase) -> some View {
-        AIProcessingView(
-            phase: phase,
-            streamingText: "",
-        )
+        AIProcessingView(phase: phase)
     }
 
     // MARK: - Digest Start

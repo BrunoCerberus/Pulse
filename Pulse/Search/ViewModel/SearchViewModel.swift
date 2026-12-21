@@ -19,8 +19,9 @@ final class SearchViewModel: CombineViewModel, ObservableObject {
 
     @Published private(set) var viewState: SearchViewState = .initial
 
-    private let serviceLocator: ServiceLocator
     private let interactor: SearchDomainInteractor
+    private let eventMap = SearchEventActionMap()
+    private let reducer = SearchViewStateReducer()
     private var cancellables = Set<AnyCancellable>()
     private let searchQuerySubject = PassthroughSubject<String, Never>()
     /// Query for which `.search` was last dispatched, used to collapse the multiple search
@@ -28,13 +29,11 @@ final class SearchViewModel: CombineViewModel, ObservableObject {
     private var lastSearchedQuery: String?
 
     init(serviceLocator: ServiceLocator) {
-        self.serviceLocator = serviceLocator
         interactor = SearchDomainInteractor(serviceLocator: serviceLocator)
         setupBindings()
         setupDebouncedSearch()
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     func handle(event: SearchViewEvent) {
         switch event {
         case let .onQueryChanged(query):
@@ -47,29 +46,23 @@ final class SearchViewModel: CombineViewModel, ObservableObject {
         case .onSearch:
             // Use the interactor's query (updated synchronously by `.updateQuery`)
             // rather than `viewState.query`, which lags behind the async state
-            // binding — a submit immediately after a keystroke would otherwise
+            // binding - a submit immediately after a keystroke would otherwise
             // read the stale (empty) query and skip the search.
             dispatchSearch(for: interactor.currentState.query)
-        case .onLoadMore:
-            interactor.dispatch(action: .loadMore)
-        case .onClear:
-            lastSearchedQuery = nil
-            interactor.dispatch(action: .clearResults)
-        case let .onSortChanged(option):
-            interactor.dispatch(action: .setSortOption(option))
-        case let .onArticleTapped(articleId):
-            interactor.dispatch(action: .selectArticle(articleId: articleId))
-        case .onArticleNavigated:
-            interactor.dispatch(action: .clearSelectedArticle)
         case let .onSuggestionTapped(suggestion):
             interactor.dispatch(action: .updateQuery(suggestion))
             dispatchSearch(for: suggestion)
-        case let .onBookmarkTapped(articleId):
-            interactor.dispatch(action: .bookmarkArticle(articleId: articleId))
-        case let .onShareTapped(articleId):
-            interactor.dispatch(action: .shareArticle(articleId: articleId))
-        case .onShareDismissed:
-            interactor.dispatch(action: .clearArticleToShare)
+        case .onClear:
+            // Clearing wipes results, so a repeat of the same query must search
+            // again rather than be collapsed as a duplicate.
+            lastSearchedQuery = nil
+            if let action = eventMap.map(event: event) {
+                interactor.dispatch(action: action)
+            }
+        default:
+            if let action = eventMap.map(event: event) {
+                interactor.dispatch(action: action)
+            }
         }
     }
 
@@ -95,25 +88,7 @@ final class SearchViewModel: CombineViewModel, ObservableObject {
 
     private func setupBindings() {
         interactor.statePublisher
-            .map { state in
-                SearchViewState(
-                    query: state.query,
-                    results: state.results.enumerated().map { index, article in
-                        ArticleViewItem(from: article, index: index, isRead: state.readArticleIDs.contains(article.id))
-                    },
-                    suggestions: state.suggestions,
-                    isLoading: state.isLoading,
-                    isLoadingMore: state.isLoadingMore,
-                    isSorting: state.isSorting,
-                    errorMessage: state.error,
-                    showNoResults: state.hasSearched && !state.isLoading && !state.isSorting && state.results.isEmpty,
-                    hasSearched: state.hasSearched,
-                    sortOption: state.sortBy,
-                    selectedArticle: state.selectedArticle,
-                    isOfflineError: state.isOfflineError,
-                    articleToShare: state.articleToShare,
-                )
-            }
+            .map { [reducer] state in reducer.reduce(domainState: state) }
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
             .assign(to: &$viewState)

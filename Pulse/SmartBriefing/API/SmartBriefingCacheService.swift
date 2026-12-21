@@ -32,9 +32,9 @@ struct SmartBriefingServedRecord: Codable, Equatable {
 
 final class LiveSmartBriefingCacheService: SmartBriefingCacheService {
     /// Exposed (not `private`) so sign-out/account-deletion cleanup
-    /// (`SettingsViewModel.clearAllUserData()`) can wipe this key without
+    /// (`UserDataWiper.clearAllUserData()`) can wipe this key without
     /// duplicating the literal string.
-    static let storageKey = "pulse.smartBriefingServedRecord"
+    static let storageKey = UserDefaultsKeys.smartBriefingServedRecord
 
     /// Caps the served-ID history so the UserDefaults blob doesn't grow
     /// unbounded across months of daily use. Stored internally as an

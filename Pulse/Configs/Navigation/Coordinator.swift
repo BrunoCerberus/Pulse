@@ -46,50 +46,20 @@ enum AppTab: String, CaseIterable, AnimatedTabSelectable {
     }
 }
 
-/// Central navigation coordinator managing per-tab NavigationPaths and building views.
-///
-/// This coordinator serves as the single source of truth for all navigation state in the app.
-/// Each tab maintains its own independent NavigationPath, ensuring navigation isolation between tabs.
-///
-/// ## Usage
-/// ```swift
-/// // Push a page onto the current tab's stack
-/// coordinator.push(page: .articleDetail(article))
-///
-/// // Push a page onto a specific tab's stack
-/// coordinator.push(page: .settings, in: .home)
-///
-/// // Switch tabs and optionally push a page
-/// coordinator.switchTab(to: .search)
-/// ```
+/**
+ * App-lifetime view-model registry owned by the `Coordinator`.
+ *
+ * Centralizes lazy VM construction so tab roots, the global mini player, and
+ * the personalization/smart-briefing carousels all share one instance of each
+ * interactor-backed VM (their subscriptions survive view re-instantiation).
+ */
 @MainActor
-final class Coordinator: ObservableObject {
-    // MARK: - Published Properties
-
-    /// Currently selected tab
-    @Published var selectedTab: AppTab = .home
-
-    /// Navigation path for the Home tab
-    @Published var homePath = NavigationPath()
-
-    /// Navigation path for the Media tab
-    @Published var mediaPath = NavigationPath()
-
-    /// Navigation path for the Feed tab
-    @Published var feedPath = NavigationPath()
-
-    /// Navigation path for the Bookmarks tab
-    @Published var bookmarksPath = NavigationPath()
-
-    /// Navigation path for the Search tab
-    @Published var searchPath = NavigationPath()
-
-    // MARK: - Dependencies
-
-    /// Service locator for dependency injection
+final class CoordinatorViewModels {
     let serviceLocator: ServiceLocator
 
-    // MARK: - Lazy ViewModels
+    init(serviceLocator: ServiceLocator) {
+        self.serviceLocator = serviceLocator
+    }
 
     /// Shared HomeViewModel instance
     lazy var homeViewModel: HomeViewModel = .init(serviceLocator: serviceLocator)
@@ -123,6 +93,110 @@ final class Coordinator: ObservableObject {
     /// Shared PlaybackViewModel instance backing the global mini player.
     /// App-lifetime so playback UI survives every navigation change.
     lazy var playbackViewModel: PlaybackViewModel = .init(serviceLocator: serviceLocator)
+}
+
+/**
+ * Builds the view for a `Page` destination, owning the view wiring that
+ * previously lived inline in `Coordinator`.
+ *
+ * - Note: `coordinator` is weak because `Coordinator` owns the factory; the
+ *   reference only feeds `ReadingHistoryNavigationRouter`, whose own
+ *   coordinator reference is weak too.
+ */
+@MainActor
+final class PageFactory {
+    private let serviceLocator: ServiceLocator
+    private weak var coordinator: Coordinator?
+    private let push: (Page) -> Void
+
+    init(serviceLocator: ServiceLocator, coordinator: Coordinator, push: @escaping (Page) -> Void) {
+        self.serviceLocator = serviceLocator
+        self.coordinator = coordinator
+        self.push = push
+    }
+
+    @ViewBuilder
+    func build(page: Page) -> some View {
+        switch page {
+        case let .articleDetail(article):
+            ArticleDetailView(
+                article: article,
+                serviceLocator: serviceLocator,
+                onRelatedArticleTapped: { [weak self] relatedArticle in
+                    self?.push(.articleDetail(relatedArticle))
+                },
+            )
+
+        case let .mediaDetail(article):
+            MediaDetailView(article: article, serviceLocator: serviceLocator)
+
+        case .settings:
+            SettingsView(serviceLocator: serviceLocator)
+
+        case .readingHistory:
+            ReadingHistoryView(
+                router: ReadingHistoryNavigationRouter(coordinator: coordinator),
+                viewModel: ReadingHistoryViewModel(serviceLocator: serviceLocator),
+            )
+
+        case .forYouSettings:
+            ForYouSettingsView(
+                viewModel: ForYouSettingsViewModel(serviceLocator: serviceLocator),
+            )
+        }
+    }
+}
+
+/**
+ * Central navigation coordinator managing per-tab `NavigationPath`s and
+ * building views.
+ *
+ * This coordinator serves as the single source of truth for all navigation
+ * state in the app. Each tab maintains its own independent `NavigationPath`,
+ * ensuring navigation isolation between tabs.
+ *
+ * ## Usage
+ * ```swift
+ * // Push a page onto the current tab's stack
+ * coordinator.push(page: .articleDetail(article))
+ *
+ * // Push a page onto a specific tab's stack
+ * coordinator.push(page: .settings, in: .home)
+ *
+ * // Switch tabs and optionally push a page
+ * coordinator.switchTab(to: .search)
+ * ```
+ */
+@MainActor
+final class Coordinator: ObservableObject {
+    // MARK: - Published Properties
+
+    /// Currently selected tab
+    @Published var selectedTab: AppTab = .home
+
+    /// Per-tab navigation paths.
+    @Published private var paths: [AppTab: NavigationPath] = [
+        .home: NavigationPath(),
+        .media: NavigationPath(),
+        .feed: NavigationPath(),
+        .bookmarks: NavigationPath(),
+        .search: NavigationPath(),
+    ]
+
+    // MARK: - Dependencies
+
+    /// Service locator for dependency injection
+    let serviceLocator: ServiceLocator
+
+    /// App-lifetime view-model registry
+    let viewModels: CoordinatorViewModels
+
+    /// Page -> view builder
+    private lazy var pageFactory = PageFactory(
+        serviceLocator: serviceLocator,
+        coordinator: self,
+        push: { [weak self] page in self?.push(page: page) },
+    )
 
     // MARK: - Initialization
 
@@ -130,9 +204,23 @@ final class Coordinator: ObservableObject {
     /// - Parameter serviceLocator: The service locator for dependency injection
     init(serviceLocator: ServiceLocator) {
         self.serviceLocator = serviceLocator
+        viewModels = CoordinatorViewModels(serviceLocator: serviceLocator)
     }
 
     // MARK: - Navigation Actions
+
+    /// Current navigation path for a tab (read-only convenience).
+    func path(for tab: AppTab) -> NavigationPath {
+        paths[tab] ?? NavigationPath()
+    }
+
+    /// Binding to a tab's navigation path for `NavigationStack(path:)`.
+    func pathBinding(for tab: AppTab) -> Binding<NavigationPath> {
+        Binding(
+            get: { [weak self] in self?.paths[tab] ?? NavigationPath() },
+            set: { [weak self] path in self?.paths[tab] = path },
+        )
+    }
 
     /// Pushes a page onto the navigation stack.
     /// - Parameters:
@@ -140,62 +228,20 @@ final class Coordinator: ObservableObject {
     ///   - tab: The tab to push onto (defaults to current tab)
     func push(page: Page, in tab: AppTab? = nil) {
         let targetTab = tab ?? selectedTab
-        switch targetTab {
-        case .home:
-            homePath.append(page)
-        case .media:
-            mediaPath.append(page)
-        case .feed:
-            feedPath.append(page)
-        case .bookmarks:
-            bookmarksPath.append(page)
-        case .search:
-            searchPath.append(page)
-        }
+        paths[targetTab, default: NavigationPath()].append(page)
     }
 
     /// Pops the top page from the current tab's navigation stack.
     func pop() {
-        switch selectedTab {
-        case .home:
-            if !homePath.isEmpty {
-                homePath.removeLast()
-            }
-        case .media:
-            if !mediaPath.isEmpty {
-                mediaPath.removeLast()
-            }
-        case .feed:
-            if !feedPath.isEmpty {
-                feedPath.removeLast()
-            }
-        case .bookmarks:
-            if !bookmarksPath.isEmpty {
-                bookmarksPath.removeLast()
-            }
-        case .search:
-            if !searchPath.isEmpty {
-                searchPath.removeLast()
-            }
+        if !paths[selectedTab, default: NavigationPath()].isEmpty {
+            paths[selectedTab]?.removeLast()
         }
     }
 
     /// Pops to the root of the specified tab's navigation stack.
     /// - Parameter tab: The tab to pop to root (defaults to current tab)
     func popToRoot(in tab: AppTab? = nil) {
-        let targetTab = tab ?? selectedTab
-        switch targetTab {
-        case .home:
-            homePath = NavigationPath()
-        case .media:
-            mediaPath = NavigationPath()
-        case .feed:
-            feedPath = NavigationPath()
-        case .bookmarks:
-            bookmarksPath = NavigationPath()
-        case .search:
-            searchPath = NavigationPath()
-        }
+        paths[tab ?? selectedTab] = NavigationPath()
     }
 
     /// Switches to a different tab and optionally pops to root.
@@ -214,34 +260,7 @@ final class Coordinator: ObservableObject {
     /// Builds the view for a given page destination.
     /// - Parameter page: The page to build
     /// - Returns: The corresponding SwiftUI view
-    @ViewBuilder
     func build(page: Page) -> some View {
-        switch page {
-        case let .articleDetail(article):
-            ArticleDetailView(
-                article: article,
-                serviceLocator: serviceLocator,
-                onRelatedArticleTapped: { [weak self] relatedArticle in
-                    self?.push(page: .articleDetail(relatedArticle))
-                },
-            )
-
-        case let .mediaDetail(article):
-            MediaDetailView(article: article, serviceLocator: serviceLocator)
-
-        case .settings:
-            SettingsView(serviceLocator: serviceLocator)
-
-        case .readingHistory:
-            ReadingHistoryView(
-                router: ReadingHistoryNavigationRouter(coordinator: self),
-                viewModel: ReadingHistoryViewModel(serviceLocator: serviceLocator),
-            )
-
-        case .forYouSettings:
-            ForYouSettingsView(
-                viewModel: ForYouSettingsViewModel(serviceLocator: serviceLocator),
-            )
-        }
+        pageFactory.build(page: page)
     }
 }

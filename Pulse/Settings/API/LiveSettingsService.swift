@@ -34,7 +34,10 @@ final class LiveSettingsService: SettingsService, @unchecked Sendable {
                     try await storageService.value.saveUserPreferences(preferences)
                     // Mirror notification preference to UserDefaults for PulseAppDelegate
                     // to check in willPresent without needing SwiftData access
-                    UserDefaults.standard.set(preferences.notificationsEnabled, forKey: "pulse.notificationsEnabled")
+                    UserDefaults.standard.set(
+                        preferences.notificationsEnabled,
+                        forKey: UserDefaultsKeys.notificationsEnabled,
+                    )
                     promise.value(.success(()))
                 } catch {
                     promise.value(.failure(error))

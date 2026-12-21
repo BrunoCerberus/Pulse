@@ -134,7 +134,7 @@ final class DeeplinkRouter {
 
         case .briefing:
             coordinator.switchTab(to: .feed, popToRoot: true)
-            coordinator.feedViewModel.handle(event: .onMorningBriefingTapped)
+            coordinator.viewModels.feedViewModel.handle(event: .onMorningBriefingTapped)
 
         case .settings:
             coordinator.switchTab(to: .home, popToRoot: true)
@@ -178,15 +178,15 @@ final class DeeplinkRouter {
     private func routeToMedia(type: MediaType?, coordinator: Coordinator) {
         coordinator.switchTab(to: .media, popToRoot: true)
         if let type {
-            coordinator.mediaViewModel.handle(event: .onMediaTypeSelected(type))
+            coordinator.viewModels.mediaViewModel.handle(event: .onMediaTypeSelected(type))
         }
     }
 
     private func routeToSearch(query: String?, coordinator: Coordinator) {
         coordinator.switchTab(to: .search, popToRoot: true)
         if let query, !query.isEmpty {
-            coordinator.searchViewModel.handle(event: .onQueryChanged(query))
-            coordinator.searchViewModel.handle(event: .onSearch)
+            coordinator.viewModels.searchViewModel.handle(event: .onQueryChanged(query))
+            coordinator.viewModels.searchViewModel.handle(event: .onSearch)
         }
     }
 

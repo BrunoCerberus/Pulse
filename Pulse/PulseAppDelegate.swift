@@ -114,7 +114,9 @@ extension PulseAppDelegate {
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void,
     ) {
         // Respect the in-app notification preference (mirrored to UserDefaults by LiveSettingsService)
-        let notificationsEnabled = UserDefaults.standard.object(forKey: "pulse.notificationsEnabled") as? Bool ?? true
+        let notificationsEnabled = UserDefaults.standard.object(
+            forKey: UserDefaultsKeys.notificationsEnabled,
+        ) as? Bool ?? true
         if notificationsEnabled {
             completionHandler([.banner, .sound, .badge])
         } else {

@@ -715,7 +715,6 @@ struct LocalizationKeysExistenceTests {
         "feed.no_articles.message",
         "feed.no_articles.retry",
         "feed.ai_processing.status",
-        "feed.ai_digest",
         // Media - YouTube
         "media.watch_on_youtube",
         "media.watch_on_youtube.accessibility",

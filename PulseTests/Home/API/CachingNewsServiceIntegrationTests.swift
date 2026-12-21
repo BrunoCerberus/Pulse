@@ -7,17 +7,17 @@ import Testing
 struct CachingNewsServiceIntegrationTests {
     let sut: CachingNewsService
     let mockWrapped: MockNewsService
-    let mockL1: MockNewsCacheStore
-    let diskL2: DiskNewsCacheStore
+    let mockL1: MockContentCacheStore
+    let diskL2: DiskContentCacheStore
     let mockNetwork: MockNetworkMonitorService
     let testDirectory: URL
 
     init() {
         mockWrapped = MockNewsService()
-        mockL1 = MockNewsCacheStore()
+        mockL1 = MockContentCacheStore()
         testDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CachingIntegration_\(UUID().uuidString)", isDirectory: true)
-        diskL2 = DiskNewsCacheStore(directory: testDirectory)
+        diskL2 = DiskContentCacheStore(directory: testDirectory)
         mockNetwork = MockNetworkMonitorService(isConnected: true)
         sut = CachingNewsService(
             wrapping: mockWrapped,
@@ -38,13 +38,13 @@ struct CachingNewsServiceIntegrationTests {
     func l1CacheHitSkipsNetwork() async throws {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let articles = Article.mockArticles
         let entry = CacheEntry(data: articles, timestamp: Date())
         mockL1.set(entry, for: key)
 
         let result = try await awaitPublisher(
-            sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(language: "en", page: 1),
         )
 
         #expect(result.count == articles.count)
@@ -57,7 +57,7 @@ struct CachingNewsServiceIntegrationTests {
     func l2CacheHitPromotesToL1() async throws {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let articles = Article.mockArticles
         let entry = CacheEntry(data: articles, timestamp: Date())
         diskL2.set(entry, for: key)
@@ -65,7 +65,7 @@ struct CachingNewsServiceIntegrationTests {
         let initialSetCount = mockL1.setCallCount
 
         let result = try await awaitPublisher(
-            sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(language: "en", page: 1),
         )
 
         #expect(result.count == articles.count)
@@ -79,11 +79,11 @@ struct CachingNewsServiceIntegrationTests {
     func cacheMissPopulatesBothCaches() async throws {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let initialL1SetCount = mockL1.setCallCount
 
         let result = try await awaitPublisher(
-            sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(language: "en", page: 1),
         )
 
         #expect(result.count == Article.mockArticles.count)
@@ -101,7 +101,7 @@ struct CachingNewsServiceIntegrationTests {
     func offlineWithStaleL1ReturnsStaleData() async throws {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let staleTimestamp = Date().addingTimeInterval(-700) // Past 10-min TTL
         let entry = CacheEntry(data: Article.mockArticles, timestamp: staleTimestamp)
         mockL1.set(entry, for: key)
@@ -109,7 +109,7 @@ struct CachingNewsServiceIntegrationTests {
         mockNetwork.simulateOffline()
 
         let result = try await awaitPublisher(
-            sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(language: "en", page: 1),
         )
 
         #expect(result.count == Article.mockArticles.count)
@@ -120,7 +120,7 @@ struct CachingNewsServiceIntegrationTests {
     func offlineWithStaleL2ReturnsStaleData() async throws {
         defer { cleanup() }
 
-        let key = NewsCacheKey.breakingNews(language: "en", country: "us")
+        let key = ContentCacheKey.breakingNews(language: "en")
         let staleTimestamp = Date().addingTimeInterval(-90000) // Past 24h TTL
         let articles = Array(Article.mockArticles.prefix(2))
         let entry = CacheEntry(data: articles, timestamp: staleTimestamp)
@@ -129,7 +129,7 @@ struct CachingNewsServiceIntegrationTests {
         mockNetwork.simulateOffline()
 
         let result = try await awaitPublisher(
-            sut.fetchBreakingNews(language: "en", country: "us"),
+            sut.fetchBreakingNews(language: "en"),
         )
 
         #expect(result.count == 2)
@@ -143,7 +143,7 @@ struct CachingNewsServiceIntegrationTests {
 
         do {
             _ = try await awaitPublisher(
-                sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+                sut.fetchTopHeadlines(language: "en", page: 1),
             )
             Issue.record("Expected offlineNoCache error")
         } catch {
@@ -158,7 +158,7 @@ struct CachingNewsServiceIntegrationTests {
     func networkFailureFallsBackToStaleL2() async throws {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let staleTimestamp = Date().addingTimeInterval(-90000)
         let articles = Array(Article.mockArticles.prefix(3))
         diskL2.set(CacheEntry(data: articles, timestamp: staleTimestamp), for: key)
@@ -166,7 +166,7 @@ struct CachingNewsServiceIntegrationTests {
         mockWrapped.topHeadlinesResult = .failure(URLError(.notConnectedToInternet))
 
         let result = try await awaitPublisher(
-            sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(language: "en", page: 1),
         )
 
         #expect(result.count == 3)
@@ -180,7 +180,7 @@ struct CachingNewsServiceIntegrationTests {
 
         do {
             _ = try await awaitPublisher(
-                sut.fetchTopHeadlines(language: "en", country: "us", page: 1),
+                sut.fetchTopHeadlines(language: "en", page: 1),
             )
             Issue.record("Expected error to propagate")
         } catch {
@@ -194,7 +194,7 @@ struct CachingNewsServiceIntegrationTests {
     func invalidateCacheClearsL1Only() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let entry = CacheEntry(data: Article.mockArticles, timestamp: Date())
         mockL1.set(entry, for: key)
         diskL2.set(entry, for: key)
@@ -210,7 +210,7 @@ struct CachingNewsServiceIntegrationTests {
     func invalidateAllCachesClearsBoth() {
         defer { cleanup() }
 
-        let key = NewsCacheKey.topHeadlines(language: "en", country: "us", page: 1)
+        let key = ContentCacheKey.topHeadlines(language: "en", page: 1)
         let entry = CacheEntry(data: Article.mockArticles, timestamp: Date())
         mockL1.set(entry, for: key)
         diskL2.set(entry, for: key)
@@ -229,7 +229,7 @@ struct CachingNewsServiceIntegrationTests {
         defer { cleanup() }
 
         let article = Article.mockArticles[0]
-        let key = NewsCacheKey.article(id: article.id)
+        let key = ContentCacheKey.article(id: article.id)
 
         let result = try await awaitPublisher(
             sut.fetchArticle(id: article.id),
@@ -249,14 +249,14 @@ struct CachingNewsServiceIntegrationTests {
         defer { cleanup() }
 
         _ = try await awaitPublisher(
-            sut.fetchTopHeadlines(category: .technology, language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(category: .technology, language: "en", page: 1),
         )
         _ = try await awaitPublisher(
-            sut.fetchTopHeadlines(category: .sports, language: "en", country: "us", page: 1),
+            sut.fetchTopHeadlines(category: .sports, language: "en", page: 1),
         )
 
-        let techKey = NewsCacheKey.categoryHeadlines(language: "en", category: .technology, country: "us", page: 1)
-        let sportsKey = NewsCacheKey.categoryHeadlines(language: "en", category: .sports, country: "us", page: 1)
+        let techKey = ContentCacheKey.categoryHeadlines(language: "en", category: .technology, page: 1)
+        let sportsKey = ContentCacheKey.categoryHeadlines(language: "en", category: .sports, page: 1)
 
         let techEntry: CacheEntry<[Article]>? = diskL2.get(for: techKey)
         let sportsEntry: CacheEntry<[Article]>? = diskL2.get(for: sportsKey)

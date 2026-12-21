@@ -59,12 +59,8 @@ final class FeedDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            feedService = try serviceLocator.retrieve(FeedService.self)
-            newsService = try serviceLocator.retrieve(NewsService.self)
-        } catch {
-            fatalError("FeedDomainInteractor requires FeedService and NewsService: \(error)")
-        }
+        feedService = serviceLocator.require(FeedService.self)
+        newsService = serviceLocator.require(NewsService.self)
 
         networkMonitor = try? serviceLocator.retrieve(NetworkMonitorService.self)
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
@@ -100,8 +96,6 @@ final class FeedDomainInteractor: CombineInteractor {
             startAudioBriefing()
         case .startMorningBriefing:
             startMorningBriefing()
-        case let .digestTokenReceived(token):
-            updateState { $0.streamingText += token }
         case let .digestCompleted(digest):
             handleDigestCompleted(digest)
         case let .digestFailed(error):
@@ -281,7 +275,7 @@ private extension FeedDomainInteractor {
 // MARK: - Feed Digest Generation
 
 private extension FeedDomainInteractor {
-    // swiftlint:disable:next function_body_length cyclomatic_complexity
+    // swiftlint:disable:next function_body_length
     func generateDigest() {
         // Defense-in-depth: re-verify the Premium entitlement at the service
         // boundary, not just in the view layer. The digest UI sits behind a
@@ -319,7 +313,6 @@ private extension FeedDomainInteractor {
         }
 
         updateState { state in
-            state.streamingText = ""
             state.generationState = .generating
         }
 
@@ -334,23 +327,10 @@ private extension FeedDomainInteractor {
 
                 // Generate digest with streaming
                 var fullText = ""
-                var tokensSinceLastUpdate = 0
-                let updateBatchSize = 3
 
                 for try await token in feedServiceBox.value.generateDigest(from: articlesToProcess) {
                     guard !Task.isCancelled else { break }
-
                     fullText += token
-                    tokensSinceLastUpdate += 1
-
-                    // Update UI with cleaned text during streaming
-                    if tokensSinceLastUpdate >= updateBatchSize {
-                        let currentText = Self.cleanLLMOutput(fullText)
-                        await MainActor.run { [weak self] in
-                            self?.updateState { $0.streamingText = currentText }
-                        }
-                        tokensSinceLastUpdate = 0
-                    }
                 }
 
                 guard !Task.isCancelled else { return }
@@ -405,7 +385,6 @@ private extension FeedDomainInteractor {
         analyticsService?.logEvent(.digestGenerated(success: true))
         updateState { state in
             state.currentDigest = digest
-            state.streamingText = ""
             state.generationState = .completed
         }
 

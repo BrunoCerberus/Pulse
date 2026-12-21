@@ -42,9 +42,6 @@ struct FeedDomainState: Equatable {
     /// The generated daily digest, if available.
     var currentDigest: DailyDigest?
 
-    /// Text being streamed from the LLM during generation.
-    var streamingText: String
-
     /// Current status of the on-device LLM model.
     var modelStatus: LLMModelStatus
 
@@ -72,7 +69,6 @@ struct FeedDomainState: Equatable {
         generationState: FeedGenerationState,
         latestArticles: [Article],
         currentDigest: DailyDigest?,
-        streamingText: String,
         modelStatus: LLMModelStatus,
         modelAvailability: Bool? = nil,
         hasLoadedInitialData: Bool,
@@ -83,7 +79,6 @@ struct FeedDomainState: Equatable {
         self.generationState = generationState
         self.latestArticles = latestArticles
         self.currentDigest = currentDigest
-        self.streamingText = streamingText
         self.modelStatus = modelStatus
         self.modelAvailability = modelAvailability
         self.hasLoadedInitialData = hasLoadedInitialData
@@ -99,7 +94,6 @@ struct FeedDomainState: Equatable {
             generationState: .loadingArticles,
             latestArticles: [],
             currentDigest: nil,
-            streamingText: "",
             modelStatus: .notLoaded,
             modelAvailability: nil,
             hasLoadedInitialData: false,

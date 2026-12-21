@@ -44,12 +44,7 @@ final class SettingsDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            settingsService = try serviceLocator.retrieve(SettingsService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve SettingsService: \(error)", level: .warning)
-            settingsService = LiveSettingsService(storageService: LiveStorageService(enableCloudKit: false))
-        }
+        settingsService = serviceLocator.require(SettingsService.self)
 
         notificationService = (try? serviceLocator.retrieve(NotificationService.self))
             ?? LiveNotificationService.shared

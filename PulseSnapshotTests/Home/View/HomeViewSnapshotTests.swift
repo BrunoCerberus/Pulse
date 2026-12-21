@@ -99,6 +99,7 @@ final class HomeViewSnapshotTests: XCTestCase {
         serviceLocator = ServiceLocator()
         serviceLocator.register(NewsService.self, instance: MockNewsService())
         serviceLocator.register(StorageService.self, instance: MockStorageService())
+        serviceLocator.register(SettingsService.self, instance: MockSettingsService())
         // For You stack — required for embedded carousel ViewModel
         serviceLocator.register(ForYouService.self, instance: MockForYouService())
         serviceLocator.register(InterestProfileService.self, instance: MockInterestProfileService())

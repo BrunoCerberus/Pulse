@@ -43,21 +43,8 @@ final class MediaDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            mediaService = try serviceLocator.retrieve(MediaService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve MediaService: \(error)", level: .warning)
-            mediaService = LiveMediaService()
-        }
-
-        do {
-            settingsService = try serviceLocator.retrieve(SettingsService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve SettingsService: \(error)", level: .warning)
-            let storageService = (try? serviceLocator.retrieve(StorageService.self))
-                ?? LiveStorageService(enableCloudKit: false)
-            settingsService = LiveSettingsService(storageService: storageService)
-        }
+        mediaService = serviceLocator.require(MediaService.self)
+        settingsService = serviceLocator.require(SettingsService.self)
 
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
 

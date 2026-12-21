@@ -36,12 +36,7 @@ final class AuthDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            authService = try serviceLocator.retrieve(AuthService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve AuthService: \(error)", level: .warning)
-            authService = LiveAuthService()
-        }
+        authService = serviceLocator.require(AuthService.self)
 
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
     }

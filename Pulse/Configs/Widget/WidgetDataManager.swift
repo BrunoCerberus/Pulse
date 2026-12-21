@@ -20,8 +20,8 @@ import WidgetKit
 final class WidgetDataManager: @unchecked Sendable {
     static let shared = WidgetDataManager()
 
-    private let appGroupIdentifier = "group.com.bruno.Pulse-News"
-    private let articlesKey = "shared_articles"
+    private let appGroupIdentifier = UserDefaultsKeys.appGroupSuiteName
+    private let articlesKey = UserDefaultsKeys.sharedArticles
     private var lastSavedHash: Int?
 
     private init() {}

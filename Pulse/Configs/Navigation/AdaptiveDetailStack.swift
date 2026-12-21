@@ -11,12 +11,12 @@ struct AdaptiveDetailStack: View {
     var body: some View {
         switch coordinator.selectedTab {
         case .home:
-            NavigationStack(path: $coordinator.homePath) {
+            NavigationStack(path: coordinator.pathBinding(for: .home)) {
                 HomeView(
                     router: HomeNavigationRouter(coordinator: coordinator),
-                    viewModel: coordinator.homeViewModel,
-                    forYouViewModel: coordinator.forYouViewModel,
-                    smartBriefingViewModel: coordinator.smartBriefingViewModel,
+                    viewModel: coordinator.viewModels.homeViewModel,
+                    forYouViewModel: coordinator.viewModels.forYouViewModel,
+                    smartBriefingViewModel: coordinator.viewModels.smartBriefingViewModel,
                 )
                 .navigationDestination(for: Page.self) { page in
                     coordinator.build(page: page)
@@ -24,10 +24,10 @@ struct AdaptiveDetailStack: View {
             }
 
         case .media:
-            NavigationStack(path: $coordinator.mediaPath) {
+            NavigationStack(path: coordinator.pathBinding(for: .media)) {
                 MediaView(
                     router: MediaNavigationRouter(coordinator: coordinator),
-                    viewModel: coordinator.mediaViewModel,
+                    viewModel: coordinator.viewModels.mediaViewModel,
                 )
                 .navigationDestination(for: Page.self) { page in
                     coordinator.build(page: page)
@@ -35,10 +35,10 @@ struct AdaptiveDetailStack: View {
             }
 
         case .feed:
-            NavigationStack(path: $coordinator.feedPath) {
+            NavigationStack(path: coordinator.pathBinding(for: .feed)) {
                 FeedView(
                     router: FeedNavigationRouter(coordinator: coordinator),
-                    viewModel: coordinator.feedViewModel,
+                    viewModel: coordinator.viewModels.feedViewModel,
                     serviceLocator: coordinator.serviceLocator,
                 )
                 .navigationDestination(for: Page.self) { page in
@@ -47,10 +47,10 @@ struct AdaptiveDetailStack: View {
             }
 
         case .bookmarks:
-            NavigationStack(path: $coordinator.bookmarksPath) {
+            NavigationStack(path: coordinator.pathBinding(for: .bookmarks)) {
                 BookmarksView(
                     router: BookmarksNavigationRouter(coordinator: coordinator),
-                    viewModel: coordinator.bookmarksViewModel,
+                    viewModel: coordinator.viewModels.bookmarksViewModel,
                 )
                 .navigationDestination(for: Page.self) { page in
                     coordinator.build(page: page)
@@ -58,10 +58,10 @@ struct AdaptiveDetailStack: View {
             }
 
         case .search:
-            NavigationStack(path: $coordinator.searchPath) {
+            NavigationStack(path: coordinator.pathBinding(for: .search)) {
                 SearchView(
                     router: SearchNavigationRouter(coordinator: coordinator),
-                    viewModel: coordinator.searchViewModel,
+                    viewModel: coordinator.viewModels.searchViewModel,
                 )
                 .navigationDestination(for: Page.self) { page in
                     coordinator.build(page: page)

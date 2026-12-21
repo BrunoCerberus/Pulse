@@ -16,7 +16,7 @@ final class ReadingHistoryDomainInteractor: CombineInteractor {
     private let storageService: StorageService
     private let analyticsService: AnalyticsService?
     private let stateSubject = CurrentValueSubject<DomainState, Never>(.initial)
-    private var backgroundTasks = Set<Task<Void, Never>>()
+    private let backgroundTaskTracker = BackgroundTaskTracker()
     private var cancellables = Set<AnyCancellable>()
 
     var statePublisher: AnyPublisher<DomainState, Never> {
@@ -28,12 +28,7 @@ final class ReadingHistoryDomainInteractor: CombineInteractor {
     }
 
     init(serviceLocator: ServiceLocator) {
-        do {
-            storageService = try serviceLocator.retrieve(StorageService.self)
-        } catch {
-            Logger.shared.service("Failed to retrieve StorageService: \(error)", level: .warning)
-            storageService = LiveStorageService(enableCloudKit: false)
-        }
+        storageService = serviceLocator.require(StorageService.self)
 
         analyticsService = try? serviceLocator.retrieve(AnalyticsService.self)
 
@@ -100,7 +95,7 @@ final class ReadingHistoryDomainInteractor: CombineInteractor {
                 }
             }
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     private func clearHistory() {
@@ -122,7 +117,7 @@ final class ReadingHistoryDomainInteractor: CombineInteractor {
                 Logger.shared.service("Failed to clear reading history: \(error)", level: .warning)
             }
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     private func selectArticle(_ article: Article) {
@@ -152,39 +147,22 @@ final class ReadingHistoryDomainInteractor: CombineInteractor {
 
     private func toggleBookmark(_ article: Article) {
         let service = UncheckedSendableBox(value: storageService)
+        let analytics = UncheckedSendableBox(value: analyticsService)
         let task = Task { [weak self] in
-            guard let self else { return }
-            let isBookmarked = await service.value.isBookmarked(article.id)
-            if isBookmarked {
-                try? await service.value.deleteArticle(article)
-                await MainActor.run { self.analyticsService?.logEvent(.articleUnbookmarked) }
-            } else {
-                try? await service.value.saveArticle(article)
-                await MainActor.run { self.analyticsService?.logEvent(.articleBookmarked) }
-            }
+            guard self != nil else { return }
+            await BookmarkToggler.toggle(
+                article: article,
+                storageService: service,
+                analyticsService: analytics,
+            )
         }
-        trackBackgroundTask(task)
+        backgroundTaskTracker.track(task)
     }
 
     private func updateState(_ transform: (inout DomainState) -> Void) {
         var state = stateSubject.value
         transform(&state)
         stateSubject.send(state)
-    }
-
-    private func trackBackgroundTask(_ taskToTrack: Task<Void, Never>) {
-        backgroundTasks.insert(taskToTrack)
-
-        Task { @MainActor [weak self] in
-            _ = await taskToTrack.result
-            self?.backgroundTasks.remove(taskToTrack)
-        }
-    }
-
-    deinit {
-        for task in backgroundTasks {
-            task.cancel()
-        }
     }
 }
 

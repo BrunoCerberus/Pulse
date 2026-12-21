@@ -71,7 +71,7 @@ struct SignInView: View {
 
     private func loadPendingCleanupError() {
         let defaults = UserDefaults.standard
-        if let message = defaults.string(forKey: SettingsViewModel.pendingCleanupErrorKey),
+        if let message = defaults.string(forKey: UserDataWiper.pendingCleanupErrorKey),
            !message.isEmpty
         {
             pendingCleanupError = message
@@ -79,7 +79,7 @@ struct SignInView: View {
     }
 
     private func dismissPendingCleanupError() {
-        UserDefaults.standard.removeObject(forKey: SettingsViewModel.pendingCleanupErrorKey)
+        UserDefaults.standard.removeObject(forKey: UserDataWiper.pendingCleanupErrorKey)
         pendingCleanupError = nil
     }
 

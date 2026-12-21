@@ -36,7 +36,6 @@ struct FeedDomainInteractorTests {
         let state = sut.currentState
         #expect(state.latestArticles.isEmpty)
         #expect(state.currentDigest == nil)
-        #expect(state.streamingText.isEmpty)
         #expect(!state.hasLoadedInitialData)
         #expect(state.selectedArticle == nil)
         // Initial state starts with loadingArticles to show processing animation immediately

@@ -36,7 +36,7 @@ final class AppLocalization: ObservableObject {
     }
 
     private init() {
-        let saved = UserDefaults.standard.string(forKey: "pulse.preferredLanguage")
+        let saved = UserDefaults.standard.string(forKey: UserDefaultsKeys.preferredLanguage)
         let initial = saved ?? (Locale.current.language.languageCode?.identifier ?? "en")
         language = initial
         _languageStorage = initial
@@ -51,7 +51,7 @@ final class AppLocalization: ObservableObject {
     func updateLanguage(_ code: String) {
         guard language != code else { return }
         language = code
-        UserDefaults.standard.set(code, forKey: "pulse.preferredLanguage")
+        UserDefaults.standard.set(code, forKey: UserDefaultsKeys.preferredLanguage)
     }
 
     /// Convenience shorthand that avoids referencing the actor-isolated `shared` property.

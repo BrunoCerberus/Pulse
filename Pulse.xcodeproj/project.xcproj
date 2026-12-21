@@ -74,6 +74,12 @@
           "inclusions": [
             "ArticleDetail/LiveActivities/TTSActivityAttributes.swift",
             "ArticleDetail/LiveActivities/TTSLockScreenView.swift",
+            "Configs/UserDefaultsKeys.swift",
+          ],
+        }, {
+          "target": "PulseWidgetExtensionTests",
+          "inclusions": [
+            "Configs/UserDefaultsKeys.swift",
           ],
         },
       ],

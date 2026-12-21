@@ -39,7 +39,7 @@ protocol InterestProfileService {
     /// Removes a single topic. No-op if `topicID` doesn't exist.
     func remove(topicID: String) async throws
 
-    /// Wipes every topic. Called from `SettingsViewModel.clearAllUserData`
+    /// Wipes every topic. Called from `UserDataWiper.clearAllUserData`
     /// on sign-out / account deletion.
     func resetProfile() async throws
 

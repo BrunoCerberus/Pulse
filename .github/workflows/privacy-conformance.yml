@@ -311,28 +311,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # SettingsViewModel.clearAllUserData() is the single private orchestrator
-          # that wipes SwiftData + L1/L2 + keychain + UserDefaults + ThemeManager
+          # UserDataWiper.clearAllUserData() is the single entry point that
+          # wipes SwiftData + L1/L2 + keychain + UserDefaults + ThemeManager
           # + widget data. Structural check: function exists AND both the
-          # sign-out and account-deletion handlers reference it.
+          # sign-out and account-deletion handlers in SettingsViewModel
+          # invoke it.
+          wiper="Pulse/Settings/Helpers/UserDataWiper.swift"
           svm="Pulse/Settings/ViewModel/SettingsViewModel.swift"
+          if [ ! -f "$wiper" ]; then
+            echo "::error file=$wiper::UserDataWiper.swift missing."
+            exit 1
+          fi
+          if ! rg -q 'static func clearAllUserData' "$wiper"; then
+            echo "::error file=$wiper::clearAllUserData() not defined. LGPD Art. 18 / GDPR Art. 17 / CCPA §1798.105 (right to erasure) require a single entry point that wipes all local user data."
+            exit 1
+          fi
           if [ ! -f "$svm" ]; then
             echo "::error file=$svm::SettingsViewModel.swift missing."
             exit 1
           fi
-          if ! rg -q 'func clearAllUserData' "$svm"; then
-            echo "::error file=$svm::clearAllUserData() not defined. LGPD Art. 18 / GDPR Art. 17 / CCPA §1798.105 (right to erasure) require a single entry point that wipes all local user data."
-            exit 1
-          fi
-          # Accept three call forms — all of which still satisfy the
-          # right-to-erasure invariant (cleanup runs from both handlers):
-          #   self?.clearAllUserData()      — legacy weak-self pattern
-          #   self.clearAllUserData()       — after `guard let self else { … }`
-          #   Self.clearAllUserData(...)    — static call with deps as args,
-          #                                   used when cleanup must survive
-          #                                   `self` being released by the
-          #                                   auth-state flip during sign-out
-          calls=$(rg -c '[Ss]elf\??\.clearAllUserData\(' "$svm" || echo 0)
+          # Both handlers must invoke the single entry point. The call form is
+          # `UserDataWiper.clearAllUserData(serviceLocator:themeManager:)` -
+          # deps captured before spawning the cleanup Task, because the
+          # auth-state flip can release the view model before the Task body
+          # ever runs.
+          calls=$(rg -c 'UserDataWiper\.clearAllUserData\(' "$svm" || echo 0)
           if [ "$calls" -lt 2 ]; then
             echo "::error file=$svm::clearAllUserData() is called from $calls site(s) in SettingsViewModel; sign-out and account-deletion handlers must both invoke it (see AGENTS.md item 17)."
             exit 1
@@ -348,24 +351,24 @@ jobs:
           # load-bearing erasure work lives in SignOutCleanup: wipeKeychain()
           # purges credential storage and deletePrivateCloudKitZones() removes
           # the user's private CloudKit data. Both must be invoked from
-          # SettingsViewModel (LGPD Art. 18 / GDPR Art. 17 / CCPA §1798.105 —
-          # right to erasure).
-          svm="Pulse/Settings/ViewModel/SettingsViewModel.swift"
-          if [ ! -f "$svm" ]; then
-            echo "::error file=$svm::SettingsViewModel.swift missing."
+          # UserDataWiper.clearAllUserData (LGPD Art. 18 / GDPR Art. 17 /
+          # CCPA §1798.105 - right to erasure).
+          wiper="Pulse/Settings/Helpers/UserDataWiper.swift"
+          if [ ! -f "$wiper" ]; then
+            echo "::error file=$wiper::UserDataWiper.swift missing."
             exit 1
           fi
           fail=0
-          if ! rg -q 'SignOutCleanup\.wipeKeychain\(' "$svm"; then
-            echo "::error file=$svm::SignOutCleanup.wipeKeychain(...) is not invoked. Right-to-erasure requires the keychain to be wiped on sign-out / account deletion."
+          if ! rg -q 'SignOutCleanup\.wipeKeychain\(' "$wiper"; then
+            echo "::error file=$wiper::SignOutCleanup.wipeKeychain(...) is not invoked. Right-to-erasure requires the keychain to be wiped on sign-out / account deletion."
             fail=1
           fi
-          if ! rg -q 'SignOutCleanup\.deletePrivateCloudKitZones\(' "$svm"; then
-            echo "::error file=$svm::SignOutCleanup.deletePrivateCloudKitZones(...) is not invoked. Right-to-erasure requires the user's private CloudKit zones to be deleted."
+          if ! rg -q 'SignOutCleanup\.deletePrivateCloudKitZones\(' "$wiper"; then
+            echo "::error file=$wiper::SignOutCleanup.deletePrivateCloudKitZones(...) is not invoked. Right-to-erasure requires the user's private CloudKit zones to be deleted."
             fail=1
           fi
           [ "$fail" -eq 0 ] || exit 1
-          echo "OK: keychain wipe + CloudKit zone deletion are wired from SettingsViewModel."
+          echo "OK: keychain wipe + CloudKit zone deletion are wired from UserDataWiper."
 
       - name: API-key env-var fallbacks are #if DEBUG-gated
         id: debug-gated-keys

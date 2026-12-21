@@ -16,6 +16,7 @@ struct MediaViewModelTests {
         mockMediaService.simulatedDelay = 0 // No delay for tests
         serviceLocator = ServiceLocator()
         serviceLocator.register(MediaService.self, instance: mockMediaService)
+        serviceLocator.register(SettingsService.self, instance: MockSettingsService())
         sut = MediaViewModel(serviceLocator: serviceLocator)
     }
 
