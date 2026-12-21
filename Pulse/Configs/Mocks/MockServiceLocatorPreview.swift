@@ -11,6 +11,7 @@ extension ServiceLocator {
         locator.register(BookmarksService.self, instance: MockBookmarksService())
         locator.register(SettingsService.self, instance: MockSettingsService())
         locator.register(StorageService.self, instance: MockStorageService())
+        locator.register(MediaService.self, instance: MockMediaService())
         locator.register(StoreKitService.self, instance: MockStoreKitService())
         locator.register(RemoteConfigService.self, instance: MockRemoteConfigService())
         locator.register(LLMService.self, instance: MockLLMService())
