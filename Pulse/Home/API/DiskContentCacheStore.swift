@@ -59,6 +59,11 @@ final class DiskContentCacheStore: ContentCacheStore {
             }
         }
 
+        // Rename cache files written under the pre-`country`-removal key format
+        // so an app update doesn't orphan offline headlines on disk. Must run
+        // before applying protection so migrated files are covered too.
+        migrateLegacyCountryKeyFiles()
+
         // Set file protection. The cache is only read while the app is foregrounded
         // (no background sync, no widget reads), so `.complete` is safe and gives the
         // strongest at-rest protection — files are unreadable while the device is locked.
@@ -102,6 +107,53 @@ final class DiskContentCacheStore: ContentCacheStore {
                 )
             }
         }
+    }
+
+    /// Renames cache files written under the old key format that embedded the
+    /// country code (`..._us`, `..._us_p<N>`) to the current format without it.
+    /// Without this, an app update renames keys on disk and the first offline
+    /// launch finds no cached headlines even though usable ones are still there.
+    /// Idempotent: once migrated, no `_us` files remain to rename.
+    private func migrateLegacyCountryKeyFiles() {
+        guard let files = try? fileManager.contentsOfDirectory(
+            at: cacheDirectory,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants],
+        ) else { return }
+
+        for file in files where file.pathExtension == "json" {
+            let stem = file.deletingPathExtension().lastPathComponent
+            guard let migratedStem = migratedKeyStem(for: stem) else { continue }
+            let target = cacheDirectory.appendingPathComponent(migratedStem + ".json")
+            do {
+                if fileManager.fileExists(atPath: target.path) {
+                    // A current-format file already exists; drop the stale legacy copy.
+                    try fileManager.removeItem(at: file)
+                } else {
+                    try fileManager.moveItem(at: file, to: target)
+                }
+            } catch {
+                Logger.shared.service(
+                    "Failed to migrate cache file \(file.lastPathComponent): \(error)",
+                    level: .warning,
+                )
+            }
+        }
+    }
+
+    /// Returns the country-free key for a legacy filename stem, or `nil` if the
+    /// stem already uses the current format. Only `breakingNews`, `topHeadlines`
+    /// and `categoryHeadlines` ever carried a country segment; `article`,
+    /// `media` and `featuredMedia` keys are unchanged.
+    private func migratedKeyStem(for stem: String) -> String? {
+        if stem.hasSuffix("_us") {
+            return String(stem.dropLast(3))
+        }
+        if let range = stem.range(of: "_us_p") {
+            let suffixStart = stem.index(range.lowerBound, offsetBy: 3) // skip "_us"
+            return String(stem[..<range.lowerBound]) + String(stem[suffixStart...])
+        }
+        return nil
     }
 
     func get<T>(for key: ContentCacheKey) -> CacheEntry<T>? {

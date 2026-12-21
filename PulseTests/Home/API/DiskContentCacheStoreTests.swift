@@ -208,4 +208,129 @@ struct DiskContentCacheStoreTests {
 
         #expect(FileManager.default.fileExists(atPath: emptyDirectory.path))
     }
+
+    // MARK: - Legacy Country-Key Migration Tests
+
+    /// Writes a cache file in the pre-`country`-removal `DiskCacheWrapper`
+    /// shape under the given (legacy) filename stem.
+    private func writeLegacyCacheFile(
+        name: String,
+        articles: [Article],
+        to directory: URL,
+    ) throws {
+        struct LegacyWrapper: Codable {
+            let timestamp: Date
+            let payload: Data
+        }
+        let payload = try JSONEncoder().encode(articles)
+        let wrapper = LegacyWrapper(timestamp: Date(), payload: payload)
+        try JSONEncoder().encode(wrapper).write(to: directory.appendingPathComponent(name + ".json"))
+    }
+
+    private func fileExists(_ name: String, in directory: URL) -> Bool {
+        FileManager.default.fileExists(atPath: directory.appendingPathComponent(name).path)
+    }
+
+    @Test("Migrates a legacy headlines file to the country-free key")
+    func migratesLegacyHeadlinesFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DiskContentCacheStore_LegacyHeadlines_\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let articles = Array(Article.mockArticles.prefix(2))
+        try writeLegacyCacheFile(name: "en_headlines_us_p1", articles: articles, to: directory)
+
+        let sut = DiskContentCacheStore(directory: directory)
+        let retrieved: CacheEntry<[Article]>? = sut.get(for: .topHeadlines(language: "en", page: 1))
+
+        let unwrapped = try #require(retrieved)
+        #expect(unwrapped.data.count == 2)
+        #expect(!fileExists("en_headlines_us_p1.json", in: directory))
+        #expect(fileExists("en_headlines_p1.json", in: directory))
+    }
+
+    @Test("Migrates a legacy breaking-news file to the country-free key")
+    func migratesLegacyBreakingFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DiskContentCacheStore_LegacyBreaking_\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let articles = Array(Article.mockArticles.prefix(1))
+        try writeLegacyCacheFile(name: "en_breaking_us", articles: articles, to: directory)
+
+        let sut = DiskContentCacheStore(directory: directory)
+        let retrieved: CacheEntry<[Article]>? = sut.get(for: .breakingNews(language: "en"))
+
+        let unwrapped = try #require(retrieved)
+        #expect(unwrapped.data.count == 1)
+        #expect(!fileExists("en_breaking_us.json", in: directory))
+        #expect(fileExists("en_breaking.json", in: directory))
+    }
+
+    @Test("Migrates a legacy category file to the country-free key")
+    func migratesLegacyCategoryFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DiskContentCacheStore_LegacyCategory_\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let articles = Array(Article.mockArticles.prefix(3))
+        try writeLegacyCacheFile(name: "en_category_technology_us_p1", articles: articles, to: directory)
+
+        let sut = DiskContentCacheStore(directory: directory)
+        let retrieved: CacheEntry<[Article]>? = sut.get(
+            for: .categoryHeadlines(language: "en", category: .technology, page: 1),
+        )
+
+        let unwrapped = try #require(retrieved)
+        #expect(unwrapped.data.count == 3)
+        #expect(!fileExists("en_category_technology_us_p1.json", in: directory))
+        #expect(fileExists("en_category_technology_p1.json", in: directory))
+    }
+
+    @Test("Drops a legacy file when the current-format file already exists")
+    func dropsLegacyFileWhenCurrentExists() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DiskContentCacheStore_LegacyConflict_\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let legacyArticles = Array(Article.mockArticles.prefix(2))
+        let currentArticles = Array(Article.mockArticles.prefix(1))
+        try writeLegacyCacheFile(name: "en_headlines_us_p1", articles: legacyArticles, to: directory)
+        try writeLegacyCacheFile(name: "en_headlines_p1", articles: currentArticles, to: directory)
+
+        let sut = DiskContentCacheStore(directory: directory)
+
+        // The stale legacy copy is removed; the current file is preserved.
+        #expect(!fileExists("en_headlines_us_p1.json", in: directory))
+        #expect(fileExists("en_headlines_p1.json", in: directory))
+
+        let retrieved: CacheEntry<[Article]>? = sut.get(for: .topHeadlines(language: "en", page: 1))
+        #expect(retrieved?.data.count == 1)
+    }
+
+    @Test("Leaves current-format files untouched during migration")
+    func leavesCurrentFormatFilesUntouched() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DiskContentCacheStore_Current_\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let twoArticles = Array(Article.mockArticles.prefix(2))
+        let oneArticle = Array(Article.mockArticles.prefix(1))
+        try writeLegacyCacheFile(name: "en_headlines_p1", articles: twoArticles, to: directory)
+        try writeLegacyCacheFile(name: "en_media_all_p1", articles: oneArticle, to: directory)
+
+        _ = DiskContentCacheStore(directory: directory)
+
+        #expect(fileExists("en_headlines_p1.json", in: directory))
+        #expect(fileExists("en_media_all_p1.json", in: directory))
+
+        let sut = DiskContentCacheStore(directory: directory)
+        let headlines: CacheEntry<[Article]>? = sut.get(for: .topHeadlines(language: "en", page: 1))
+        #expect(headlines?.data.count == 2)
+    }
 }

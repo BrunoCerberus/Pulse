@@ -8,6 +8,32 @@ import SwiftLlama
 
 // MARK: - LLM Model Manager
 
+/// The subset of `LLMModelManager` that `LiveLLMService` drives.
+///
+/// Extracted so tests can exercise manager state transitions (e.g. a
+/// memory-pressure unload) without a real GGUF model, and so the service's
+/// `isModelLoaded` reads the manager as the single source of truth instead of
+/// a cached status that can go stale when the manager unloads behind the
+/// service's back.
+protocol LLMModelManaging: AnyObject, Sendable {
+    var modelIsLoaded: Bool { get }
+    var modelIsAvailable: Bool { get }
+    func loadModel(progressHandler: @escaping @Sendable (Double) -> Void) async throws
+    func unloadModel() async
+    func cancelGeneration()
+    // swiftlint:disable:next function_parameter_count
+    func generate(
+        prompt: String,
+        systemPrompt: String,
+        maxTokens: Int,
+        stopSequences: [String],
+        temperature: Float,
+        topP: Float,
+    ) -> AsyncThrowingStream<String, Error>
+}
+
+extension LLMModelManager: LLMModelManaging {}
+
 /// Manages the lifecycle of the LLM model (loading, inference, unloading)
 ///
 /// Uses SwiftLlama (llama.cpp) for on-device inference with GGUF models.

@@ -15,7 +15,7 @@ import os
 /// All operations are designed to be called from the main actor context.
 /// Background inference is handled internally with proper continuation management.
 final class LiveLLMService: LLMService, @unchecked Sendable {
-    private let modelManager: LLMModelManager
+    private let modelManager: any LLMModelManaging
     private let modelStatusSubject = CurrentValueSubject<LLMModelStatus, Never>(.notLoaded)
 
     /// Streaming generation task (`generateStream`). Guarded by `lock` (H4) -
@@ -31,17 +31,18 @@ final class LiveLLMService: LLMService, @unchecked Sendable {
     }
 
     var isModelLoaded: Bool {
-        if case .ready = modelStatusSubject.value {
-            return true
-        }
-        return false
+        // Read the manager as the source of truth. A memory-warning unload can
+        // release the model without going through this service, which would
+        // otherwise leave a stale `.ready` status and make `loadModelIfNeeded`
+        // skip the reload.
+        modelManager.modelIsLoaded
     }
 
     var isModelAvailable: Bool {
         modelManager.modelIsAvailable
     }
 
-    init(modelManager: LLMModelManager = .shared) {
+    init(modelManager: any LLMModelManaging = LLMModelManager.shared) {
         self.modelManager = modelManager
     }
 
