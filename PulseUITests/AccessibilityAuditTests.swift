@@ -44,7 +44,7 @@ final class AccessibilityAuditTests: BaseUITestCase {
         // timeout *inside* the audit (not just while the audit runs) can't throw
         // an uncaught C++ exception and SIGABRT the runner. It takes the optional
         // because `issue.element` is `XCUIElement?` in the SDK CI builds with
-        // (Xcode 27.0) and may be non-optional in newer ones.
+        // (Xcode 27.2) and may be non-optional in newer ones.
         if exemptPlaybackProgress,
             description.contains("Hit area is too small"),
             safeLabel(issue.element) == "Playback progress" {
