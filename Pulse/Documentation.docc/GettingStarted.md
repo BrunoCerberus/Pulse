@@ -9,8 +9,8 @@ its Unidirectional Data Flow (UDF) architecture.
 
 ## Prerequisites
 
-- Xcode 27.0 or later
-- iOS 27.0 SDK (deployment target iOS 26.0)
+- Xcode 27.2 or later
+- iOS 27.2 SDK (deployment target iOS 26.0)
 
 ## Setup
 
