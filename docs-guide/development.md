@@ -4,8 +4,8 @@
 
 ## Requirements
 
-- Xcode 27.2+
-- iOS 26.0+ deployment target (iOS 27.2 SDK via Xcode 27.2)
+- Xcode 27.3+
+- iOS 26.0+ deployment target (iOS 27.3 SDK via Xcode 27.3)
 - Swift 6.2+
 
 ## Setup

@@ -1,9 +1,9 @@
 name: Runner Image Watch
 
-# .github/actions/setup-ios hard-fails when /Applications/Xcode_27.2*.app is
+# .github/actions/setup-ios hard-fails when /Applications/Xcode_27.3*.app is
 # absent:
 #
-#     echo "::error::Xcode 27.2 not found on runner"; exit 1
+#     echo "::error::Xcode 27.3 not found on runner"; exit 1
 #
 # That is the right behaviour — silently building on a different Xcode is worse
 # than stopping — but it means a GitHub runner-image rotation takes out every
@@ -11,7 +11,7 @@ name: Runner Image Watch
 # ci.yml, codeql.yml, docs.yml, release.yml and scheduled-tests.yml.
 #
 # This job boots one xcode-27 runner a week purely to inventory the installed
-# Xcodes. It warns (and opens a tracking issue) when the pinned 27.2 disappears,
+# Xcodes. It warns (and opens a tracking issue) when the pinned 27.3 disappears,
 # and notes when a newer Xcode shows up so the bump is a scheduled decision
 # rather than an emergency.
 
@@ -30,7 +30,7 @@ permissions: {}
 
 env:
   # Keep in sync with the glob in .github/actions/setup-ios/action.yml.
-  PINNED_XCODE: "27.2"
+  PINNED_XCODE: "27.3"
 
 jobs:
   inspect:
@@ -60,8 +60,8 @@ jobs:
           echo "::warning::Pinned Xcode ${PINNED_XCODE} is NOT on the xcode-27 image."
         fi
 
-        # Highest installed version, from the directory names (Xcode_27.2.1.app
-        # -> 27.2.1). `sort -V` orders them semantically.
+        # Highest installed version, from the directory names (Xcode_27.3.1.app
+        # -> 27.3.1). `sort -V` orders them semantically.
         NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
           | sed -E 's|.*/Xcode_([0-9.]+)\.app|\1|' \
           | sort -V | tail -1)
