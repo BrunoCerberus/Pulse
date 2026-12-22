@@ -61,9 +61,14 @@ jobs:
         fi
 
         # Highest installed version, from the directory names (Xcode_27.3.1.app
-        # -> 27.3.1). `sort -V` orders them semantically.
+        # -> 27.3.1). `-n` drops non-matching names (an
+        # Xcode_27.3_Release_Candidate.app directory would otherwise sort last
+        # as a full path), and a trailing `.0` is stripped so the
+        # Xcode_27.3.0.app symlink matches PINNED_XCODE rather than reading as
+        # newer. `sort -V` orders them semantically.
         NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
-          | sed -E 's|.*/Xcode_([0-9.]+)\.app|\1|' \
+          | sed -nE 's|.*/Xcode_([0-9.]+)\.app|\1|p' \
+          | sed -E 's|^([0-9]+\.[0-9]+)\.0$|\1|' \
           | sort -V | tail -1)
         NEWEST="${NEWEST:-unknown}"
         echo "newest=$NEWEST" >> "$GITHUB_OUTPUT"
