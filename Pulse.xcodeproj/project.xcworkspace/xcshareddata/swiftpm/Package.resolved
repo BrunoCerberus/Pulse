@@ -185,7 +185,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/BrunoCerberus/swift-llama-cpp.git",
       "state" : {
-        "revision" : "7c1b13e18bbb913198153ff49602f28a333e14c7"
+        "revision" : "9e37948ef095484c1b26628780c7b943de7824eb"
       }
     },
     {
