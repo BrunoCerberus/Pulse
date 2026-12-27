@@ -86,6 +86,13 @@ final class SearchDomainInteractor: CombineInteractor {
             }
     }
 
+    /// Drops the suggestion request still waiting on the debounce, plus any in flight, so neither
+    /// can repopulate suggestions after the query has been cleared.
+    private func cancelPendingSuggestions() {
+        suggestionQuerySubject.send("")
+        suggestionCancellable?.cancel()
+    }
+
     // swiftlint:disable:next cyclomatic_complexity
     func dispatch(action: DomainAction) {
         switch action {
@@ -134,6 +141,7 @@ final class SearchDomainInteractor: CombineInteractor {
         searchCancellable?.cancel()
 
         guard !trimmedQuery.isEmpty else {
+            cancelPendingSuggestions()
             updateState { state in
                 state.suggestions = []
                 state.results = []
@@ -232,6 +240,7 @@ final class SearchDomainInteractor: CombineInteractor {
 
     private func clearResults() {
         searchCancellable?.cancel()
+        cancelPendingSuggestions()
         updateState { state in
             state.query = ""
             state.results = []
