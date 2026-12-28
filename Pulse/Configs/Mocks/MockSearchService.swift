@@ -4,6 +4,9 @@ import Foundation
 final class MockSearchService: SearchService {
     var searchResult: Result<[Article], Error> = .success(Article.mockArticles)
     var suggestionsResult: [String] = ["Swift", "iOS", "Apple", "Technology"]
+    /// When set, returned from `getSuggestions(for:)` so a test controls when the request delivers.
+    var suggestionsPublisher: AnyPublisher<[String], Never>?
+    var getSuggestionsCallCount = 0
     var clearRecentSearchesCallCount = 0
     var lastSearchLanguage: String?
 
@@ -13,7 +16,9 @@ final class MockSearchService: SearchService {
     }
 
     func getSuggestions(for query: String) -> AnyPublisher<[String], Never> {
-        Just(suggestionsResult.filter { $0.localizedStandardContains(query) })
+        getSuggestionsCallCount += 1
+        return suggestionsPublisher
+            ?? Just(suggestionsResult.filter { $0.localizedStandardContains(query) })
             .eraseToAnyPublisher()
     }
 

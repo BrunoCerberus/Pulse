@@ -127,6 +127,24 @@ struct SearchDomainInteractorTests {
         #expect(sut.currentState.suggestions.isEmpty)
     }
 
+    @Test("Clear results cancels a suggestion request already in flight")
+    func clearResultsCancelsInFlightSuggestions() async throws {
+        let suggestions = PassthroughSubject<[String], Never>()
+        mockSearchService.suggestionsPublisher = suggestions.eraseToAnyPublisher()
+
+        sut.dispatch(action: .updateQuery("swift"))
+        let didStart = await waitForCondition(timeout: 5_000_000_000) { @MainActor [mockSearchService] in
+            mockSearchService.getSuggestionsCallCount == 1
+        }
+        #expect(didStart)
+
+        sut.dispatch(action: .clearResults)
+        suggestions.send(["Swift"])
+        try await waitForStateUpdate()
+
+        #expect(sut.currentState.suggestions.isEmpty)
+    }
+
     @Test("Restoring the same query right after clearing it reloads suggestions")
     func restoringClearedQueryReloadsSuggestions() async {
         mockSearchService.suggestionsResult = ["Swift", "iOS"]
