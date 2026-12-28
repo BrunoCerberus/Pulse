@@ -62,9 +62,11 @@ final class SearchDomainInteractor: CombineInteractor {
     }
 
     private func setupSuggestionDebounce() {
+        // Dedupe before the debounce so the empty query sent on clear always resets it; otherwise
+        // restoring the same query within the debounce window is dropped as a repeat.
         suggestionQuerySubject
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .removeDuplicates()
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .sink { [weak self] query in
                 guard let self, !query.isEmpty else { return }
                 fetchSuggestions(for: query)
@@ -84,6 +86,13 @@ final class SearchDomainInteractor: CombineInteractor {
                     state.suggestions = suggestions
                 }
             }
+    }
+
+    /// Drops the suggestion request still waiting on the debounce, plus any in flight, so neither
+    /// can repopulate suggestions after the query has been cleared.
+    private func cancelPendingSuggestions() {
+        suggestionQuerySubject.send("")
+        suggestionCancellable?.cancel()
     }
 
     // swiftlint:disable:next cyclomatic_complexity
@@ -134,6 +143,7 @@ final class SearchDomainInteractor: CombineInteractor {
         searchCancellable?.cancel()
 
         guard !trimmedQuery.isEmpty else {
+            cancelPendingSuggestions()
             updateState { state in
                 state.suggestions = []
                 state.results = []
@@ -232,6 +242,7 @@ final class SearchDomainInteractor: CombineInteractor {
 
     private func clearResults() {
         searchCancellable?.cancel()
+        cancelPendingSuggestions()
         updateState { state in
             state.query = ""
             state.results = []

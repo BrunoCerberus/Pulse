@@ -75,17 +75,16 @@ struct SearchDomainInteractorTests {
     }
 
     @Test("Update query triggers suggestions")
-    func updateQueryTriggersSuggestions() async throws {
+    func updateQueryTriggersSuggestions() async {
         mockSearchService.suggestionsResult = ["Swift", "SwiftUI", "Swift Testing"]
 
         sut.dispatch(action: .updateQuery("swift"))
 
-        // Wait for 300ms debounce + Combine scheduling overhead
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let state = sut.currentState
-        #expect(!state.suggestions.isEmpty)
-        #expect(state.suggestions.contains("Swift"))
+        // Poll rather than sleep: the 300ms debounce can overrun a fixed wait on a loaded runner
+        let didLoad = await waitForCondition(timeout: 5_000_000_000) { @MainActor [sut] in
+            sut.currentState.suggestions.contains("Swift")
+        }
+        #expect(didLoad)
     }
 
     @Test("Empty query clears suggestions")
@@ -100,6 +99,71 @@ struct SearchDomainInteractorTests {
 
         let state = sut.currentState
         #expect(state.suggestions.isEmpty)
+    }
+
+    @Test("Clearing the query before the debounce fires drops the pending suggestions")
+    func emptyQueryDropsPendingSuggestions() async throws {
+        mockSearchService.suggestionsResult = ["Swift", "iOS"]
+
+        sut.dispatch(action: .updateQuery("swift"))
+        sut.dispatch(action: .updateQuery(""))
+
+        // Outlast the 300ms debounce so a request left pending would have delivered by now
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+
+        #expect(sut.currentState.suggestions.isEmpty)
+    }
+
+    @Test("Clear results before the debounce fires drops the pending suggestions")
+    func clearResultsDropsPendingSuggestions() async throws {
+        mockSearchService.suggestionsResult = ["Swift", "iOS"]
+
+        sut.dispatch(action: .updateQuery("swift"))
+        sut.dispatch(action: .clearResults)
+
+        // Outlast the 300ms debounce so a request left pending would have delivered by now
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+
+        #expect(sut.currentState.suggestions.isEmpty)
+    }
+
+    @Test("Clear results cancels a suggestion request already in flight")
+    func clearResultsCancelsInFlightSuggestions() async throws {
+        let suggestions = PassthroughSubject<[String], Never>()
+        mockSearchService.suggestionsPublisher = suggestions.eraseToAnyPublisher()
+
+        sut.dispatch(action: .updateQuery("swift"))
+        let didStart = await waitForCondition(timeout: 5_000_000_000) { @MainActor [mockSearchService] in
+            mockSearchService.getSuggestionsCallCount == 1
+        }
+        #expect(didStart)
+
+        sut.dispatch(action: .clearResults)
+        suggestions.send(["Swift"])
+        try await waitForStateUpdate()
+
+        #expect(sut.currentState.suggestions.isEmpty)
+    }
+
+    @Test("Restoring the same query right after clearing it reloads suggestions")
+    func restoringClearedQueryReloadsSuggestions() async {
+        mockSearchService.suggestionsResult = ["Swift", "iOS"]
+
+        sut.dispatch(action: .updateQuery("swift"))
+        let didLoad = await waitForCondition(timeout: 5_000_000_000) { @MainActor [sut] in
+            sut.currentState.suggestions.contains("Swift")
+        }
+        #expect(didLoad)
+
+        // Both land inside one debounce window, so only the restored query is delivered
+        sut.dispatch(action: .updateQuery(""))
+        #expect(sut.currentState.suggestions.isEmpty)
+        sut.dispatch(action: .updateQuery("swift"))
+
+        let didReload = await waitForCondition(timeout: 5_000_000_000) { @MainActor [sut] in
+            sut.currentState.suggestions.contains("Swift")
+        }
+        #expect(didReload)
     }
 
     @Test("Empty query clears results and resets hasSearched")
