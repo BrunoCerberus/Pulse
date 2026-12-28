@@ -62,9 +62,11 @@ final class SearchDomainInteractor: CombineInteractor {
     }
 
     private func setupSuggestionDebounce() {
+        // Dedupe before the debounce so the empty query sent on clear always resets it; otherwise
+        // restoring the same query within the debounce window is dropped as a repeat.
         suggestionQuerySubject
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .removeDuplicates()
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .sink { [weak self] query in
                 guard let self, !query.isEmpty else { return }
                 fetchSuggestions(for: query)

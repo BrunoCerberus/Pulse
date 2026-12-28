@@ -127,6 +127,27 @@ struct SearchDomainInteractorTests {
         #expect(sut.currentState.suggestions.isEmpty)
     }
 
+    @Test("Restoring the same query right after clearing it reloads suggestions")
+    func restoringClearedQueryReloadsSuggestions() async {
+        mockSearchService.suggestionsResult = ["Swift", "iOS"]
+
+        sut.dispatch(action: .updateQuery("swift"))
+        let didLoad = await waitForCondition(timeout: 5_000_000_000) { @MainActor [sut] in
+            sut.currentState.suggestions.contains("Swift")
+        }
+        #expect(didLoad)
+
+        // Both land inside one debounce window, so only the restored query is delivered
+        sut.dispatch(action: .updateQuery(""))
+        #expect(sut.currentState.suggestions.isEmpty)
+        sut.dispatch(action: .updateQuery("swift"))
+
+        let didReload = await waitForCondition(timeout: 5_000_000_000) { @MainActor [sut] in
+            sut.currentState.suggestions.contains("Swift")
+        }
+        #expect(didReload)
+    }
+
     @Test("Empty query clears results and resets hasSearched")
     func emptyQueryClearsResults() async throws {
         mockSearchService.searchResult = .success(Article.mockArticles)
