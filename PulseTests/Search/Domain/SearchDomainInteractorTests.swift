@@ -277,101 +277,6 @@ struct SearchDomainInteractorTests {
         #expect(state.currentPage == 1)
     }
 
-    // MARK: - Load More Tests
-
-    @Test("Load more appends results")
-    func loadMoreAppendsResults() async throws {
-        // Need exactly 20 articles to set hasMorePages = true
-        mockSearchService.searchResult = .success(makeMockArticles(count: 20))
-
-        sut.dispatch(action: .updateQuery("test"))
-        sut.dispatch(action: .search)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let initialCount = sut.currentState.results.count
-        #expect(initialCount == 20)
-
-        // Set up new article for load more
-        mockSearchService.searchResult = .success(makeMockArticles(count: 1, idPrefix: "new"))
-
-        sut.dispatch(action: .loadMore)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let state = sut.currentState
-        #expect(state.results.count > initialCount)
-        #expect(state.currentPage == 2)
-    }
-
-    @Test("Load more deduplicates results")
-    func loadMoreDeduplicatesResults() async throws {
-        mockSearchService.searchResult = .success(Article.mockArticles)
-
-        sut.dispatch(action: .updateQuery("test"))
-        sut.dispatch(action: .search)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let initialCount = sut.currentState.results.count
-
-        // Return same articles - should be deduplicated
-        sut.dispatch(action: .loadMore)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let state = sut.currentState
-        // Count should not increase significantly due to deduplication
-        #expect(state.results.count == initialCount)
-    }
-
-    @Test("Load more handles rapid dispatches gracefully")
-    func loadMoreHandlesRapidDispatches() async throws {
-        mockSearchService.searchResult = .success(makeMockArticles(count: 20))
-
-        sut.dispatch(action: .updateQuery("test"))
-        sut.dispatch(action: .search)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let initialPage = sut.currentState.currentPage
-        #expect(initialPage == 1)
-
-        // Dispatch load more twice in quick succession
-        // Both may succeed due to async timing, which is acceptable
-        sut.dispatch(action: .loadMore)
-        sut.dispatch(action: .loadMore)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let state = sut.currentState
-        // Page should have advanced (at least once)
-        #expect(state.currentPage > initialPage)
-        // State should be consistent (not loading anymore)
-        #expect(!state.isLoadingMore)
-    }
-
-    @Test("Load more respects hasMorePages")
-    func loadMoreRespectsHasMorePages() async throws {
-        // Return fewer than 20 articles to indicate no more pages
-        mockSearchService.searchResult = .success(Array(Article.mockArticles.prefix(5)))
-
-        sut.dispatch(action: .updateQuery("test"))
-        sut.dispatch(action: .search)
-
-        try await Task.sleep(nanoseconds: 500_000_000)
-
-        let state = sut.currentState
-        #expect(!state.hasMorePages)
-
-        // Try to load more - should do nothing
-        sut.dispatch(action: .loadMore)
-
-        try await Task.sleep(nanoseconds: 200_000_000)
-
-        #expect(sut.currentState.currentPage == 1)
-    }
-
     // MARK: - Clear Results Tests
 
     @Test("Clear results resets state")
@@ -512,6 +417,103 @@ struct SearchDomainInteractorTests {
         #expect(state.hasSearched)
         #expect(!state.hasMorePages)
         #expect(state.error == nil)
+    }
+}
+
+// MARK: - Load More Tests
+
+extension SearchDomainInteractorTests {
+    @Test("Load more appends results")
+    func loadMoreAppendsResults() async throws {
+        // Need exactly 20 articles to set hasMorePages = true
+        mockSearchService.searchResult = .success(makeMockArticles(count: 20))
+
+        sut.dispatch(action: .updateQuery("test"))
+        sut.dispatch(action: .search)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let initialCount = sut.currentState.results.count
+        #expect(initialCount == 20)
+
+        // Set up new article for load more
+        mockSearchService.searchResult = .success(makeMockArticles(count: 1, idPrefix: "new"))
+
+        sut.dispatch(action: .loadMore)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let state = sut.currentState
+        #expect(state.results.count > initialCount)
+        #expect(state.currentPage == 2)
+    }
+
+    @Test("Load more deduplicates results")
+    func loadMoreDeduplicatesResults() async throws {
+        mockSearchService.searchResult = .success(Article.mockArticles)
+
+        sut.dispatch(action: .updateQuery("test"))
+        sut.dispatch(action: .search)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let initialCount = sut.currentState.results.count
+
+        // Return same articles - should be deduplicated
+        sut.dispatch(action: .loadMore)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let state = sut.currentState
+        // Count should not increase significantly due to deduplication
+        #expect(state.results.count == initialCount)
+    }
+
+    @Test("Load more handles rapid dispatches gracefully")
+    func loadMoreHandlesRapidDispatches() async throws {
+        mockSearchService.searchResult = .success(makeMockArticles(count: 20))
+
+        sut.dispatch(action: .updateQuery("test"))
+        sut.dispatch(action: .search)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let initialPage = sut.currentState.currentPage
+        #expect(initialPage == 1)
+
+        // Dispatch load more twice in quick succession
+        // Both may succeed due to async timing, which is acceptable
+        sut.dispatch(action: .loadMore)
+        sut.dispatch(action: .loadMore)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let state = sut.currentState
+        // Page should have advanced (at least once)
+        #expect(state.currentPage > initialPage)
+        // State should be consistent (not loading anymore)
+        #expect(!state.isLoadingMore)
+    }
+
+    @Test("Load more respects hasMorePages")
+    func loadMoreRespectsHasMorePages() async throws {
+        // Return fewer than 20 articles to indicate no more pages
+        mockSearchService.searchResult = .success(Array(Article.mockArticles.prefix(5)))
+
+        sut.dispatch(action: .updateQuery("test"))
+        sut.dispatch(action: .search)
+
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let state = sut.currentState
+        #expect(!state.hasMorePages)
+
+        // Try to load more - should do nothing
+        sut.dispatch(action: .loadMore)
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        #expect(sut.currentState.currentPage == 1)
     }
 }
 
