@@ -7,6 +7,7 @@ import Foundation
 /// points, draft adds that read the interactor's current text) map to `nil`
 /// and are excluded from this table.
 struct SettingsEventActionMap: DomainEventActionMap {
+    // swiftlint:disable:next cyclomatic_complexity
     func map(event: SettingsViewEvent) -> SettingsDomainAction? {
         switch event {
         case .onAppear:
