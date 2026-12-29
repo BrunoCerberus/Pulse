@@ -38,9 +38,7 @@ final class LiveForYouService: ForYouService {
             ? pool
             : pool.filter { !excludedIDs.contains($0.id) }
 
-        let scored = candidates.map { article in
-            ArticleScorer.score(article: article, articleTags: nil, profile: profile)
-        }
+        let scored = ArticleScorer.scoreAll(articles: candidates, profile: profile)
         return Array(
             scored
                 .filter { $0.score > 0 }

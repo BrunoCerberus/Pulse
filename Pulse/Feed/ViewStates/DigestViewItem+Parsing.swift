@@ -187,23 +187,57 @@ extension DigestViewItem {
         return result.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Computes word overlap ratio between two strings (0.0 to 1.0)
-    /// Uses significant words (>3 chars) to avoid matching on common stop words
-    private static func wordOverlap(_ lhs: String, _ rhs: String) -> Double {
-        let wordsLHS = Set(
-            lhs.lowercased()
+    /// Significant-word set (>3 chars, letters-only separators) used for
+    /// fuzzy overlap matching, avoiding matches on common stop words
+    private static func significantWords(_ text: String) -> Set<String> {
+        Set(
+            text.lowercased()
                 .split(whereSeparator: { !$0.isLetter })
-                .filter { $0.count > 3 },
+                .filter { $0.count > 3 }
+                .map(String.init),
         )
-        let wordsRHS = Set(
-            rhs.lowercased()
-                .split(whereSeparator: { !$0.isLetter })
-                .filter { $0.count > 3 },
-        )
-        guard !wordsLHS.isEmpty, !wordsRHS.isEmpty else { return 0 }
-        let intersection = wordsLHS.intersection(wordsRHS).count
-        let smaller = min(wordsLHS.count, wordsRHS.count)
-        return Double(intersection) / Double(smaller)
+    }
+
+    /// Order-preserving fuzzy dedup. Significant-word sets are computed once
+    /// per item, and an inverted word index counts shared words straight from
+    /// the postings, so only kept items sharing at least one word are scored:
+    /// zero word overlap can never exceed the 0.5 threshold, so the skipped
+    /// pairs cannot change the result. Worst case is still quadratic when
+    /// items share many common words; the win is that each comparison is a
+    /// dictionary count instead of re-tokenizing and intersecting two sets.
+    private static func deduplicateByWordOverlap(
+        _ items: [String],
+        skipComparisonFor: (String) -> Bool = { _ in false },
+    ) -> [String] {
+        var kept: [String] = []
+        var keptWordSets: [Set<String>] = []
+        var wordIndex: [String: [Int]] = [:]
+
+        for item in items {
+            let words = significantWords(item)
+            var isSimilar = false
+            if !skipComparisonFor(item), !words.isEmpty {
+                var sharedWordCounts: [Int: Int] = [:]
+                for word in words {
+                    for index in wordIndex[word] ?? [] {
+                        sharedWordCounts[index, default: 0] += 1
+                    }
+                }
+                isSimilar = sharedWordCounts.contains { index, shared in
+                    Double(shared) / Double(min(words.count, keptWordSets[index].count)) > 0.5
+                }
+            }
+            if isSimilar {
+                continue
+            }
+            let keptIndex = kept.count
+            kept.append(item)
+            keptWordSets.append(words)
+            for word in words {
+                wordIndex[word, default: []].append(keptIndex)
+            }
+        }
+        return kept
     }
 
     /// Removes duplicate and near-duplicate paragraphs/sentences from content
@@ -215,16 +249,7 @@ extension DigestViewItem {
 
         // Fuzzy paragraph deduplication
         if paragraphs.count > 1 {
-            var uniqueParagraphs: [String] = []
-
-            for paragraph in paragraphs {
-                let isSimilar = uniqueParagraphs.contains { existing in
-                    wordOverlap(existing, paragraph) > 0.5
-                }
-                if !isSimilar {
-                    uniqueParagraphs.append(paragraph)
-                }
-            }
+            let uniqueParagraphs = deduplicateByWordOverlap(paragraphs)
 
             if uniqueParagraphs.count < paragraphs.count {
                 return uniqueParagraphs.joined(separator: "\n\n")
@@ -237,20 +262,10 @@ extension DigestViewItem {
             .filter { !$0.isEmpty }
 
         if sentences.count > 2 {
-            var uniqueSentences: [String] = []
-
-            for sentence in sentences {
-                let normalized = sentence.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-                guard normalized.count > 10 else {
-                    uniqueSentences.append(sentence)
-                    continue
-                }
-                let isSimilar = uniqueSentences.contains { existing in
-                    wordOverlap(existing, sentence) > 0.5
-                }
-                if !isSimilar {
-                    uniqueSentences.append(sentence)
-                }
+            // Short fragments (<= 10 chars normalized) are kept as-is without
+            // comparison.
+            let uniqueSentences = deduplicateByWordOverlap(sentences) { sentence in
+                sentence.lowercased().trimmingCharacters(in: .whitespacesAndNewlines).count <= 10
             }
 
             if uniqueSentences.count < sentences.count {

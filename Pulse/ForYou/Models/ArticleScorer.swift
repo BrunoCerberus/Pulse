@@ -22,6 +22,62 @@ import Foundation
 /// 30–50-row profile converges cleanly and is **explainable** ("matched:
 /// AI, climate-change") which the "Why this?" affordance leans on.
 enum ArticleScorer {
+    /// Per-topic scoring inputs computed once and reused across articles:
+    /// time-decay and topic-ID lowercasing depend only on the profile, not
+    /// on the article being scored.
+    private struct PreparedTopic {
+        let topicID: String
+        let lowercasedID: String
+        let weight: Double
+    }
+
+    /// Cold-start fallback: without LLM extraction, match by canonical
+    /// category so seeded onboarding rows score above 0.
+    private static func fallbackTags(for article: Article) -> Set<String> {
+        guard let categoryRaw = article.category?.rawValue else { return [] }
+        return [categoryRaw.lowercased()]
+    }
+
+    private static func prepare(
+        profile: [InterestTopic],
+        now: Date,
+        halfLifeDays: Double,
+    ) -> (topics: [PreparedTopic], totalWeight: Double) {
+        let topics = profile.map { topic in
+            PreparedTopic(
+                topicID: topic.topicID,
+                lowercasedID: topic.topicID.lowercased(),
+                weight: max(0, topic.currentWeight(at: now, halfLifeDays: halfLifeDays)),
+            )
+        }
+        return (topics, topics.reduce(0) { $0 + $1.weight })
+    }
+
+    private static func score(
+        article: Article,
+        tags: Set<String>,
+        preparedTopics: [PreparedTopic],
+        totalWeight: Double,
+    ) -> ScoredArticle {
+        guard !tags.isEmpty else {
+            return ScoredArticle(article: article, score: 0, matchedTopics: [])
+        }
+
+        var matchedWeight = 0.0
+        var matchedTopics: [String] = []
+
+        for topic in preparedTopics where tags.contains(topic.lowercasedID) {
+            matchedWeight += topic.weight
+            matchedTopics.append(topic.topicID)
+        }
+
+        // Clamp into [0, 1]. `totalWeight == 0` means the profile decayed
+        // entirely — score 0, which keeps the For You section hidden until
+        // signals refresh.
+        let normalised = totalWeight > 0 ? min(1, max(0, matchedWeight / totalWeight)) : 0
+        return ScoredArticle(article: article, score: normalised, matchedTopics: matchedTopics)
+    }
+
     /// Scores `article` against `profile` using the article's extracted
     /// tags (or its category as a fallback).
     ///
@@ -44,35 +100,53 @@ enum ArticleScorer {
             if let articleTags, !articleTags.isEmpty {
                 return Set(articleTags.map { $0.lowercased() })
             }
-            // Cold-start fallback — without LLM extraction, we still match
-            // by canonical category so seeded onboarding rows score above 0.
-            if let categoryRaw = article.category?.rawValue {
-                return [categoryRaw.lowercased()]
-            }
-            return []
+            return Self.fallbackTags(for: article)
         }()
 
-        guard !tags.isEmpty, !profile.isEmpty else {
+        guard !profile.isEmpty else {
             return ScoredArticle(article: article, score: 0, matchedTopics: [])
         }
 
-        var matchedWeight = 0.0
-        var matchedTopics: [String] = []
-        var totalWeight = 0.0
+        let prepared = prepare(profile: profile, now: now, halfLifeDays: halfLifeDays)
+        return score(
+            article: article,
+            tags: tags,
+            preparedTopics: prepared.topics,
+            totalWeight: prepared.totalWeight,
+        )
+    }
 
-        for topic in profile {
-            let weight = max(0, topic.currentWeight(at: now, halfLifeDays: halfLifeDays))
-            totalWeight += weight
-            if tags.contains(topic.topicID.lowercased()) {
-                matchedWeight += weight
-                matchedTopics.append(topic.topicID)
-            }
+    /// Scores every article in `articles` against `profile`, hoisting the
+    /// per-topic work (time-decay, lowercasing, total weight) out of the
+    /// per-article loop. Equivalent to mapping
+    /// `score(article:articleTags:profile:now:halfLifeDays:)` with nil tags
+    /// over `articles`, but O(profile) once instead of once per article.
+    ///
+    /// - Parameters:
+    ///   - articles: The candidate articles.
+    ///   - profile: The user's interest topics.
+    ///   - now: Reference date for decay (override in tests).
+    ///   - halfLifeDays: Half-life for time-decay of profile weights.
+    /// - Returns: One `ScoredArticle` per input article, in input order.
+    static func scoreAll(
+        articles: [Article],
+        profile: [InterestTopic],
+        now: Date = .now,
+        halfLifeDays: Double = 30.0,
+    ) -> [ScoredArticle] {
+        guard !articles.isEmpty, !profile.isEmpty else {
+            return articles.map { ScoredArticle(article: $0, score: 0, matchedTopics: []) }
         }
 
-        // Clamp into [0, 1]. `totalWeight == 0` means the profile decayed
-        // entirely — score 0, which keeps the For You section hidden until
-        // signals refresh.
-        let normalised = totalWeight > 0 ? min(1, max(0, matchedWeight / totalWeight)) : 0
-        return ScoredArticle(article: article, score: normalised, matchedTopics: matchedTopics)
+        let prepared = prepare(profile: profile, now: now, halfLifeDays: halfLifeDays)
+        return articles.map { article in
+            let tags = Self.fallbackTags(for: article)
+            return score(
+                article: article,
+                tags: tags,
+                preparedTopics: prepared.topics,
+                totalWeight: prepared.totalWeight,
+            )
+        }
     }
 }
