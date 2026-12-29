@@ -189,14 +189,20 @@ struct ArticleScorerTests {
         // what mapping score produces too.
         parityCheck(profile: [])
 
-        // Fully decayed profile: topics exist but their weights have decayed
-        // far below any practical threshold, exercising the clamped-division
-        // path in both implementations.
+        // Heavily decayed profile: weights are tiny but still positive, so the
+        // normalised score must stay identical between both implementations.
         parityCheck(profile: [
             makeTopic(topicID: "technology", weight: 1,
                       lastReinforcedAt: Self.baseDate.addingTimeInterval(-400 * 86400)),
             makeTopic(topicID: "sports", weight: 1,
                       lastReinforcedAt: Self.baseDate.addingTimeInterval(-500 * 86400)),
+        ])
+
+        // Zero-weight topics: totalWeight is 0, so both implementations take
+        // the clamped-division branch and score everything 0.
+        parityCheck(profile: [
+            makeTopic(topicID: "technology", weight: 0),
+            makeTopic(topicID: "sports", weight: 0),
         ])
     }
 }
