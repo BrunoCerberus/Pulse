@@ -161,4 +161,48 @@ struct ArticleScorerTests {
         #expect(result.score >= 0)
         #expect(result.score <= 1)
     }
+
+    @Test("scoreAll matches mapping score for the same inputs")
+    func scoreAllParityWithScore() {
+        let articles = [
+            makeArticle(category: .technology),
+            makeArticle(category: nil),
+            makeArticle(category: .sports),
+        ]
+
+        func parityCheck(profile: [InterestTopic], now: Date = Self.baseDate) {
+            let batch = ArticleScorer.scoreAll(articles: articles, profile: profile, now: now)
+            let mapped = articles.map {
+                ArticleScorer.score(article: $0, profile: profile, now: now)
+            }
+            #expect(batch == mapped)
+        }
+
+        // Fresh profile with a mix of matching and non-matching topics.
+        parityCheck(profile: [
+            makeTopic(topicID: "technology", weight: 2),
+            makeTopic(topicID: "ai", weight: 1,
+                      lastReinforcedAt: Self.baseDate.addingTimeInterval(-30 * 86400)),
+        ])
+
+        // Empty profile: scoreAll short-circuits to score-0 entries, which is
+        // what mapping score produces too.
+        parityCheck(profile: [])
+
+        // Heavily decayed profile: weights are tiny but still positive, so the
+        // normalised score must stay identical between both implementations.
+        parityCheck(profile: [
+            makeTopic(topicID: "technology", weight: 1,
+                      lastReinforcedAt: Self.baseDate.addingTimeInterval(-400 * 86400)),
+            makeTopic(topicID: "sports", weight: 1,
+                      lastReinforcedAt: Self.baseDate.addingTimeInterval(-500 * 86400)),
+        ])
+
+        // Zero-weight topics: totalWeight is 0, so both implementations take
+        // the clamped-division branch and score everything 0.
+        parityCheck(profile: [
+            makeTopic(topicID: "technology", weight: 0),
+            makeTopic(topicID: "sports", weight: 0),
+        ])
+    }
 }
