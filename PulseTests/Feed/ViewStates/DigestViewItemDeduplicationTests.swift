@@ -48,9 +48,9 @@ struct DigestViewItemDeduplicationTests {
 
     @Test("Sentences of 10 chars or fewer are kept without comparison")
     func shortSentencesNeverDropped() {
-        // Both "AI up" fragments are <= 10 chars normalized, so the
+        // Both "Tech up" fragments are <= 10 chars normalized, so the
         // duplicate is kept even though it is identical to the first.
-        let content = "AI up. AI up. The technology industry grew quickly this year"
+        let content = "Tech up. Tech up. The technology industry grew quickly this year"
         #expect(DigestViewItem.deduplicateContent(content) == content)
     }
 
