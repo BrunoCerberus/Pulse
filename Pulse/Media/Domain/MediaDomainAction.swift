@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Media domain interactor.
 enum MediaDomainAction: Equatable {
     /// Load initial data (featured media and first page of media items).

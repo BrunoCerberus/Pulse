@@ -1,5 +1,3 @@
-import Foundation
-
 enum SearchViewEvent: Equatable {
     case onQueryChanged(String)
     case onSearch

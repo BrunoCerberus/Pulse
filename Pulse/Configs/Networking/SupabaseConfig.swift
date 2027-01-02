@@ -4,17 +4,12 @@ import Foundation
 /// Protocol for supplying the Supabase project URL (dependency-injection seam).
 protocol SupabaseURLProviding: Sendable {
     var url: String { get }
-    var isConfigured: Bool { get }
 }
 
 /// Default `SupabaseURLProviding` implementation backed by `SupabaseConfig`.
 struct SupabaseURLProvider: SupabaseURLProviding {
     var url: String {
         SupabaseConfig.url
-    }
-
-    var isConfigured: Bool {
-        SupabaseConfig.isConfigured
     }
 }
 

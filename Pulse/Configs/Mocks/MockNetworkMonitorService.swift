@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Mock implementation of `NetworkMonitorService` for testing and previews.
 final class MockNetworkMonitorService: NetworkMonitorService {

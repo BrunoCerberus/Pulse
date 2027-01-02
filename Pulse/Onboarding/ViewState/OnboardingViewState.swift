@@ -1,5 +1,3 @@
-import Foundation
-
 struct OnboardingViewState: Equatable {
     var currentPage: OnboardingPage
     var isLastPage: Bool

@@ -12,7 +12,7 @@ struct RootView: View {
     @StateObject private var themeManager = ThemeManager.shared
     @StateObject private var lockManager = AppLockManager.shared
     @StateObject private var appLocalization = AppLocalization.shared
-    @AppStorage("pulse.hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage(UserDefaultsKeys.hasCompletedOnboarding) private var hasCompletedOnboarding = false
 
     let serviceLocator: ServiceLocator
 

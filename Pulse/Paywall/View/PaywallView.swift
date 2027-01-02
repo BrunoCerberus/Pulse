@@ -252,7 +252,6 @@ struct PaywallView: View {
                             product: product,
                             isSelected: viewModel.selectedProduct?.id == product.id,
                             onSelect: { viewModel.handle(event: .productSelected(product)) },
-                            onPurchase: { viewModel.handle(event: .purchaseRequested(product)) },
                         )
                     }
                 }
@@ -338,7 +337,6 @@ private struct ProductButton: View {
     let product: Product
     let isSelected: Bool
     let onSelect: () -> Void
-    let onPurchase: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -412,15 +410,6 @@ private extension Product.SubscriptionPeriod {
         @unknown default:
             return ""
         }
-    }
-}
-
-// MARK: - Coordinator
-
-enum PaywallCoordinator {
-    @MainActor
-    static func start(serviceLocator: ServiceLocator) -> some View {
-        PaywallView(viewModel: PaywallViewModel(serviceLocator: serviceLocator))
     }
 }
 

@@ -1,5 +1,3 @@
-import Foundation
-
 final class MockContentCacheStore: ContentCacheStore {
     private var storage: [String: Any] = [:]
 

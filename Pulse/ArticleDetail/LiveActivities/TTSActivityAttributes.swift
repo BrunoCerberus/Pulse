@@ -1,5 +1,4 @@
 import ActivityKit
-import Foundation
 
 /// Attributes describing a Text-to-Speech playback Live Activity.
 ///

@@ -1,5 +1,3 @@
-import Foundation
-
 extension DigestViewItem {
     /// Computes category breakdown from source articles.
     func computeTopicsBreakdown(from sourceArticles: [FeedSourceArticle]) -> [(NewsCategory, Int)] {

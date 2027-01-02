@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the mini player and queue sheet.
 struct PlaybackViewState: Equatable {
     /// Whether the mini player should be shown at all.

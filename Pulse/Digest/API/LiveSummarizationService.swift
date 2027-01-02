@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Live implementation of SummarizationService for AI-powered article summarization.
 ///

@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Search feature.
 ///
 /// This state is owned by `SearchDomainInteractor` and published via `statePublisher`.

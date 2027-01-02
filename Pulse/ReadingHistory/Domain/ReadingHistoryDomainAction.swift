@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Reading History domain interactor.
 enum ReadingHistoryDomainAction: Equatable {
     /// Load all read articles from local storage.

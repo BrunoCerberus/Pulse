@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 struct OnboardingEventActionMap: DomainEventActionMap {
     func map(event: OnboardingViewEvent) -> OnboardingDomainAction? {

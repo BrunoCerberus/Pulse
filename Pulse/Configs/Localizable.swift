@@ -5,8 +5,6 @@
 //  Created by bruno on localization.
 //
 
-import Foundation
-
 /// Localizable wrapper providing easy access to localized strings.
 ///
 /// This struct provides a centralized way to access localized strings throughout the app.
@@ -134,11 +132,6 @@ struct Localizable {
         /// "Terms of Service" link label
         static var termsOfService: String {
             AppLocalization.localized("legal.terms_of_service")
-        }
-
-        /// Attribution note shown near third-party article content
-        static var contentAttribution: String {
-            AppLocalization.localized("legal.content_attribution")
         }
 
         /// AI accuracy disclaimer shown near AI-generated content

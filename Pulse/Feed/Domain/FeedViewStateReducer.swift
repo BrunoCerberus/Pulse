@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `FeedDomainState` into `FeedViewState`.
 ///

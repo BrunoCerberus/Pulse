@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Maps `SearchViewEvent`s to `SearchDomainAction`s.
 ///

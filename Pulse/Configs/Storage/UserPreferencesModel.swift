@@ -1,4 +1,3 @@
-import Foundation
 import SwiftData
 
 /// SwiftData model for persisting user preferences locally.

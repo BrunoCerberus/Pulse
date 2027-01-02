@@ -1,4 +1,3 @@
-import Foundation
 import MediaPlayer
 
 /// Owns the system media surface for the playback queue: Now Playing metadata

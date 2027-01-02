@@ -108,13 +108,6 @@ final class PaywallViewModel: ObservableObject, CombineViewModel {
         return dataViewState.shouldDismiss
     }
 
-    var isLoading: Bool {
-        if case .loading = viewState {
-            return true
-        }
-        return false
-    }
-
     var error: String? {
         if case let .error(message) = viewState {
             return message

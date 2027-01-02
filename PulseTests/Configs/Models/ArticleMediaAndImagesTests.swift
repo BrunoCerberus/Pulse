@@ -25,6 +25,23 @@ struct ArticleMediaAndImagesTests {
         #expect(article.displayImageURL == "https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg")
     }
 
+    @Test("displayImageURL falls back to imageURL when the YouTube ID is malformed")
+    func displayImageURLFallsBackForMalformedYouTubeID() {
+        let article = Article(
+            title: "Test Video",
+            source: testSource,
+            url: "https://example.com",
+            imageURL: "https://example.com/fallback.jpg",
+            publishedAt: fixedDate,
+            mediaType: .video,
+            mediaURL: "https://www.youtube.com/watch?v=short",
+        )
+
+        // "short" fails the 11-character allowlist, so no bogus thumbnail is
+        // produced and displayImageURL falls through to imageURL.
+        #expect(article.displayImageURL == "https://example.com/fallback.jpg")
+    }
+
     @Test("displayImageURL returns thumbnail when no YouTube URL")
     func displayImageURLReturnsThumbnail() {
         let article = Article(

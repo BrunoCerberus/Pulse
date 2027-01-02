@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions dispatched to `CloudSyncDomainInteractor`.
 enum CloudSyncDomainAction: Equatable {
     /// Start observing CloudKit + iCloud account notifications.

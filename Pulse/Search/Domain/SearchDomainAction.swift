@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Search domain interactor.
 ///
 /// These actions handle search query management, result pagination,

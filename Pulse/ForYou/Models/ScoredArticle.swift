@@ -1,5 +1,3 @@
-import Foundation
-
 /// An article paired with its computed personalization score and the
 /// matched topics that contributed to that score.
 ///

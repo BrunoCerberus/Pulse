@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Summarization domain interactor.
 ///
 /// These actions control the on-device AI article summarization feature,

@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents all navigable destinations in the app.
 ///
 /// Used with NavigationStack's `navigationDestination(for: Page.self)` to enable

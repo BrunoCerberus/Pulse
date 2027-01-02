@@ -1,5 +1,3 @@
-import Foundation
-
 enum OnboardingDomainAction: Equatable {
     case nextPage
     case goToPage(OnboardingPage)

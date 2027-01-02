@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `ArticleDetailDomainState` into `ArticleDetailViewState`.
 ///

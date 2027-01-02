@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 final class MockTextToSpeechService: TextToSpeechService {
     private let playbackStateSubject = CurrentValueSubject<TTSPlaybackState, Never>(.idle)
@@ -78,17 +77,5 @@ final class MockTextToSpeechService: TextToSpeechService {
     func simulateStaleCancelCallback() {
         progressSubject.send(0.0)
         playbackStateSubject.send(.idle)
-    }
-
-    func reset() {
-        speakCallCount = 0
-        lastSpokenText = nil
-        lastLanguage = nil
-        lastRate = nil
-        pauseCallCount = 0
-        resumeCallCount = 0
-        stopCallCount = 0
-        playbackStateSubject.send(.idle)
-        progressSubject.send(0.0)
     }
 }

@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Protocol defining the interface for fetching news articles.
 ///

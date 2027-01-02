@@ -1,6 +1,3 @@
-import Combine
-import Foundation
-
 /// A `@unchecked Sendable` box that allows non-Sendable values to cross
 /// isolation boundaries inside `Task` closures.
 ///

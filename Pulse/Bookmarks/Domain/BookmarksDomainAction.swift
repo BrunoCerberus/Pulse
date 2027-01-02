@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Bookmarks domain interactor.
 ///
 /// These actions manage the user's saved articles for offline reading,

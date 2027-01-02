@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Protocol for article summarization operations
 protocol SummarizationService {

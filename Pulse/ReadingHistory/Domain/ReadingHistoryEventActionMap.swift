@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Maps `ReadingHistoryViewEvent`s to `ReadingHistoryDomainAction`s.
 struct ReadingHistoryEventActionMap: DomainEventActionMap {

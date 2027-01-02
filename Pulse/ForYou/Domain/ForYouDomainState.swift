@@ -1,5 +1,3 @@
-import Foundation
-
 /// Domain state for the For You carousel.
 ///
 /// Owned by `ForYouDomainInteractor` and published via `statePublisher`.

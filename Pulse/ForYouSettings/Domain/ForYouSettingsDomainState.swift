@@ -1,5 +1,3 @@
-import Foundation
-
 /// Domain state for the For You settings screen.
 ///
 /// Mirrors the shape of `BookmarksDomainState` — feature is small and

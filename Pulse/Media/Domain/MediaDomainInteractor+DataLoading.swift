@@ -1,5 +1,4 @@
 import Combine
-import EntropyCore
 import Foundation
 
 // MARK: - Data Loading Helpers
@@ -18,25 +17,6 @@ extension MediaDomainInteractor {
     }
 
     // MARK: - Language Preferences
-
-    func loadPreferredLanguage() {
-        settingsService.fetchPreferences()
-            .receive(on: DispatchQueue.main)
-            .sink(
-                receiveCompletion: { completion in
-                    if case let .failure(error) = completion {
-                        Logger.shared.service(
-                            "MediaDomainInteractor: Failed to load preferences: \(error)",
-                            level: .warning,
-                        )
-                    }
-                },
-                receiveValue: { [weak self] preferences in
-                    self?.preferredLanguage = preferences.preferredLanguage
-                },
-            )
-            .store(in: &cancellables)
-    }
 
     func checkLanguageChange() {
         let previousLanguage = preferredLanguage

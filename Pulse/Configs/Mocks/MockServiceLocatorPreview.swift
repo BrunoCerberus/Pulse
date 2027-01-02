@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Pre-wired `ServiceLocator`s for SwiftUI previews and tests.
 extension ServiceLocator {

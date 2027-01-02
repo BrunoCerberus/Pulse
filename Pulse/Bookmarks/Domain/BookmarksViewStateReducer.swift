@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `BookmarksDomainState` into `BookmarksViewState`.
 struct BookmarksViewStateReducer: ViewStateReducing {

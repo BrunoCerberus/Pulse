@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Constants
 
 extension MediaView {
@@ -14,10 +12,6 @@ extension MediaView {
 
         static var latest: String {
             AppLocalization.localized("media.latest")
-        }
-
-        static var all: String {
-            AppLocalization.localized("media.all_types")
         }
 
         static var errorTitle: String {

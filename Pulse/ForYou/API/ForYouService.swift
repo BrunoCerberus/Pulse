@@ -1,5 +1,3 @@
-import Foundation
-
 /// Protocol for the For You feed service — composes the user's interest
 /// profile with a pool of candidate articles to produce a ranked list.
 ///

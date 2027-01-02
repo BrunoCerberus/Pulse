@@ -1,5 +1,3 @@
-import Foundation
-
 /// Events emitted by the mini player and queue sheet.
 enum PlaybackViewEvent: Equatable {
     case onPlayPauseTapped

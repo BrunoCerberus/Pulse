@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Bookmarks feature.
 ///
 /// This state is owned by `BookmarksDomainInteractor` and published via `statePublisher`.

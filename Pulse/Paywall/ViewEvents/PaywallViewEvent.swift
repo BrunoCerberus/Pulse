@@ -5,7 +5,6 @@
 //  Created by bruno on paywall functionality.
 //
 
-import Foundation
 import StoreKit
 
 /// User/intention events originating from the Paywall view.

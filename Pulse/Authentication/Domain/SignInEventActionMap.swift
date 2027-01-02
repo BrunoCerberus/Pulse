@@ -1,6 +1,4 @@
 import EntropyCore
-import Foundation
-import UIKit
 
 /// Maps `SignInViewEvent`s to `AuthDomainAction`s.
 struct SignInEventActionMap: DomainEventActionMap {

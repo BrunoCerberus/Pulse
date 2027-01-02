@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Settings feature.
 ///
 /// This state is owned by `SettingsDomainInteractor` and published via `statePublisher`.

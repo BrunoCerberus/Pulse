@@ -1,5 +1,3 @@
-import Foundation
-
 /// Events that can be triggered from the Bookmarks view.
 ///
 /// These events are handled by the `BookmarksViewModel` and mapped

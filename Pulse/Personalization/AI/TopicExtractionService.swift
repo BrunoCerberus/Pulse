@@ -1,5 +1,3 @@
-import Foundation
-
 /// Protocol for on-device topic extraction.
 ///
 /// Given an article's title (and optional summary), returns 0–5 lowercase

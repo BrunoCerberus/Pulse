@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `PlaybackDomainState` into `PlaybackViewState`.
 struct PlaybackViewStateReducer: ViewStateReducing {

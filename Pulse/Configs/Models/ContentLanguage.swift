@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the available content languages for news articles.
 ///
 /// Used by the backend's `language` column to filter articles by language.

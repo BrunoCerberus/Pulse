@@ -1,5 +1,3 @@
-import Foundation
-
 final class MockRemoteConfigService: RemoteConfigService, @unchecked Sendable {
     var supabaseURLValue: String?
     var shouldThrowOnFetch = false

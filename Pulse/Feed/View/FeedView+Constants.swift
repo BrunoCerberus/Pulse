@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Constants
 
 extension FeedView {
@@ -40,24 +38,12 @@ extension FeedView {
             AppLocalization.localized("feed.listen_briefing_hint")
         }
 
-        static var emptyTitle: String {
-            AppLocalization.localized("feed.empty.title")
-        }
-
-        static var emptyMessage: String {
-            AppLocalization.localized("feed.empty.message")
-        }
-
         static var errorTitle: String {
             AppLocalization.localized("feed.error.title")
         }
 
         static var tryAgain: String {
             AppLocalization.localized("common.try_again")
-        }
-
-        static var startReading: String {
-            AppLocalization.localized("feed.start_reading")
         }
 
         static var offlineTitle: String {

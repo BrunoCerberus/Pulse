@@ -1,6 +1,5 @@
 import Combine
 import EntropyCore
-import Foundation
 
 /// A decorator that wraps a NewsService implementation and adds tiered caching.
 ///
@@ -13,14 +12,6 @@ import Foundation
 final class CachingNewsService: NewsService {
     private let wrapped: NewsService
     private let cacheEngine: TieredCacheEngine
-
-    /// Upper bound on how stale an L2 entry may be to still satisfy an *online*
-    /// network-error fallback. Deliberately longer than `DiskContentCacheStore.diskTTL`
-    /// (the normal L2-hit window): when the backend is reachable-but-failing it's
-    /// better to serve slightly-older-than-TTL content than an error, but it MUST
-    /// stay bounded so a dead backend eventually surfaces an error instead of
-    /// looking like success forever (and pull-to-refresh silently no-opping).
-    static let networkErrorStaleGrace: TimeInterval = TieredCacheEngine.networkErrorStaleGrace
 
     /// Creates a new caching news service.
     /// - Parameters:

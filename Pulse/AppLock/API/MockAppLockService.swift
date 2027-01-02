@@ -1,5 +1,3 @@
-import Foundation
-
 /// Mock implementation of `AppLockService` for testing and previews.
 final class MockAppLockService: AppLockService {
     var isEnabled: Bool = false

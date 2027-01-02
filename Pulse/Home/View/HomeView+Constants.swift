@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Constants
 
 extension HomeView {
@@ -18,10 +16,6 @@ extension HomeView {
 
         static var emptyMessage: String {
             AppLocalization.localized("home.empty.message")
-        }
-
-        static var breaking: String {
-            AppLocalization.localized("home.breaking")
         }
 
         static var tryAgain: String {

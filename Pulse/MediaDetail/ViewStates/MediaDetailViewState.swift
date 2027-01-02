@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the Media Detail screen.
 struct MediaDetailViewState: Equatable {
     /// The media article being displayed.

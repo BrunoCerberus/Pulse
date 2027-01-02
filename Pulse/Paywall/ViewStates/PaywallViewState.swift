@@ -5,7 +5,6 @@
 //  Created by bruno on paywall functionality.
 //
 
-import Foundation
 import StoreKit
 
 /// High-level UI state for the Paywall view.

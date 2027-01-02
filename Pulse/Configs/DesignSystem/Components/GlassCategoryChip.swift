@@ -9,8 +9,6 @@ struct GlassCategoryChip: View {
     var isSelected: Bool
     var showIcon: Bool
 
-    @Environment(\.colorScheme) private var colorScheme
-
     enum ChipStyle {
         case small
         case medium
@@ -92,7 +90,6 @@ struct GlassCategoryButton: View {
     var isSelected: Bool
     let action: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(

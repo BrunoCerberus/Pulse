@@ -73,8 +73,6 @@ struct StickySectionHeader: View {
     let title: String
     var showBackground: Bool
 
-    @Environment(\.colorScheme) private var colorScheme
-
     init(_ title: String, showBackground: Bool = true) {
         self.title = title
         self.showBackground = showBackground

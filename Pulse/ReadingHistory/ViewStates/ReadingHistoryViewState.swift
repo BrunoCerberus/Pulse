@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the Reading History screen.
 struct ReadingHistoryViewState: Equatable {
     /// Read articles as view items for display.

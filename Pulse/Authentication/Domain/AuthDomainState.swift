@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Authentication feature.
 ///
 /// This state is owned by `AuthDomainInteractor` and published via `statePublisher`.

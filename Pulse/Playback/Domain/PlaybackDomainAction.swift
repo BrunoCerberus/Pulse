@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Playback domain interactor.
 ///
 /// These actions control the global playback queue (mini player + queue

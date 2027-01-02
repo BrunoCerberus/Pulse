@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the Summarization sheet.
 ///
 /// This state is computed from `SummarizationDomainState` via `SummarizationViewStateReducer`

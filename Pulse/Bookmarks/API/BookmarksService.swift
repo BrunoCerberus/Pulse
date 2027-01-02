@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Protocol defining the interface for managing bookmarked articles.
 ///

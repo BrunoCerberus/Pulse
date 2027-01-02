@@ -1,5 +1,3 @@
-import Foundation
-
 /// In-memory mock of `BriefingCacheService` for tests / SwiftUI previews.
 final class MockBriefingCacheService: BriefingCacheService, @unchecked Sendable {
     private(set) var storedBriefing: PregeneratedBriefing?

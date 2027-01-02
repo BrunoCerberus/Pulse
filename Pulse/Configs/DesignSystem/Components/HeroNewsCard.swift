@@ -27,7 +27,6 @@ struct HeroNewsCard: View {
 
     @State private var isPulsing = false
     @State private var hasStartedPulsing = false
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -215,8 +214,6 @@ struct FeaturedArticleCard: View {
 
     let item: ArticleViewItem
     let onTap: () -> Void
-
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button {

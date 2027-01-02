@@ -1,4 +1,3 @@
-import EntropyCore
 import SwiftUI
 
 struct SettingsMutedContentSection: View {

@@ -1,6 +1,5 @@
 import AVFoundation
 import Combine
-import EntropyCore
 import Foundation
 
 /// Live implementation of `PlaybackQueueService`.

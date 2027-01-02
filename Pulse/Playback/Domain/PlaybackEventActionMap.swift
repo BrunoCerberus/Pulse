@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Maps `PlaybackViewEvent`s to `PlaybackDomainAction`s.
 struct PlaybackEventActionMap: DomainEventActionMap {

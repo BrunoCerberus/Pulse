@@ -1,5 +1,3 @@
-import Foundation
-
 /// Central registry of UserDefaults keys.
 ///
 /// Keys prefixed `pulse.` live in `UserDefaults.standard`. The widget and

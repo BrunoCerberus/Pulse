@@ -1,5 +1,3 @@
-import Foundation
-
 /// Builds formatted activity items for sharing articles via UIActivityViewController.
 ///
 /// When both a `String` and `URL` are passed, iOS uses the string as share text

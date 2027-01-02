@@ -2,7 +2,6 @@ import Combine
 import Foundation
 
 final class MockLLMService: LLMService, @unchecked Sendable {
-    var modelStatus: LLMModelStatus = .notLoaded
     var generateResult: Result<String, Error> = .success(
         "Mock AI digest content with enough words to trigger progress updates during generation.",
     )

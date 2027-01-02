@@ -1,5 +1,3 @@
-import Foundation
-
 extension ForYouCarouselView {
     enum Constants {
         /// Static `var` (not `let`) so runtime language switches re-resolve
@@ -14,10 +12,6 @@ extension ForYouCarouselView {
 
         static var matchedPrefix: String {
             AppLocalization.localized("for_you.matched_prefix")
-        }
-
-        static var loadingLabel: String {
-            AppLocalization.localized("for_you.loading")
         }
     }
 }

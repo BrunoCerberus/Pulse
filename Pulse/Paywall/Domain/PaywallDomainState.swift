@@ -5,7 +5,6 @@
 //  Created by bruno on paywall functionality.
 //
 
-import Foundation
 import StoreKit
 
 /// Domain state for the Paywall feature business logic.

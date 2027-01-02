@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 import UIKit
 
 /// Navigation events that can be triggered from the Media screen.

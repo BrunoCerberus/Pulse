@@ -1,5 +1,3 @@
-import Foundation
-
 /// Builds prompts for on-device article summarization.
 ///
 /// This builder creates prompts optimized for the on-device LLM model,
@@ -45,31 +43,19 @@ enum ArticleSummaryPromptBuilder {
         content += "Source: \(PromptSanitizer.sanitize(article.source.name, maxLength: 80))\n"
 
         if let description = article.description, !description.isEmpty {
-            let cleaned = PromptSanitizer.sanitize(stripHTML(from: description), maxLength: 500)
+            let cleaned = PromptSanitizer.sanitize(SpeechTextBuilder.stripHTML(from: description), maxLength: 500)
             if !cleaned.isEmpty {
                 content += "Description: \(cleaned)\n"
             }
         }
 
         if let articleContent = article.content, !articleContent.isEmpty {
-            let cleaned = PromptSanitizer.sanitize(stripHTML(from: articleContent), maxLength: 1500)
+            let cleaned = PromptSanitizer.sanitize(SpeechTextBuilder.stripHTML(from: articleContent), maxLength: 1500)
             if !cleaned.isEmpty {
                 content += "Content: \(cleaned)"
             }
         }
 
         return content
-    }
-
-    private static func stripHTML(from html: String) -> String {
-        html.replacingOccurrences(of: #"<[^>]+>"#, with: " ", options: .regularExpression)
-            .replacing("&nbsp;", with: " ")
-            .replacing("&amp;", with: "&")
-            .replacing("&lt;", with: "<")
-            .replacing("&gt;", with: ">")
-            .replacing("&quot;", with: "\"")
-            .replacing("&#39;", with: "'")
-            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

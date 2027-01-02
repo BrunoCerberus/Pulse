@@ -76,7 +76,7 @@ enum FeedDigestPromptBuilder {
             let cat = article.category?.displayName ?? "World"
             var line = "\(index + 1). \(safeTitle) (\(safeSource), \(cat))"
             if let desc = article.description, !desc.isEmpty {
-                let safeDesc = PromptSanitizer.sanitize(stripHTML(from: desc), maxLength: 150)
+                let safeDesc = PromptSanitizer.sanitize(SpeechTextBuilder.stripHTML(from: desc), maxLength: 150)
                 if !safeDesc.isEmpty {
                     line += " — \(safeDesc)"
                 }
@@ -114,17 +114,5 @@ enum FeedDigestPromptBuilder {
         let articleTokens = articles.count * LLMConfiguration.estimatedTokensPerArticle
         let overheadTokens = 30 // Prompt structure overhead
         return systemTokens + articleTokens + overheadTokens
-    }
-
-    private static func stripHTML(from html: String) -> String {
-        html.replacingOccurrences(of: #"<[^>]+>"#, with: " ", options: .regularExpression)
-            .replacing("&nbsp;", with: " ")
-            .replacing("&amp;", with: "&")
-            .replacing("&lt;", with: "<")
-            .replacing("&gt;", with: ">")
-            .replacing("&quot;", with: "\"")
-            .replacing("&#39;", with: "'")
-            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
