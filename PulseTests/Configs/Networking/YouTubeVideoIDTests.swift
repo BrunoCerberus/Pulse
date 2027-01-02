@@ -4,8 +4,9 @@ import Testing
 
 /// Regression tests for the shared YouTube video-ID extractor that every
 /// YouTube URL sink funnels through (inline embed, article thumbnail,
-/// thumbnail view). Pins the 11-character allowlist so the ID can't drift
-/// between sinks or interpolate an unvalidated value into a URL.
+/// thumbnail view). Pins the 11-character allowlist and the YouTube host
+/// check so the ID can't drift between sinks or interpolate an unvalidated
+/// value into a URL from a lookalike origin.
 @Suite("YouTubeVideoID extraction")
 struct YouTubeVideoIDTests {
     @Test(
@@ -14,6 +15,7 @@ struct YouTubeVideoIDTests {
             ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"),
             ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30s", "dQw4w9WgXcQ"),
             ("https://m.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"),
+            ("https://music.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"),
             ("https://youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ"),
             ("https://youtu.be/dQw4w9WgXcQ?t=30s", "dQw4w9WgXcQ"),
             ("https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"),
@@ -35,6 +37,13 @@ struct YouTubeVideoIDTests {
             "https://www.youtube.com/watch?v=dQw4w9WgXc",
             "https://www.youtube.com/watch?v=dQw4w9WgXcQx",
             "https://youtu.be/",
+            // Host checks: lookalike origins must not yield an ID even when the
+            // YouTube shape appears in the path, query, or an earlier substring.
+            "https://example.com/dQw4w9WgXcQ?x=youtu.be/",
+            "https://example.com/youtube.com/watch?v=dQw4w9WgXcQ",
+            "https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ",
+            "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
+            "https://youtube.com@evil.com/watch?v=dQw4w9WgXcQ",
         ],
     )
     func rejectsInvalid(urlString: String) {

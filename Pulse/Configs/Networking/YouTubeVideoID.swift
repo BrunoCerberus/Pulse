@@ -11,30 +11,40 @@ import Foundation
 /// sinks again (the article-thumbnail path previously interpolated an
 /// unvalidated ID).
 ///
-/// The ID is bounded to `[A-Za-z0-9_-]{11}`, so no sink can be steered to an
-/// attacker-chosen path or origin through a crafted `mediaURL`.
+/// The host is matched against YouTube's real hosts and the ID is bounded to
+/// `[A-Za-z0-9_-]{11}`, so a crafted `mediaURL` from another origin is rejected
+/// and no sink can be steered to an attacker-chosen path or origin.
 enum YouTubeVideoID {
     /// Valid YouTube video ID shape: 11 characters of alphanumeric, hyphens, and underscores.
     /// `nonisolated(unsafe)` follows the static-formatter pattern in `SupabaseModels`:
     /// `Regex` is not formally `Sendable`, but this is an immutable shared constant.
     private nonisolated(unsafe) static let pattern = /^[A-Za-z0-9_-]{11}$/
 
+    /// YouTube hosts that may carry a video URL: `youtube.com` and its
+    /// subdomains (`www`, `m`, …), plus `youtu.be`. Suffix checks require the
+    /// leading dot, so lookalikes like `youtube.com.evil.com` do not pass.
+    private static func isYouTubeHost(_ host: String) -> Bool {
+        host == "youtube.com" || host.hasSuffix(".youtube.com")
+            || host == "youtu.be" || host.hasSuffix(".youtu.be")
+    }
+
     /// Extracts and validates the video ID from a YouTube URL.
     ///
-    /// Recognises `youtube.com/watch?v=ID`, `youtu.be/ID`, and
-    /// `youtube.com/embed/ID`. Returns `nil` for non-YouTube strings,
-    /// unparseable URLs, or IDs that fail the 11-character allowlist.
+    /// Recognises `watch?v=ID`, `youtu.be/ID`, and `embed/ID` paths on YouTube
+    /// hosts. Returns `nil` for other hosts, unparseable URLs, or IDs that
+    /// fail the 11-character allowlist.
     static func extract(from urlString: String) -> String? {
-        let rawID: String?
+        guard let components = URLComponents(string: urlString),
+              let host = components.host?.lowercased(),
+              isYouTubeHost(host)
+        else { return nil }
 
-        if urlString.contains("youtube.com/watch") {
-            guard let components = URLComponents(string: urlString) else { return nil }
-            rawID = components.queryItems?.first(where: { $0.name == "v" })?.value
-        } else if urlString.contains("youtu.be/") {
-            guard let components = URLComponents(string: urlString) else { return nil }
+        let rawID: String?
+        if host == "youtu.be" || host.hasSuffix(".youtu.be") {
             rawID = components.path.split(separator: "/").first.map(String.init)
-        } else if urlString.contains("youtube.com/embed/") {
-            guard let components = URLComponents(string: urlString) else { return nil }
+        } else if components.path.hasPrefix("/watch") {
+            rawID = components.queryItems?.first(where: { $0.name == "v" })?.value
+        } else if components.path.hasPrefix("/embed/") {
             let pathParts = components.path.split(separator: "/")
             rawID = pathParts.count >= 2 ? String(pathParts[1]) : nil
         } else {
