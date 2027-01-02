@@ -1,5 +1,3 @@
-import Foundation
-
 /**
  * API key storage identifiers.
  *

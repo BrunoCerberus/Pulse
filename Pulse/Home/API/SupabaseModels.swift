@@ -1,12 +1,14 @@
 import EntropyCore
 import Foundation
 
-// MARK: - Edge Functions Response Models
+// MARK: - Shared Edge Functions Payload
 
-/// Article data from Supabase Edge Functions API with flattened structure.
+/// The flat article shape returned by Supabase Edge Functions.
 ///
-/// The Edge Functions return a flat response format with source and category
-/// fields directly on the article object (not nested).
+/// The news feed and the search endpoint both return source, category, and
+/// media fields directly on the article object (not nested), so the fields
+/// and the `Article` conversion live here once instead of being copied per
+/// endpoint model.
 ///
 /// Example response:
 /// ```json
@@ -22,43 +24,32 @@ import Foundation
 ///   "category_slug": "technology"
 /// }
 /// ```
-struct SupabaseArticle: Codable {
-    let id: String
-    let title: String
-    let summary: String?
-    let content: String?
-    let url: String
-    let imageUrl: String?
-    let publishedAt: String // ISO8601 string from Supabase
+protocol SupabaseArticlePayload: Codable {
+    var id: String { get }
+    var title: String { get }
+    var summary: String? { get }
+    var content: String? { get }
+    var url: String { get }
+    var imageUrl: String? { get }
+    /// ISO8601 string from Supabase
+    var publishedAt: String { get }
 
     // Flattened source fields (from Edge Functions)
-    let sourceName: String?
-    let sourceSlug: String?
+    var sourceName: String? { get }
+    var sourceSlug: String? { get }
 
     // Flattened category fields (from Edge Functions)
-    let categoryName: String?
-    let categorySlug: String?
+    var categoryName: String? { get }
+    var categorySlug: String? { get }
 
     // Media fields (for podcasts and videos)
-    let mediaType: String? // "podcast", "video", or nil
-    let mediaUrl: String? // Direct URL to audio/video file
-    let mediaDuration: Int? // Duration in seconds
-    let mediaMimeType: String? // "audio/mpeg", "video/mp4", etc.
+    var mediaType: String? { get } // "podcast", "video", or nil
+    var mediaUrl: String? { get } // Direct URL to audio/video file
+    var mediaDuration: Int? { get } // Duration in seconds
+    var mediaMimeType: String? { get } // "audio/mpeg", "video/mp4", etc.
+}
 
-    // No CodingKeys needed - convertFromSnakeCase handles all conversions
-
-    private nonisolated(unsafe) static let iso8601Formatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter
-    }()
-
-    private nonisolated(unsafe) static let iso8601FormatterNoFraction: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter
-    }()
-
+extension SupabaseArticlePayload {
     func toArticle() -> Article {
         Article(
             id: id,
@@ -80,14 +71,14 @@ struct SupabaseArticle: Codable {
     }
 
     private var parsedPublishedAt: Date {
-        if let parsed = Self.iso8601Formatter.date(from: publishedAt) {
+        if let parsed = SupabaseDateParsing.withFractionalSeconds.date(from: publishedAt) {
             return parsed
         }
-        if let parsed = Self.iso8601FormatterNoFraction.date(from: publishedAt) {
+        if let parsed = SupabaseDateParsing.withoutFractionalSeconds.date(from: publishedAt) {
             return parsed
         }
 
-        let msg = "SupabaseArticle: Failed to parse date '\(publishedAt)' for \(id)"
+        let msg = "\(Self.self): Failed to parse date '\(publishedAt)' for \(id)"
         Logger.shared.service(msg, level: .warning)
         return .now
     }
@@ -123,11 +114,57 @@ struct SupabaseArticle: Codable {
     }
 }
 
+/// Shared ISO8601 parsers for Supabase date strings; both variants appear in
+/// the wild depending on how the row was written.
+private enum SupabaseDateParsing {
+    nonisolated(unsafe) static let withFractionalSeconds: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+
+    nonisolated(unsafe) static let withoutFractionalSeconds: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter
+    }()
+}
+
+// MARK: - News/Feed Response Model
+
+/// Article data from the news feed Edge Functions endpoint.
+/// See `SupabaseArticlePayload` for the shared field shape and conversion.
+struct SupabaseArticle: SupabaseArticlePayload {
+    let id: String
+    let title: String
+    let summary: String?
+    let content: String?
+    let url: String
+    let imageUrl: String?
+    let publishedAt: String
+
+    // Flattened source fields (from Edge Functions)
+    let sourceName: String?
+    let sourceSlug: String?
+
+    // Flattened category fields (from Edge Functions)
+    let categoryName: String?
+    let categorySlug: String?
+
+    // Media fields (for podcasts and videos)
+    let mediaType: String? // "podcast", "video", or nil
+    let mediaUrl: String? // Direct URL to audio/video file
+    let mediaDuration: Int? // Duration in seconds
+    let mediaMimeType: String? // "audio/mpeg", "video/mp4", etc.
+
+    // No CodingKeys needed - convertFromSnakeCase handles all conversions
+}
+
 // MARK: - Search Response Model
 
 /// Search result from the dedicated /api-search endpoint.
 /// Returns full article data including content for search relevance.
-struct SupabaseSearchResult: Codable {
+struct SupabaseSearchResult: SupabaseArticlePayload {
     let id: String
     let title: String
     let summary: String?
@@ -147,67 +184,4 @@ struct SupabaseSearchResult: Codable {
     let mediaUrl: String?
     let mediaDuration: Int?
     let mediaMimeType: String?
-
-    private nonisolated(unsafe) static let iso8601Formatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter
-    }()
-
-    private nonisolated(unsafe) static let iso8601FormatterNoFraction: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter
-    }()
-
-    func toArticle() -> Article {
-        Article(
-            id: id,
-            title: title,
-            description: descriptionAndContent.description,
-            content: descriptionAndContent.content,
-            author: nil,
-            source: ArticleSource(id: sourceSlug, name: sourceName ?? "Unknown"),
-            url: url,
-            imageURL: imageUrl,
-            thumbnailURL: imageUrl,
-            publishedAt: parsedPublishedAt,
-            category: categorySlug.flatMap { NewsCategory(rawValue: $0) },
-            mediaType: derivedMediaType,
-            mediaURL: mediaUrl ?? url,
-            mediaDuration: mediaDuration,
-            mediaMimeType: mediaMimeType,
-        )
-    }
-
-    private var parsedPublishedAt: Date {
-        Self.iso8601Formatter.date(from: publishedAt)
-            ?? Self.iso8601FormatterNoFraction.date(from: publishedAt)
-            ?? .now
-    }
-
-    private var descriptionAndContent: (description: String?, content: String?) {
-        if let fullContent = content, !fullContent.isEmpty {
-            return (summary, fullContent)
-        }
-        if let summaryText = summary, !summaryText.isEmpty {
-            return (nil, summaryText)
-        }
-        return (nil, nil)
-    }
-
-    private var derivedMediaType: MediaType? {
-        if let type = mediaType {
-            switch type {
-            case "podcast": return .podcast
-            case "video": return .video
-            default: return nil
-            }
-        }
-        switch categorySlug {
-        case "podcasts": return .podcast
-        case "videos": return .video
-        default: return nil
-        }
-    }
 }

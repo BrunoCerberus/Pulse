@@ -1,5 +1,3 @@
-import Foundation
-
 final class MockAnalyticsService: AnalyticsService {
     private(set) var loggedEvents: [AnalyticsEvent] = []
     private(set) var recordedErrors: [(error: Error, userInfo: [String: Any]?)] = []

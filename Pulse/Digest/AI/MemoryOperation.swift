@@ -1,6 +1,3 @@
-import Foundation
-import os
-
 /// Defines memory operation types with different thresholds
 enum MemoryOperation {
     case modelLoad

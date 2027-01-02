@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Reading History feature.
 ///
 /// This state is owned by `ReadingHistoryDomainInteractor` and published via `statePublisher`.

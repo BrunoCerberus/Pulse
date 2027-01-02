@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Feed domain interactor.
 ///
 /// These actions manage the AI-powered Daily Digest feature, including

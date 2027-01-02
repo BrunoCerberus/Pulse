@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the Bookmarks screen.
 ///
 /// Contains the user's saved articles and UI state for loading,

@@ -1,5 +1,3 @@
-import Foundation
-
 /// Domain state for the global playback player.
 ///
 /// Mirrors the queue service's state and adds UI-coordination state owned by

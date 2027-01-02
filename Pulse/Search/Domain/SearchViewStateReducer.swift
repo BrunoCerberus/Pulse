@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `SearchDomainState` into `SearchViewState`.
 struct SearchViewStateReducer: ViewStateReducing {

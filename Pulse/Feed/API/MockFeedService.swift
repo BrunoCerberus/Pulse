@@ -8,7 +8,6 @@ final class MockFeedService: FeedService, @unchecked Sendable {
     var loadDelay: TimeInterval = 0.5
     var generateDelay: TimeInterval = 0.05
     var mockDigest: DailyDigest?
-    var mockModelStatus: LLMModelStatus = .notLoaded
     var modelAvailable = true
 
     // MARK: - Call Tracking

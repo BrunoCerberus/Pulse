@@ -114,13 +114,6 @@ func awaitPublisher<T>(_ publisher: AnyPublisher<T, Error>) async throws -> T {
 
 // MARK: - ServiceLocator Factory
 
-/// Container for mock services returned by TestServiceLocatorFactory.
-struct TestMockServices {
-    let serviceLocator: ServiceLocator
-    let newsService: MockNewsService
-    let storageService: MockStorageService
-}
-
 /// Factory for creating pre-configured ServiceLocators with mock services.
 /// Use these for consistent test setup across all test suites.
 enum TestServiceLocatorFactory {
@@ -144,34 +137,6 @@ enum TestServiceLocatorFactory {
         serviceLocator.register(CloudSyncService.self, instance: MockCloudSyncService())
 
         return serviceLocator
-    }
-
-    /// Creates a ServiceLocator with news and storage mock services.
-    /// Returns the ServiceLocator and mock instances for test manipulation.
-    static func createWithCustomizableMocks() -> TestMockServices {
-        let serviceLocator = ServiceLocator()
-
-        let newsService = MockNewsService()
-        let storageService = MockStorageService()
-
-        serviceLocator.register(NewsService.self, instance: newsService)
-        serviceLocator.register(StorageService.self, instance: storageService)
-        serviceLocator.register(SearchService.self, instance: MockSearchService())
-        serviceLocator.register(BookmarksService.self, instance: MockBookmarksService())
-        serviceLocator.register(SettingsService.self, instance: MockSettingsService())
-        serviceLocator.register(MediaService.self, instance: MockMediaService())
-        serviceLocator.register(LLMService.self, instance: MockLLMService())
-        serviceLocator.register(SummarizationService.self, instance: MockSummarizationService())
-        serviceLocator.register(FeedService.self, instance: MockFeedService())
-        serviceLocator.register(OnboardingService.self, instance: MockOnboardingService())
-        serviceLocator.register(TextToSpeechService.self, instance: MockTextToSpeechService())
-        serviceLocator.register(CloudSyncService.self, instance: MockCloudSyncService())
-
-        return TestMockServices(
-            serviceLocator: serviceLocator,
-            newsService: newsService,
-            storageService: storageService,
-        )
     }
 }
 

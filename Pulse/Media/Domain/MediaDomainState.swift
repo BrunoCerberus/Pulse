@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Media feature.
 ///
 /// This state is owned by `MediaDomainInteractor` and published via `statePublisher`.

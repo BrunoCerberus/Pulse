@@ -11,10 +11,6 @@ private enum Constants {
     static var message: String {
         AppLocalization.localized("feed.no_articles.message")
     }
-
-    static var startReading: String {
-        AppLocalization.localized("feed.no_articles.retry")
-    }
 }
 
 // MARK: - FeedEmptyStateView

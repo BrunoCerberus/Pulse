@@ -26,7 +26,6 @@ struct MediaSegmentedControl: View {
     let onSelect: (MediaType?) -> Void
 
     @Namespace private var animation
-    @Environment(\.colorScheme) private var colorScheme
 
     /// Options for the segmented control (nil = All, then each MediaType).
     private let options: [MediaType?] = [nil] + MediaType.allCases

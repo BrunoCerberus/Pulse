@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to the Home domain interactor.
 ///
 /// These actions represent all possible state changes in the Home feature,

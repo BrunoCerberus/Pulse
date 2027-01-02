@@ -1,4 +1,3 @@
-import Combine
 import EntropyCore
 import SwiftUI
 
@@ -307,11 +306,4 @@ struct SettingsView: View {
         SettingsView(serviceLocator: .preview)
     }
     .preferredColorScheme(.dark)
-}
-
-@MainActor
-enum SettingsCoordinator {
-    @MainActor static func start(serviceLocator: ServiceLocator) -> some View {
-        SettingsView(serviceLocator: serviceLocator)
-    }
 }

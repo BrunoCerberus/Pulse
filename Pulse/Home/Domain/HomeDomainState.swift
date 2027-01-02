@@ -1,5 +1,3 @@
-import Foundation
-
 /// Represents the domain state for the Home feature.
 ///
 /// This state is owned by `HomeDomainInteractor` and published via `statePublisher`.

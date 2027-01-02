@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Maps `ForYouSettingsViewEvent`s to `ForYouSettingsDomainAction`s.
 struct ForYouSettingsEventActionMap: DomainEventActionMap {

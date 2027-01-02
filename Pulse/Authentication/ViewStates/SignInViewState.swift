@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the Sign In screen.
 struct SignInViewState: Equatable {
     var isLoading: Bool

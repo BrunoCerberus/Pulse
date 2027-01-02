@@ -1,5 +1,3 @@
-import Foundation
-
 /// Events emitted by the Media view layer.
 ///
 /// These events are mapped to domain actions via `MediaEventActionMap`

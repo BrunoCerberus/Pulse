@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `ReadingHistoryDomainState` into `ReadingHistoryViewState`.
 struct ReadingHistoryViewStateReducer: ViewStateReducing {

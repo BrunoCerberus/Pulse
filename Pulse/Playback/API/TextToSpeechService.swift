@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Playback state for text-to-speech.
 enum TTSPlaybackState: Equatable {

@@ -13,6 +13,5 @@ enum LegalURLs {
     // swiftlint:disable force_unwrapping
     static let privacyPolicy = URL(string: "https://brunocerberus.github.io/Pulse/privacy-policy.html")!
     static let termsOfService = URL(string: "https://brunocerberus.github.io/Pulse/terms-of-service.html")!
-    static let support = URL(string: "https://brunocerberus.github.io/Pulse/support.html")!
     // swiftlint:enable force_unwrapping
 }

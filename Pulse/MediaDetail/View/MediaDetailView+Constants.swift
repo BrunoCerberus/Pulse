@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Constants
 
 extension MediaDetailView {
@@ -22,10 +20,6 @@ extension MediaDetailView {
 
         static var videoUnavailable: String {
             AppLocalization.localized("media.video_unavailable")
-        }
-
-        static var audioUnavailable: String {
-            AppLocalization.localized("media.audio_unavailable")
         }
 
         static var removeBookmark: String {

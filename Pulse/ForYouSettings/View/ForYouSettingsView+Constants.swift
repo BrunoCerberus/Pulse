@@ -1,5 +1,3 @@
-import Foundation
-
 extension ForYouSettingsView {
     enum Constants {
         static var navigationTitle: String {
@@ -40,18 +38,6 @@ extension ForYouSettingsView {
 
         static var deleteAction: String {
             AppLocalization.localized("common.delete")
-        }
-
-        static var sourceSeed: String {
-            AppLocalization.localized("for_you_settings.source.seed")
-        }
-
-        static var sourceExtracted: String {
-            AppLocalization.localized("for_you_settings.source.extracted")
-        }
-
-        static var sourceManual: String {
-            AppLocalization.localized("for_you_settings.source.manual")
         }
     }
 }

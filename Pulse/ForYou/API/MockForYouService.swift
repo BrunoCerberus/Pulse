@@ -1,5 +1,3 @@
-import Foundation
-
 /// In-memory mock of `ForYouService` for tests / SwiftUI previews.
 final class MockForYouService: ForYouService, @unchecked Sendable {
     var scoredArticlesResult: Result<[ScoredArticle], Error> = .success([])

@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// What kind of playback session the queue is running.
 enum PlaybackMode: Equatable {

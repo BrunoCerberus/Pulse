@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Maps `BookmarksViewEvent`s to `BookmarksDomainAction`s.
 struct BookmarksEventActionMap: DomainEventActionMap {

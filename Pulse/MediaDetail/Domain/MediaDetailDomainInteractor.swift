@@ -26,7 +26,6 @@ final class MediaDetailDomainInteractor: CombineInteractor {
     private let storageService: StorageService
     private let analyticsService: AnalyticsService?
     private let stateSubject: CurrentValueSubject<DomainState, Never>
-    private var cancellables = Set<AnyCancellable>()
     private let backgroundTaskTracker = BackgroundTaskTracker()
 
     var statePublisher: AnyPublisher<DomainState, Never> {

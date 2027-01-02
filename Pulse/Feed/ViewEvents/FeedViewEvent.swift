@@ -1,5 +1,3 @@
-import Foundation
-
 enum FeedViewEvent: Equatable {
     case onAppear
     case onGenerateDigestTapped

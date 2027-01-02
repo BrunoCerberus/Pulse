@@ -26,7 +26,6 @@ struct FeaturedMediaCard: View {
     var cardWidth: CGFloat = 280
     let onTap: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let cardHeight: CGFloat = 180

@@ -226,7 +226,6 @@ struct GlassArticleCardCompact: View {
     let imageURL: URL?
     let onTap: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var imageSize: CGFloat = 60
 

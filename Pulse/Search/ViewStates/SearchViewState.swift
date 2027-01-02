@@ -1,5 +1,3 @@
-import Foundation
-
 /// View state for the Search screen.
 ///
 /// This state is computed from `SearchDomainState` and consumed directly

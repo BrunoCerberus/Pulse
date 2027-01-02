@@ -1,4 +1,3 @@
-import Foundation
 import UIKit
 
 /// Defines the static Home Screen Quick Actions the app exposes.

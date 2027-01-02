@@ -1,5 +1,3 @@
-import Foundation
-
 final class MockStorageService: StorageService {
     var bookmarkedArticles: [Article] = []
     var userPreferences: UserPreferences?

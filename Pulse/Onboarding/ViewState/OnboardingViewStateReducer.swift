@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 struct OnboardingViewStateReducer: ViewStateReducing {
     func reduce(domainState: OnboardingDomainState) -> OnboardingViewState {

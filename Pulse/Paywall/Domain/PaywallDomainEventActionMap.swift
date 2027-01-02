@@ -5,8 +5,6 @@
 //  Created by bruno on paywall functionality.
 //
 
-import Foundation
-
 /// Maps PaywallViewEvent to PaywallDomainAction.
 ///
 /// This enum provides a centralized mapping between view events and domain actions,

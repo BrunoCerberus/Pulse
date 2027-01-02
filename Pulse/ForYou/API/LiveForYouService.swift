@@ -1,5 +1,3 @@
-import Foundation
-
 /// Live implementation of `ForYouService`.
 ///
 /// Composes `InterestProfileService` (data) with `ArticleScorer` (algorithm)

@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// Protocol defining the interface for fetching media content (videos and podcasts).
 ///

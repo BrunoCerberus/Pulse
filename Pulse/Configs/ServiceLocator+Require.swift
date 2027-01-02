@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 extension ServiceLocator {
     /**

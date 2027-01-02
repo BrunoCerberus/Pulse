@@ -1,5 +1,3 @@
-import Foundation
-
 /**
  Shared bookmark-toggle behavior used by the Home, ReadingHistory, Search,
  ArticleDetail, and MediaDetail interactors.

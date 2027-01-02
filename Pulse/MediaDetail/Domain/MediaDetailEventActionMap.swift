@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Maps view events to domain actions for the Media Detail feature.
 struct MediaDetailEventActionMap: DomainEventActionMap {

@@ -1,5 +1,3 @@
-import Foundation
-
 /// Errors that can occur during app lock operations.
 enum AppLockError: Error, Equatable {
     case biometricsUnavailable

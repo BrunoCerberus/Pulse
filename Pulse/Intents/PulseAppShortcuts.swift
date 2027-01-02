@@ -1,5 +1,4 @@
 import AppIntents
-import Foundation
 
 /// Declares the set of App Shortcuts surfaced by Pulse to Siri, Spotlight,
 /// and the Shortcuts app.

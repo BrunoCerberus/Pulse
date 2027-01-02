@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `ForYouSettingsDomainState` into `ForYouSettingsViewState`.
 struct ForYouSettingsViewStateReducer: ViewStateReducing {

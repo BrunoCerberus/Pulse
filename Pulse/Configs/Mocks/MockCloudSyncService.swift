@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 /// In-memory `CloudSyncService` used by unit tests and SwiftUI previews.
 ///

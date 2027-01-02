@@ -5,8 +5,6 @@
 //  Created by bruno on paywall functionality.
 //
 
-import Foundation
-
 /// Protocol for reducing domain state to view state.
 ///
 /// This protocol defines the contract for converting domain state

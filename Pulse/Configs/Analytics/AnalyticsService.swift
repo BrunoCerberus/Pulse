@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Analytics Screen
 
 enum AnalyticsScreen: String {

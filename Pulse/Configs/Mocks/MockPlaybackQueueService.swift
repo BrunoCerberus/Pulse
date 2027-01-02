@@ -1,5 +1,4 @@
 import Combine
-import Foundation
 
 final class MockPlaybackQueueService: PlaybackQueueService {
     private let stateSubject = CurrentValueSubject<PlaybackQueueState, Never>(.idle)
@@ -104,19 +103,5 @@ final class MockPlaybackQueueService: PlaybackQueueService {
 
     func simulateState(_ state: PlaybackQueueState) {
         stateSubject.send(state)
-    }
-
-    func reset() {
-        playCallCount = 0
-        lastPlayedItems = nil
-        lastPlayedMode = nil
-        togglePlayPauseCallCount = 0
-        nextCallCount = 0
-        previousCallCount = 0
-        skipCallCount = 0
-        lastSkippedToItemID = nil
-        cycleSpeedCallCount = 0
-        stopCallCount = 0
-        stateSubject.send(.idle)
     }
 }

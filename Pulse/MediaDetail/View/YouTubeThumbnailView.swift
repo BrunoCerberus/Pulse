@@ -22,7 +22,7 @@ struct YouTubeThumbnailView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var placeholderIconSize: CGFloat = 48
 
     var body: some View {
-        let thumbnailURL = extractYouTubeThumbnail(from: urlString)
+        let thumbnailURL = YouTubeVideoID.thumbnailURL(from: urlString)
 
         Button {
             HapticManager.shared.buttonPress()
@@ -129,29 +129,6 @@ struct YouTubeThumbnailView: View {
                     .font(.system(size: placeholderIconSize))
                     .foregroundStyle(.white.opacity(0.6))
             }
-    }
-
-    /// Valid YouTube video ID pattern: 11 characters of alphanumeric, hyphens, and underscores.
-    private static let youtubeVideoIDPattern = /^[A-Za-z0-9_-]{11}$/
-
-    private func extractYouTubeThumbnail(from urlString: String) -> String? {
-        let rawID: String?
-
-        if urlString.contains("youtube.com/watch") {
-            guard let components = URLComponents(string: urlString) else { return nil }
-            rawID = components.queryItems?.first(where: { $0.name == "v" })?.value
-        } else if urlString.contains("youtu.be/") {
-            guard let components = URLComponents(string: urlString) else { return nil }
-            rawID = components.path.split(separator: "/").first.map(String.init)
-        } else {
-            return nil
-        }
-
-        // Validate video ID format to prevent URL injection
-        guard let id = rawID, id.wholeMatch(of: Self.youtubeVideoIDPattern) != nil else {
-            return nil
-        }
-        return "https://img.youtube.com/vi/\(id)/maxresdefault.jpg"
     }
 }
 

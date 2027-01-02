@@ -1,5 +1,3 @@
-import Foundation
-
 /// Events that can be triggered from the Reading History view.
 enum ReadingHistoryViewEvent: Equatable {
     /// View appeared, should load history.

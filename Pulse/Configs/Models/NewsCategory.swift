@@ -1,5 +1,3 @@
-import Foundation
-
 enum NewsCategory: String, CaseIterable, Codable, Identifiable {
     case world
     case business

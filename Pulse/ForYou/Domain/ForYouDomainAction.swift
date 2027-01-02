@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions that can be dispatched to `ForYouDomainInteractor`.
 enum ForYouDomainAction: Equatable {
     /// Score `pool` against the current profile and refresh the visible

@@ -1,5 +1,3 @@
-import Foundation
-
 /**
  Tracks in-flight background `Task`s, pruning them as they complete and
  cancelling them when the owner is deallocated.

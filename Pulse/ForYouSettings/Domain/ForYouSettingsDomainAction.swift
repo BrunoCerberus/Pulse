@@ -1,5 +1,3 @@
-import Foundation
-
 /// Actions dispatched to `ForYouSettingsDomainInteractor`.
 enum ForYouSettingsDomainAction: Equatable {
     /// Load the interest profile from storage. Dispatched on view appear

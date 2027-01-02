@@ -1,5 +1,4 @@
 import EntropyCore
-import Foundation
 
 /// Transforms `AuthDomainState` into `SignInViewState`.
 struct SignInViewStateReducer: ViewStateReducing {

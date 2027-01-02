@@ -1,5 +1,3 @@
-import Foundation
-
 struct OnboardingDomainState: Equatable {
     var currentPage: OnboardingPage
     var selectedTopics: Set<NewsCategory>

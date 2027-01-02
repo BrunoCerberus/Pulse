@@ -1,5 +1,3 @@
-import Foundation
-
 // MARK: - Summarization State
 
 /// Represents the current state of article summarization.

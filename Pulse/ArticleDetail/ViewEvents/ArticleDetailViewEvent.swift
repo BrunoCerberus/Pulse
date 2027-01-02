@@ -1,5 +1,3 @@
-import Foundation
-
 enum ArticleDetailViewEvent: Equatable {
     /// Lifecycle
     case onAppear
