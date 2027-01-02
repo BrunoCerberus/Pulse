@@ -43,7 +43,7 @@ struct YouTubeVideoIDTests {
             "https://example.com/youtube.com/watch?v=dQw4w9WgXcQ",
             "https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ",
             "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
-            "https://youtube.com@evil.com/watch?v=dQw4w9WgXcQ",
+            "https://youtube.com@example.com/watch?v=dQw4w9WgXcQ",
         ],
     )
     func rejectsInvalid(urlString: String) {
